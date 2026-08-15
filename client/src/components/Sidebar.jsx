@@ -75,13 +75,13 @@ const Sidebar = ({ sidebar, setSidebar }) => {
     <aside
       className={`
         fixed
-        sm:sticky
+        lg:sticky
         top-16
-        sm:top-0
+        lg:top-0
         left-0
         z-40
         h-[calc(100vh-4rem)]
-        sm:h-full
+        lg:h-full
         w-[248px]
         bg-white/90
         backdrop-blur-xl
@@ -96,14 +96,12 @@ const Sidebar = ({ sidebar, setSidebar }) => {
         ${
           sidebar
             ? "translate-x-0"
-            : "max-sm:-translate-x-full"
+            : "max-lg:-translate-x-full"
         }
       `}
     >
       {/* Top Section */}
       <div className="relative z-10 overflow-y-auto px-4 py-5">
-
-        {/* User Info */}
         <div className="flex flex-col items-center text-center">
 
           <div className="relative">

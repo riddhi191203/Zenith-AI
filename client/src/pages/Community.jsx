@@ -306,8 +306,9 @@ const Community = () => {
                     from-black/80
                     via-black/10
                     to-transparent
-                    opacity-0
-                    group-hover:opacity-100
+                    opacity-100
+                    md:opacity-0
+                    md:group-hover:opacity-100
                     transition-all
                     duration-500
                   "></div>
@@ -324,8 +325,9 @@ const Community = () => {
                   items-end
                   justify-between
                   gap-4
-                  opacity-0
-                  group-hover:opacity-100
+                  opacity-100
+                  md:opacity-0
+                  md:group-hover:opacity-100
                   transition-all
                   duration-500
                 ">

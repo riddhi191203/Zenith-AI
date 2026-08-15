@@ -10,8 +10,8 @@ export function ToolWorkspace({ form, result }) {
   const ResultIcon = result.icon;
 
   return (
-    <section className="h-full overflow-hidden bg-slate-50 p-4 lg:p-6">
-      <div className="grid h-full min-h-0 gap-4 xl:grid-cols-[0.95fr_1.05fr]">
+    <section className="h-full overflow-y-auto xl:overflow-hidden bg-slate-50 p-4 lg:p-6">
+      <div className="grid h-auto xl:h-full min-h-0 gap-4 xl:grid-cols-[0.95fr_1.05fr]">
         <form onSubmit={form.onSubmit} className={`${panelClass} overflow-y-auto`}>
           <PanelHeader
             icon={Sparkles}
@@ -40,7 +40,7 @@ export function ToolWorkspace({ form, result }) {
           </button>
         </form>
 
-        <div className={`${panelClass} flex flex-col overflow-hidden`}>
+        <div className={`${panelClass} flex flex-col min-h-[400px] xl:min-h-0 xl:h-full xl:overflow-hidden`}>
           <PanelHeader
             icon={ResultIcon}
             title={result.title}
@@ -194,7 +194,7 @@ export function ResultAction({ type = "copy", onClick, href, copied }) {
 
 export function MarkdownResult({ children, badge }) {
   return (
-    <div className="h-full overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5">
+    <div className="min-h-[350px] xl:h-full xl:overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5">
       {badge && (
         <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-green-50 px-3 py-1.5 text-sm font-medium text-green-700">
           <Check className="h-4 w-4" />
@@ -210,7 +210,7 @@ export function MarkdownResult({ children, badge }) {
 
 export function ImageResult({ src, alt, badge, transparent = false }) {
   return (
-    <div className="flex h-full items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-3">
+    <div className="flex min-h-[350px] xl:h-full items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-3">
       <div
         className={`relative max-h-full max-w-full overflow-hidden rounded-xl ${
           transparent ? "bg-slate-100" : "bg-white"

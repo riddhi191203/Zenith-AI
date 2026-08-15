@@ -1,16 +1,19 @@
-import React from "react";
+import React, { useState } from "react";
 import { assets } from "../assets/assets";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   Sparkles,
   LogOut,
+  Menu,
+  X,
 } from "lucide-react";
 import { useAuth } from "../context/auth";
 
 const Navbar = () => {
   const navigate = useNavigate();
   const { isAuthenticated, logout, user } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const logoutHandler = () => {
     logout();
@@ -216,8 +219,89 @@ const Navbar = () => {
               />
             </button>
           )}
+
+          {/* Mobile Menu Toggle */}
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="
+              md:hidden
+              w-10
+              h-10
+              rounded-xl
+              bg-white
+              border
+              border-blue-100
+              shadow-md
+              flex
+              items-center
+              justify-center
+              text-slate-700
+              hover:bg-slate-50
+              transition
+            "
+          >
+            {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
       </nav>
+
+      {/* Mobile Dropdown Menu */}
+      {menuOpen && (
+        <div
+          className="
+            md:hidden
+            absolute
+            top-full
+            left-0
+            w-full
+            bg-white/95
+            backdrop-blur-2xl
+            border-b
+            border-slate-200
+            shadow-xl
+            px-6
+            py-6
+            flex
+            flex-col
+            gap-4
+            z-50
+          "
+        >
+          <button
+            onClick={() => {
+              setMenuOpen(false);
+              navigate("/");
+            }}
+            className="text-left text-base font-semibold text-slate-700 hover:text-blue-600 transition py-2 border-b border-slate-100"
+          >
+            Home
+          </button>
+
+          <button
+            onClick={() => {
+              setMenuOpen(false);
+              navigate("/ai");
+            }}
+            className="text-left text-base font-semibold text-slate-700 hover:text-blue-600 transition py-2 border-b border-slate-100"
+          >
+            AI Tools
+          </button>
+
+          <button
+            onClick={() => setMenuOpen(false)}
+            className="text-left text-base font-semibold text-slate-700 hover:text-blue-600 transition py-2 border-b border-slate-100"
+          >
+            Features
+          </button>
+
+          <button
+            onClick={() => setMenuOpen(false)}
+            className="text-left text-base font-semibold text-slate-700 hover:text-blue-600 transition py-2"
+          >
+            Pricing
+          </button>
+        </div>
+      )}
     </header>
   );
 };

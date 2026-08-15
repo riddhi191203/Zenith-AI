@@ -40,8 +40,8 @@ const Dashboard = () => {
   }, [getDashboardData]);
 
   return (
-    <section className="h-full overflow-hidden bg-slate-50 p-4 lg:p-6">
-      <div className="flex h-full min-h-0 flex-col">
+    <section className="h-full overflow-y-auto bg-slate-50 p-4 lg:p-6">
+      <div className="flex min-h-full flex-col">
         <header className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700">
@@ -96,7 +96,7 @@ const Dashboard = () => {
               </p>
             </div>
           ) : (
-            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
+            <div className="space-y-4 pr-1">
               {creations.map((item) => (
                 <CreationItem key={item.id} item={item} />
               ))}

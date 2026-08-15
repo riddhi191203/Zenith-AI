@@ -113,7 +113,7 @@ const Layout = () => {
               setSidebar(!sidebar)
             }
             className="
-              sm:hidden
+              lg:hidden
               w-11
               h-11
               rounded-2xl
@@ -157,6 +157,14 @@ const Layout = () => {
           sidebar={sidebar}
           setSidebar={setSidebar}
         />
+
+        {/* Backdrop for mobile drawer */}
+        {sidebar && (
+          <div
+            onClick={() => setSidebar(false)}
+            className="lg:hidden fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-sm"
+          />
+        )}
 
         {/* Main Outlet */}
         <main className="
