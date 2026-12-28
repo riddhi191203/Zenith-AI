@@ -13,6 +13,8 @@ const AI = new OpenAI({
   baseURL: "https://api.groq.com/openai/v1",
 });
 
+const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+
 const removeLocalFile = async (filePath) => {
   if (!filePath) return;
   await fs.promises.unlink(filePath).catch(() => {});
@@ -75,7 +77,8 @@ export const generateArticle = async (req, res) => {
     const { prompt, length = 1200 } = req.body;
 
     const completion = await AI.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: GROQ_MODEL,
+      reasoning_effort: "low",
 
       messages: [
         {
@@ -126,7 +129,8 @@ export const generateBlogTitle = async (req, res) => {
     const { prompt } = req.body;
 
     const completion = await AI.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: GROQ_MODEL,
+      reasoning_effort: "low",
 
       messages: [
         {
@@ -328,7 +332,8 @@ ${pdfData.text}
 
     // AI ANALYSIS
     const completion = await AI.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: GROQ_MODEL,
+      reasoning_effort: "low",
 
       messages: [
         {
