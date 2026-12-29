@@ -1,108 +1,159 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { Clock3, Gem, Sparkles, TrendingUp } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import CreationItem from "../components/CreationItem";
+import LoadError from "../components/LoadError";
+import { RowsSkeleton } from "../components/Skeleton";
+import { AiToolsData } from "../assets/assets";
+import { useAuth } from "../context/auth";
 import api from "../lib/api";
+import { formatDate } from "../utils/creations";
 
-const StatCard = ({ label, value, icon: Icon, className = "bg-blue-600" }) => (
-  <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-    <div className="flex items-center justify-between gap-4">
-      <div>
-        <p className="text-sm text-slate-500">{label}</p>
-        <h2 className="mt-1 text-3xl font-bold text-slate-800">{value}</h2>
-      </div>
-      <div className={`flex h-11 w-11 items-center justify-center rounded-xl text-white ${className}`}>
-        {React.createElement(Icon, { className: "h-5 w-5" })}
-      </div>
-    </div>
-  </div>
+const generations = [
+  ["article", "Articles"],
+  ["blog-title", "Title sets"],
+  ["image", "Images"],
+  ["background-removal", "Backgrounds removed"],
+  ["resume-review", "Resume reviews"],
+];
+
+const Usage = ({ usage }) => (
+  <table className="mt-12 w-full text-left text-sm">
+    <caption className="pb-3 text-left">
+      <span className="block font-semibold">Generations</span>
+      <span className="meta">Includes drafts and items you've deleted</span>
+    </caption>
+    <thead>
+      <tr className="border-b border-ink">
+        <th scope="col" className="py-2 font-medium">
+          Tool
+        </th>
+        <th scope="col" className="w-28 py-2 text-right font-medium">
+          30 days
+        </th>
+        <th scope="col" className="w-28 py-2 text-right font-medium">
+          All time
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {generations.map(([action, label]) => (
+        <tr key={action} className="border-b border-line">
+          <th scope="row" className="py-3 font-normal">
+            {label}
+          </th>
+          <td className="py-3 text-right font-mono tabular-nums">{usage[action]?.last30Days || 0}</td>
+          <td className="py-3 text-right font-mono tabular-nums">{usage[action]?.allTime || 0}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
 );
 
 const Dashboard = () => {
-  const [creations, setCreations] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  const [data, setData] = useState(null);
+  const [failed, setFailed] = useState(false);
 
-  const getDashboardData = useCallback(async () => {
+  const load = useCallback(async () => {
+    setFailed(false);
     try {
-      const { data } = await api.get("/api/user/get-user-creations");
-
-      if (!data.success) return toast.error(data.message);
-      setCreations(data.creations);
+      const [stats, projects] = await Promise.all([api.get("/api/user/stats"), api.get("/api/projects")]);
+      setData({ ...stats.data, drafts: projects.data.projects.filter((p) => p.status === "draft").slice(0, 3) });
     } catch (error) {
+      setFailed(true);
       toast.error(error.message);
-    } finally {
-      setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    getDashboardData();
-  }, [getDashboardData]);
+    load();
+  }, [load]);
+
+  // What is saved in the account right now.
+  const metrics = [
+    ["Saved items", data?.total],
+    ["Posts", data && (data.counts.post || 0)],
+    ["Articles", data && (data.counts.article || 0)],
+    ["Images", data && (data.counts.image || 0)],
+    ["Resume reviews", data && (data.counts["resume-review"] || 0)],
+  ];
 
   return (
-    <section className="h-full overflow-y-auto bg-slate-50 p-4 lg:p-6">
-      <div className="flex min-h-full flex-col">
-        <header className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <section className="h-full overflow-y-auto bg-canvas">
+      <div className="mx-auto max-w-5xl px-6 py-8 lg:px-12 lg:py-12">
+        <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700">
-              <Sparkles className="h-4 w-4 text-blue-600" />
-              Zenith AI Dashboard
-            </div>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-              Welcome Back
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-              Manage your AI creations, track activity, and revisit everything
-              you've generated with Zenith AI.
-            </p>
+            <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
+            <p className="mt-2 text-sm text-muted">Hello, {user?.name?.split(" ")[0]}.</p>
           </div>
+          <Link to="/ai/content-studio" className="btn btn-primary">
+            New post
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </header>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Total Creations" value={creations.length} icon={Sparkles} />
-          <StatCard
-            label="Active Plan"
-            value="Premium"
-            icon={Gem}
-            className="bg-amber-500"
-          />
-          <StatCard
-            label="Productivity"
-            value="+92%"
-            icon={TrendingUp}
-            className="bg-emerald-600"
-          />
-          <StatCard label="AI Runtime" value="24/7" icon={Clock3} className="bg-cyan-600" />
-        </div>
+        <nav aria-label="Quick start" className="mt-8 flex flex-wrap gap-2">
+          {AiToolsData.map((tool) => (
+            <Link key={tool.path} to={tool.path} className="btn btn-secondary">
+              <tool.Icon className="h-4 w-4 text-muted" />
+              {tool.title}
+            </Link>
+          ))}
+        </nav>
 
-        <section className="mt-5 flex min-h-0 flex-1 flex-col">
-          <div className="mb-4">
-            <h2 className="text-xl font-bold text-slate-800">Recent Creations</h2>
-            <p className="mt-1 text-sm text-slate-500">Your latest AI-generated content</p>
-          </div>
-
-          {loading ? (
-            <div className="flex min-h-0 flex-1 items-center justify-center">
-              <div className="h-12 w-12 rounded-full border-4 border-blue-500 border-t-transparent animate-spin" />
+        <dl className="mt-8 grid grid-cols-2 border-y border-line sm:grid-cols-5">
+          {metrics.map(([label, value]) => (
+            <div key={label} className="py-6">
+              <dt className="text-sm text-muted">{label}</dt>
+              <dd className="mt-2 font-mono text-3xl tabular-nums">{value ?? "–"}</dd>
             </div>
-          ) : creations.length === 0 ? (
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white text-center shadow-sm">
-              <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-                <Sparkles className="h-9 w-9" />
+          ))}
+        </dl>
+
+        {failed ? (
+          <LoadError onRetry={load} />
+        ) : !data ? (
+          <RowsSkeleton />
+        ) : (
+          <>
+            {data.drafts.length > 0 && (
+              <>
+                <h2 className="mt-12 border-b border-ink pb-3 text-sm font-semibold">Continue writing</h2>
+                {data.drafts.map((draft) => (
+                  <Link
+                    key={draft.id}
+                    to="/ai/content-studio"
+                    state={{ projectId: draft.id }}
+                    className="flex items-center justify-between gap-4 border-b border-line py-4 hover:text-accent"
+                  >
+                    <span className="line-clamp-2 text-sm font-medium">{draft.name}</span>
+                    <span className="meta">{formatDate(draft.updated_at)}</span>
+                  </Link>
+                ))}
+              </>
+            )}
+
+            <div className="mt-12 flex items-end justify-between gap-4 border-b border-ink pb-3">
+              <h2 className="text-sm font-semibold">Recent work</h2>
+              <Link to="/ai/projects" className="text-sm text-accent">
+                All projects
+              </Link>
+            </div>
+
+            {data.recent.length === 0 ? (
+              <div className="py-12">
+                <h3 className="text-base font-semibold">Nothing here yet</h3>
+                <p className="mt-2 text-sm text-muted">Your results will be listed here.</p>
               </div>
-              <h3 className="mt-5 text-xl font-bold text-slate-800">No Creations Yet</h3>
-              <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
-                Start using Zenith AI tools to generate articles, images, and more.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4 pr-1">
-              {creations.map((item) => (
-                <CreationItem key={item.id} item={item} />
-              ))}
-            </div>
-          )}
-        </section>
+            ) : (
+              data.recent.map((item) => <CreationItem key={item.id} item={item} />)
+            )}
+
+            <Usage usage={data.usage} />
+          </>
+        )}
       </div>
     </section>
   );

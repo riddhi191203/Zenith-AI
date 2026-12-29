@@ -1,178 +1,52 @@
-import React, { useState } from "react";
-
-import {
-  Outlet,
-  useNavigate,
-} from "react-router-dom";
-
+import { Suspense, useEffect, useState } from "react";
+import { Link, Outlet, useLocation } from "react-router-dom";
+import { Menu, X } from "lucide-react";
 import { assets } from "../assets/assets";
-
-import {
-  Menu,
-  X,
-} from "lucide-react";
-
 import Sidebar from "../components/Sidebar";
+import ErrorBoundary from "../components/ErrorBoundary";
+import { PageSkeleton } from "../components/Skeleton";
 
 const Layout = () => {
-  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [sidebar, setSidebar] = useState(false);
 
-  const [sidebar, setSidebar] =
-    useState(false);
+  useEffect(() => {
+    if (!sidebar) return undefined;
+    const closeOnEscape = (event) => event.key === "Escape" && setSidebar(false);
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [sidebar]);
 
   return (
-    <div className="
-      relative
-      flex
-      flex-col
-      h-screen
-      overflow-hidden
-      bg-gradient-to-b
-      from-[#f8fbff]
-      via-[#eef5ff]
-      to-white
-    ">
+    <div className="flex h-screen flex-col overflow-hidden bg-canvas">
+      <header className="relative z-50 flex h-16 w-full items-center justify-between border-b border-line bg-surface px-4 sm:px-6">
+        <Link to="/" className="flex items-center gap-3">
+          <img className="h-6 w-6 object-contain grayscale brightness-0" src={assets.logo} alt="" />
+          <span className="text-base font-semibold tracking-tight">Zenith AI</span>
+        </Link>
 
-      {/* TOP NAVBAR */}
-      <header
-        className="
-          relative
-          z-50
-          w-full
-          h-16
-          px-4
-          sm:px-6
-          flex
-          items-center
-          justify-between
-          bg-white/90
-          backdrop-blur-xl
-          border-b
-          border-slate-200
-          shadow-sm
-        "
-      >
-
-        {/* Logo */}
-        <div
-          onClick={() => navigate("/")}
-          className="
-            flex
-            items-center
-            gap-3
-            cursor-pointer
-            group
-          "
+        <button
+          onClick={() => setSidebar(!sidebar)}
+          aria-label="Menu"
+          aria-expanded={sidebar}
+          className="btn btn-secondary w-11 px-0 lg:hidden"
         >
-          <img
-            className="
-              w-9
-              h-9
-              object-contain
-              group-hover:scale-105
-              transition
-            "
-            src={assets.logo}
-            alt="Zenith AI"
-          />
-
-          <div>
-            <h1 className="
-              text-xl
-              font-bold
-              tracking-tight
-              bg-gradient-to-r
-              from-blue-600
-              to-slate-700
-              bg-clip-text
-              text-transparent
-            ">
-              Zenith AI
-            </h1>
-
-            <p className="
-              text-xs
-              text-slate-500
-              -mt-1
-            ">
-              AI Workspace
-            </p>
-          </div>
-        </div>
-
-        {/* Right Actions */}
-        <div className="
-          flex
-          items-center
-          gap-4
-        ">
-
-          {/* Mobile Menu */}
-          <button
-            onClick={() =>
-              setSidebar(!sidebar)
-            }
-            className="
-              lg:hidden
-              w-11
-              h-11
-              rounded-2xl
-              bg-white
-              border
-              border-blue-100
-              shadow-md
-              flex
-              items-center
-              justify-center
-            "
-          >
-            {sidebar ? (
-              <X className="
-                w-5
-                h-5
-                text-slate-700
-              " />
-            ) : (
-              <Menu className="
-                w-5
-                h-5
-                text-slate-700
-              " />
-            )}
-          </button>
-        </div>
+          {sidebar ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+        </button>
       </header>
 
-      {/* MAIN CONTENT */}
-      <div className="
-        relative
-        z-10
-        flex
-        flex-1
-        overflow-hidden
-      ">
+      <div className="flex flex-1 overflow-hidden">
+        <Sidebar sidebar={sidebar} setSidebar={setSidebar} />
 
-        {/* Sidebar */}
-        <Sidebar
-          sidebar={sidebar}
-          setSidebar={setSidebar}
-        />
+        {sidebar && <div onClick={() => setSidebar(false)} className="fixed inset-0 z-30 bg-ink/40 lg:hidden" />}
 
-        {/* Backdrop for mobile drawer */}
-        {sidebar && (
-          <div
-            onClick={() => setSidebar(false)}
-            className="lg:hidden fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-sm"
-          />
-        )}
-
-        {/* Main Outlet */}
-        <main className="
-          relative
-          flex-1
-          overflow-hidden
-        ">
-          <Outlet />
+        <main className="relative flex-1 overflow-hidden">
+          {/* Keyed by path, so moving to another page clears an error. */}
+          <ErrorBoundary key={pathname}>
+            <Suspense fallback={<PageSkeleton />}>
+              <Outlet />
+            </Suspense>
+          </ErrorBoundary>
         </main>
       </div>
     </div>

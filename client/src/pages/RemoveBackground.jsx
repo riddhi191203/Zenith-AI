@@ -1,40 +1,53 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { Eraser, ImageIcon } from "lucide-react";
+import { Download, Eraser, ImageIcon } from "lucide-react";
 import api from "../lib/api";
-import {
-  Field,
-  ImageResult,
-  ResultAction,
-  ToolWorkspace,
-  UploadBox,
-} from "../components/ToolWorkspace";
+import BeforeAfter from "../components/BeforeAfter";
+import { Field, ToolWorkspace, UploadBox } from "../components/ToolWorkspace";
+import { attachmentUrl } from "../utils/article";
+
+const TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_BYTES = 10 * 1024 * 1024;
+
+const formatSize = (bytes) =>
+  bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`;
 
 const RemoveBackground = () => {
-  const [input, setInput] = useState(null);
-  const [preview, setPreview] = useState("");
+  const [image, setImage] = useState(null);
   const [loading, setLoading] = useState(false);
   const [content, setContent] = useState("");
 
-  const handleImageChange = (file) => {
-    if (!file) return;
-    setInput(file);
-    setPreview(URL.createObjectURL(file));
+  // Frees the preview when the image is replaced or the page is left.
+  const url = image?.url;
+  useEffect(() => () => url && URL.revokeObjectURL(url), [url]);
+
+  const choose = (file) => {
+    if (!TYPES.includes(file.type)) return toast.error("Upload a JPG, PNG or WEBP image.");
+    if (file.size > MAX_BYTES) return toast.error("File must be 10MB or smaller.");
+
+    const preview = URL.createObjectURL(file);
+    const probe = new Image();
+    probe.onload = () => {
+      setImage({ file, url: preview, width: probe.width, height: probe.height });
+      setContent("");
+    };
+    probe.onerror = () => {
+      URL.revokeObjectURL(preview);
+      toast.error("That image couldn't be opened.");
+    };
+    probe.src = preview;
   };
 
-  const onSubmitHandler = async (e) => {
-    e.preventDefault();
+  const submit = async (event) => {
+    event.preventDefault();
     setLoading(true);
 
     try {
-      const formData = new FormData();
-      formData.append("image", input);
-
-      const { data } = await api.post("/api/ai/remove-image-background", formData);
-
-      if (!data.success) return toast.error(data.message);
+      const form = new FormData();
+      form.append("image", image.file);
+      const { data } = await api.post("/api/ai/remove-image-background", form);
       setContent(data.content);
-      toast.success("Background removed successfully");
+      toast.success("Background removed");
     } catch (error) {
       toast.error(error.message);
     } finally {
@@ -45,42 +58,44 @@ const RemoveBackground = () => {
   return (
     <ToolWorkspace
       form={{
-        title: "Background Remover",
-        description: "Remove image backgrounds using AI.",
-        onSubmit: onSubmitHandler,
+        title: "Remove background",
+        description: "Cut out the subject.",
+        onSubmit: submit,
         loading,
-        disabled: !input,
-        submitLabel: "Remove Background",
-        submitIcon: Eraser,
+        disabled: !image,
+        submitLabel: content ? "Try again" : "Remove background",
         children: (
-          <Field label="Upload Your Image">
+          <Field label="Your image">
             <UploadBox
-              accept="image/*"
-              preview={preview}
-              label="Upload an Image"
-              hint="JPG, PNG, and WEBP supported"
-              onChange={handleImageChange}
+              accept={TYPES.join(",")}
+              preview={image?.url}
+              fileName={image?.file.name}
+              details={image && `${image.width}×${image.height} · ${formatSize(image.file.size)}`}
+              label="Choose or drop an image"
+              hint="JPG, PNG, WEBP · up to 10MB"
+              onChange={choose}
+              onRemove={() => {
+                setImage(null);
+                setContent("");
+              }}
             />
           </Field>
         ),
       }}
       result={{
-        title: "Processed Image",
-        description: "Background removed with AI.",
+        title: "Result",
+        description: content ? "Saved to your history." : "Transparent PNG.",
         icon: ImageIcon,
         emptyIcon: Eraser,
-        content,
-        emptyTitle: "No Processed Image Yet",
-        emptyDescription: "Upload an image and Zenith AI will remove the background.",
-        action: content && <ResultAction type="download" href={content} />,
-        children: (
-          <ImageResult
-            src={content}
-            alt="Processed"
-            badge="Background Removed"
-            transparent
-          />
+        content: image && content,
+        emptyTitle: "No result yet",
+        emptyDescription: "Upload an image to start.",
+        action: content && (
+          <a href={attachmentUrl(content)} className="btn btn-secondary">
+            <Download className="h-4 w-4" /> Download PNG
+          </a>
         ),
+        children: image && <BeforeAfter before={image.url} after={content} />,
       }}
     />
   );

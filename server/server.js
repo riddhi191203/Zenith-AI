@@ -1,36 +1,41 @@
-import express from 'express';
-import cors from 'cors';
-import 'dotenv/config';
-import aiRouter from './routes/aiRoutes.js';
-import connectCloudinary from './configs/cloudinary.js';
-import userRouter from './routes/userRoutes.js';
-import authRouter from './routes/authRoutes.js';
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import aiRouter from "./routes/aiRoutes.js";
+import userRouter from "./routes/userRoutes.js";
+import authRouter from "./routes/authRoutes.js";
+import projectRouter from "./routes/projectRoutes.js";
+import communityRouter from "./routes/communityRoutes.js";
+import connectCloudinary from "./configs/cloudinary.js";
+import { errorHandler, notFound } from "./utils/http.js";
 
-const app = express()
+if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is not configured");
 
-await connectCloudinary()
+const app = express();
 
-const allowedOrigins = [
-  "http://localhost:5173",
-  process.env.CLIENT_URL,
-].filter(Boolean);
+await connectCloudinary();
 
-app.use(
-  cors({
-    origin: allowedOrigins,
-    credentials: true,
-  })
-);
-app.use(express.json())
+const allowedOrigins = ["http://localhost:5173", process.env.CLIENT_URL?.replace(/\/+$/, "")].filter(Boolean);
 
-app.get('/', (req, res)=>res.send('Server is Live!'))
+// Behind Render's proxy: rate limits must see the visitor's IP, not the proxy's.
+app.set("trust proxy", 1);
+app.use(helmet());
+app.use(cors({ origin: allowedOrigins }));
+// Room for a long article in scripts that take several bytes a character.
+app.use(express.json({ limit: "300kb" }));
 
-app.use('/api/auth', authRouter)
-app.use('/api/ai', aiRouter)
-app.use('/api/user', userRouter)
+app.get("/", (req, res) => res.send("Server is Live!"));
+
+app.use("/api/auth", authRouter);
+app.use("/api/ai", aiRouter);
+app.use("/api/user", userRouter);
+app.use("/api/projects", projectRouter);
+app.use("/api/community", communityRouter);
+
+app.use(notFound);
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, ()=>{
-    console.log('Server is running on port', PORT);
-})
+app.listen(PORT, () => console.log("Server is running on port", PORT));

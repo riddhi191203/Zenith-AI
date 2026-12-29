@@ -1,0 +1,20 @@
+import { expect, signUp, test } from "./helpers.js";
+
+test.use({ viewport: { width: 375, height: 700 } });
+
+test("no page is wider than a phone screen", async ({ page }) => {
+  await signUp(page, "Gita");
+  const pages = ["", "/content-studio", "/projects", "/blog-titles", "/generate-images", "/remove-background", "/review-resume", "/community", "/settings"];
+
+  for (const path of ["/", ...pages.map((name) => `/ai${name}`)]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    const tooWide = await page.evaluate(
+      () =>
+        [...document.querySelectorAll("body *")].filter(
+          (element) => element.getBoundingClientRect().right > window.innerWidth + 1 && !element.closest("aside, pre, table, .sr-only")
+        ).length
+    );
+    expect(tooWide, path).toBe(0);
+  }
+});

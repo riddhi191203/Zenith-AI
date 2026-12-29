@@ -1,5 +1,7 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import toast from "react-hot-toast";
 import api from "../lib/api";
+import { SESSION_EXPIRED } from "../lib/session";
 import { AuthContext } from "./auth";
 
 const readStoredUser = () => {
@@ -50,8 +52,32 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   }, []);
 
+  useEffect(() => {
+    const expire = () => {
+      logout();
+      toast.error("Please sign in again.", { id: SESSION_EXPIRED });
+    };
+    window.addEventListener(SESSION_EXPIRED, expire);
+    return () => window.removeEventListener(SESSION_EXPIRED, expire);
+  }, [logout]);
+
+  const updateProfile = useCallback(async (payload) => {
+    const { data } = await api.patch("/api/auth/profile", payload);
+    localStorage.setItem("user", JSON.stringify(data.user));
+    setUser(data.user);
+    return data;
+  }, []);
+
+  // Other devices are signed out; this one gets a new token.
+  const changePassword = useCallback(async (payload) => {
+    const { data } = await api.post("/api/auth/change-password", payload);
+    saveSession(data);
+    return data;
+  }, [saveSession]);
+
   const value = useMemo(
     () => ({
+      changePassword,
       isAuthenticated: Boolean(token),
       login,
       logout,
@@ -59,9 +85,10 @@ export const AuthProvider = ({ children }) => {
       register,
       resetPassword,
       token,
+      updateProfile,
       user,
     }),
-    [forgotPassword, login, logout, register, resetPassword, token, user]
+    [changePassword, forgotPassword, login, logout, register, resetPassword, token, updateProfile, user]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

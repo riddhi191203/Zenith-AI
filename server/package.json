@@ -5,7 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon server.js",
-    "start": "node server.js"
+    "migrate": "node scripts/migrate.js",
+    "prestart": "npm run migrate",
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "smoke": "node scripts/smoke.js"
   },
   "keywords": [],
   "author": "",
@@ -13,18 +17,24 @@
   "description": "",
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
-    "axios": "^1.16.1",
     "bcryptjs": "^3.0.2",
     "cloudinary": "^2.10.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.1.1",
-    "openai": "^5.23.2",
-    "pdf-parse": "^1.1.4"
+    "openai": "^7.82.1",
+    "pdf-parse": "^1.1.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "nodemon": "^3.1.14"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

@@ -1,67 +1,36 @@
 import React from "react";
-import Markdown from "react-markdown";
-import { Check, Copy, Download, Sparkles, Upload, Wand2 } from "lucide-react";
-
-const panelClass =
-  "min-h-0 rounded-2xl border border-slate-200/70 bg-white/85 p-5 shadow-sm backdrop-blur-xl";
+import Markdown from "./Markdown";
+import { Check, Copy, Download, Upload } from "lucide-react";
 
 export function ToolWorkspace({ form, result }) {
   const EmptyIcon = result.emptyIcon || result.icon;
-  const ResultIcon = result.icon;
 
   return (
-    <section className="h-full overflow-y-auto xl:overflow-hidden bg-slate-50 p-4 lg:p-6">
-      <div className="grid h-auto xl:h-full min-h-0 gap-4 xl:grid-cols-[0.95fr_1.05fr]">
-        <form onSubmit={form.onSubmit} className={`${panelClass} overflow-y-auto`}>
-          <PanelHeader
-            icon={Sparkles}
-            title={form.title}
-            description={form.description}
-          />
+    <section className="h-full overflow-y-auto bg-canvas xl:overflow-hidden">
+      <div className="grid h-auto min-h-0 grid-cols-1 xl:h-full xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <form onSubmit={form.onSubmit} className="overflow-y-auto border-line p-6 lg:p-8 xl:border-r">
+          <PanelHeader title={form.title} description={form.description} />
 
-          <div className="mt-5 space-y-5">{form.children}</div>
+          <div className="mt-8 space-y-6">{form.children}</div>
 
-          <button
-            disabled={form.loading || form.disabled}
-            className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {form.loading ? (
-              <span className="h-5 w-5 rounded-full border-2 border-white border-t-transparent animate-spin" />
-            ) : (
-              <>
-                {form.submitIcon ? (
-                  React.createElement(form.submitIcon, { className: "h-4 w-4" })
-                ) : (
-                  <Wand2 className="h-4 w-4" />
-                )}
-                {form.submitLabel}
-              </>
-            )}
+          <button disabled={form.loading || form.disabled} className="btn btn-primary mt-8 h-12 w-full">
+            {form.loading ? <span className="spinner" /> : form.submitLabel}
           </button>
         </form>
 
-        <div className={`${panelClass} flex flex-col min-h-[400px] xl:min-h-0 xl:h-full xl:overflow-hidden`}>
-          <PanelHeader
-            icon={ResultIcon}
-            title={result.title}
-            description={result.description}
-            action={result.action}
-          />
+        <div className="flex min-h-[400px] flex-col border-t border-line bg-surface p-6 lg:p-8 xl:h-full xl:min-h-0 xl:overflow-hidden xl:border-t-0">
+          <PanelHeader as="h2" title={result.title} description={result.description} action={result.action} />
 
           {!result.content ? (
-            <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-                <EmptyIcon className="h-9 w-9" />
-              </div>
-              <h2 className="mt-5 text-xl font-bold text-slate-800">
-                {result.emptyTitle}
-              </h2>
-              <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
-                {result.emptyDescription}
-              </p>
+            <div className="mt-8 flex flex-1 flex-col items-start justify-center rounded-lg border border-dashed border-line p-8">
+              <span className="panel mb-4 flex h-12 w-12 items-center justify-center text-muted">
+                <EmptyIcon className="h-5 w-5" />
+              </span>
+              <h3 className="text-base font-semibold">{result.emptyTitle}</h3>
+              <p className="mt-2 max-w-sm text-sm leading-6 text-muted">{result.emptyDescription}</p>
             </div>
           ) : (
-            <div className="mt-5 min-h-0 flex-1">{result.children}</div>
+            <div className="mt-8 min-h-0 flex-1">{result.children}</div>
           )}
         </div>
       </div>
@@ -69,17 +38,13 @@ export function ToolWorkspace({ form, result }) {
   );
 }
 
-export function PanelHeader({ icon: Icon, title, description, action }) {
+export function PanelHeader({ title, description, action, as = "h1" }) {
+  const Heading = as;
   return (
     <div className="flex items-start justify-between gap-4">
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
-          {React.createElement(Icon, { className: "h-5 w-5" })}
-        </div>
-        <div className="min-w-0">
-          <h1 className="truncate text-xl font-bold text-slate-900">{title}</h1>
-          <p className="mt-1 text-sm text-slate-500">{description}</p>
-        </div>
+      <div className="min-w-0">
+        <Heading className="text-2xl font-semibold tracking-tight">{title}</Heading>
+        <p className="mt-2 text-sm text-muted">{description}</p>
       </div>
       {action}
     </div>
@@ -89,7 +54,7 @@ export function PanelHeader({ icon: Icon, title, description, action }) {
 export function Field({ label, children }) {
   return (
     <label className="block">
-      <span className="text-sm font-semibold text-slate-700">{label}</span>
+      <span className="text-sm font-medium">{label}</span>
       <div className="mt-2">{children}</div>
     </label>
   );
@@ -107,18 +72,14 @@ export function OptionGroup({ options, value, onChange, getKey = (item) => item 
             type="button"
             key={key}
             onClick={() => onChange(item)}
-            className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
+            className={`cursor-pointer rounded-md border px-3 py-2 text-left text-sm transition-colors ${
               selected
-                ? "border-blue-600 bg-blue-600 text-white"
-                : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-blue-50"
+                ? "border-accent bg-surface font-medium text-accent"
+                : "border-line bg-surface text-muted hover:border-ink hover:text-ink"
             }`}
           >
             {item.text || item}
-            {item.desc && (
-              <span className={selected ? "ml-2 text-white/75" : "ml-2 text-slate-400"}>
-                {item.desc}
-              </span>
-            )}
+            {item.desc && <span className="meta ml-2">{item.desc}</span>}
           </button>
         );
       })}
@@ -126,104 +87,106 @@ export function OptionGroup({ options, value, onChange, getKey = (item) => item 
   );
 }
 
-export function ToggleRow({ checked, onChange, icon: Icon, title, description }) {
+export function ToggleRow({ checked, onChange, title, description }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 bg-blue-50/50 p-4">
-      <span className="flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600 text-white">
-          {React.createElement(Icon, { className: "h-5 w-5" })}
-        </span>
-        <span>
-          <span className="block text-sm font-semibold text-slate-800">{title}</span>
-          <span className="block text-xs text-slate-500">{description}</span>
-        </span>
+    <label className="flex cursor-pointer items-center justify-between gap-4 border-y border-line py-4">
+      <span>
+        <span className="block text-sm font-medium">{title}</span>
+        <span className="block text-sm text-muted">{description}</span>
       </span>
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="h-5 w-5 accent-blue-600"
+        className="h-4 w-4 accent-accent"
       />
     </label>
   );
 }
 
-export function UploadBox({ accept, preview, fileName, label, hint, onChange }) {
+// Click, keyboard or drag and drop. `details` shows under the chosen file.
+export function UploadBox({ accept, preview, fileName, label, hint, details, onChange, onRemove }) {
+  const pick = (files) => files?.[0] && onChange(files[0]);
+
   return (
-    <label className="flex min-h-56 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 transition hover:bg-blue-50">
-      <input
-        type="file"
-        accept={accept}
-        hidden
-        required
-        onChange={(e) => onChange(e.target.files[0])}
-      />
-      {preview ? (
-        <img src={preview} alt="Preview" className="h-64 w-full object-cover" />
-      ) : (
-        <div className="p-6 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-blue-600">
-            <Upload className="h-7 w-7" />
+    <div>
+      <label
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          pick(e.dataTransfer.files);
+        }}
+        className="flex min-h-56 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed border-line bg-surface transition-colors focus-within:border-accent hover:border-ink"
+      >
+        <input
+          type="file"
+          accept={accept}
+          className="sr-only"
+          onChange={(e) => {
+            pick(e.target.files);
+            // Lets the same file be chosen again after removing it.
+            e.target.value = "";
+          }}
+        />
+        {preview ? (
+          <img src={preview} alt="Preview" className="h-64 w-full object-contain p-2" />
+        ) : (
+          <div className="p-6 text-center">
+            <Upload className="mx-auto h-6 w-6 text-muted" />
+            <h3 className="mt-4 text-sm font-medium break-all">{fileName || label}</h3>
+            <p className="meta mt-2">{fileName ? "Click or drop to replace" : hint}</p>
           </div>
-          <h3 className="mt-4 text-lg font-bold text-slate-800">{fileName || label}</h3>
-          <p className="mt-2 text-sm text-slate-500">{hint}</p>
+        )}
+      </label>
+      {fileName && (
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <p className="meta min-w-0 break-all">
+            {fileName} · {details}
+          </p>
+          <button type="button" onClick={onRemove} className="btn btn-secondary">
+            Remove
+          </button>
         </div>
       )}
-    </label>
+    </div>
   );
 }
 
 export function ResultAction({ type = "copy", onClick, href, copied }) {
   const Icon = type === "download" ? Download : copied ? Check : Copy;
   const label = type === "download" ? "Download" : copied ? "Copied" : "Copy";
-  const className =
-    "shrink-0 inline-flex h-10 items-center gap-2 rounded-xl bg-blue-50 px-3 text-sm font-medium text-blue-700 transition hover:bg-blue-100";
 
   return type === "download" ? (
-    <a href={href} download className={className}>
+    <a href={href} download className="btn btn-secondary">
       <Icon className="h-4 w-4" />
       {label}
     </a>
   ) : (
-    <button type="button" onClick={onClick} className={className}>
+    <button type="button" onClick={onClick} className="btn btn-secondary">
       <Icon className="h-4 w-4" />
       {label}
     </button>
   );
 }
 
-export function MarkdownResult({ children, badge }) {
+export function MarkdownResult({ children }) {
   return (
-    <div className="min-h-[350px] xl:h-full xl:overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5">
-      {badge && (
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-green-50 px-3 py-1.5 text-sm font-medium text-green-700">
-          <Check className="h-4 w-4" />
-          {badge}
-        </div>
-      )}
-      <div className="prose prose-slate max-w-none">
+    <div className="min-h-[350px] border-t border-line pt-6 xl:h-full xl:overflow-y-auto">
+      <div className="prose prose-neutral max-w-[68ch] text-ink">
         <Markdown>{children}</Markdown>
       </div>
     </div>
   );
 }
 
-export function ImageResult({ src, alt, badge, transparent = false }) {
+export function ImageResult({ src, alt, transparent = false }) {
   return (
-    <div className="flex min-h-[350px] xl:h-full items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-3">
-      <div
-        className={`relative max-h-full max-w-full overflow-hidden rounded-xl ${
-          transparent ? "bg-slate-100" : "bg-white"
-        }`}
-      >
-        <img src={src} alt={alt} className="max-h-[calc(100vh-15rem)] w-full object-contain" />
-        {badge && (
-          <div className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full bg-black/55 px-3 py-1.5 text-sm font-medium text-white">
-            <Check className="h-4 w-4" />
-            {badge}
-          </div>
-        )}
-      </div>
+    <div
+      className={`flex min-h-[350px] items-center justify-center overflow-hidden rounded-lg border border-line p-4 xl:h-full ${
+        transparent ? "bg-canvas" : "bg-surface"
+      }`}
+    >
+      <img src={src} alt={alt} className="max-h-[calc(100vh-16rem)] w-full object-contain" />
     </div>
   );
 }

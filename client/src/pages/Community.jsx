@@ -1,441 +1,221 @@
-import React, {
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
-
-import {
-  Heart,
-  Sparkles,
-  ImageIcon,
-} from "lucide-react";
-
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
+import { MessageSquare, Users } from "lucide-react";
 import api from "../lib/api";
-import { createPortal } from "react-dom";
-import PostView from "../components/PostView";
-import { assets } from "../assets/assets";
-import { useAuth } from "../context/auth";
+import LoadError from "../components/LoadError";
+import PostActions from "../components/PostActions";
+import { CardsSkeleton } from "../components/Skeleton";
+import { OptionGroup } from "../components/ToolWorkspace";
+import { formatDate } from "../utils/creations";
+import { thumbnail } from "../utils/article";
+import { inputClass, toolOptions } from "../utils/toolWorkspace";
+
+const sorts = [
+  { key: "latest", text: "Latest" },
+  { key: "trending", text: "Trending" },
+  { key: "liked", text: "Most liked" },
+];
+const views = [
+  { key: "all", text: "All" },
+  { key: "saved", text: "Saved" },
+  { key: "mine", text: "Mine" },
+];
+const FILTERS = ["q", "sort", "view", "type", "style", "creator"];
+
+const Card = ({ post, onChange, onTag }) => (
+  <article className="flex flex-col">
+    <Link
+      to={`/ai/community/${post.id}`}
+      className="block h-72 overflow-hidden rounded-lg border border-line bg-surface hover:border-ink"
+    >
+      {post.type === "post" && !post.cover_url ? (
+        <p className="p-6 text-2xl font-semibold tracking-tight">{post.caption}</p>
+      ) : (
+        <img
+          src={thumbnail(post.type === "post" ? post.cover_url : post.content, 800)}
+          alt={post.caption}
+          loading="lazy"
+          className="h-full w-full object-cover"
+        />
+      )}
+    </Link>
+
+    <h2 className="mt-3 line-clamp-2 text-sm font-medium">{post.caption}</h2>
+    <p className="meta mt-1">
+      <Link to={`/ai/community?creator=${post.creator_id}`} className="underline underline-offset-4 hover:text-ink">
+        {post.creator_name}
+      </Link>{" "}
+      · {formatDate(post.published_at)}
+      {post.hidden && " · Hidden after reports"}
+    </p>
+    {post.tags.length > 0 && (
+      <p className="mt-1 flex flex-wrap gap-2">
+        {post.tags.map((tag) => (
+          <button key={tag} type="button" onClick={() => onTag(tag)} className="meta cursor-pointer hover:text-accent">
+            #{tag}
+          </button>
+        ))}
+      </p>
+    )}
+
+    <div className="mt-3 flex items-center justify-between gap-3">
+      <Link to={`/ai/community/${post.id}`} className="meta flex min-h-11 items-center gap-2 hover:text-ink">
+        <MessageSquare className="h-4 w-4" /> {post.comment_count} {Number(post.comment_count) === 1 ? "comment" : "comments"}
+      </Link>
+      <PostActions post={post} onChange={onChange} />
+    </div>
+  </article>
+);
 
 const Community = () => {
-  const [creations, setCreations] = useState([]);
+  // Filters live in the address, so they can be shared and survive going back.
+  const [params, setParams] = useSearchParams();
+  const [posts, setPosts] = useState([]);
+  const [creator, setCreator] = useState(null);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [status, setStatus] = useState("loading");
+  const latest = useRef(0);
+  const query = params.toString();
 
-  const { user } = useAuth();
-
-  const [loading, setLoading] = useState(true);
-
-  const [openPost, setOpenPost] = useState(null);
-
-  // FETCH CREATIONS
-  const fetchCreations = useCallback(async () => {
-    try {
-      const { data } = await api.get("/api/user/get-published-creations");
-
-      if (data.success) {
-        setCreations(data.creations);
-      } else {
-        toast.error(data.message);
+  const load = useCallback(
+    async (nextPage) => {
+      const request = ++latest.current;
+      setStatus("loading");
+      if (nextPage === 1) setPosts([]);
+      try {
+        const search = new URLSearchParams(query);
+        const filters = Object.fromEntries(FILTERS.filter((key) => search.get(key)).map((key) => [key, search.get(key)]));
+        const { data } = await api.get("/api/community/posts", { params: { ...filters, page: nextPage } });
+        // A slower reply to older filters must not overwrite a newer one.
+        if (request !== latest.current) return;
+        setPosts((current) => (nextPage === 1 ? data.posts : [...current, ...data.posts]));
+        setCreator(data.creator);
+        setHasMore(data.hasMore);
+        setPage(nextPage);
+        setStatus("ready");
+      } catch (error) {
+        if (request !== latest.current) return;
+        setStatus("failed");
+        toast.error(error.message);
       }
-    } catch (error) {
-      toast.error(error.message);
-    }
+    },
+    [query]
+  );
 
-    setLoading(false);
-  }, []);
-
-  // LIKE TOGGLE
-  const imageLikeToggle = async (id) => {
-    try {
-      const { data } = await api.post(
-        "/api/user/toggle-like-creation",
-        { id }
-      );
-
-      if (data.success) {
-        await fetchCreations();
-      } else {
-        toast.error(data.message);
-      }
-    } catch (error) {
-      toast.error(error.message);
-    }
-  };
-
+  // Waits for a pause in typing.
   useEffect(() => {
-    if (user) {
-      fetchCreations();
-    }
-  }, [fetchCreations, user]);
+    const timer = setTimeout(() => load(1), 300);
+    return () => clearTimeout(timer);
+  }, [load]);
 
-  // LOADER
-  if (loading) {
-    return (
-      <div className="
-        flex
-        justify-center
-        items-center
-        h-full
-        bg-slate-50
-      ">
-        <div className="
-          w-14
-          h-14
-          rounded-full
-          border-4
-          border-blue-500
-          border-t-transparent
-          animate-spin
-        "></div>
-      </div>
+  const set = (key, value) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: true }
     );
-  }
+
+  const change = (id, changes) =>
+    setPosts((current) => current.map((post) => (post.id === id ? { ...post, ...changes } : post)));
+
+  const filtered = ["q", "type", "style", "creator"].some((key) => params.get(key)) || params.get("view");
 
   return (
-    <section className="
-      relative
-      h-full
-      overflow-y-auto
-      bg-slate-50
-      p-4
-      lg:p-6
-    ">
-      <div className="relative z-10">
-
-        {/* Header */}
-        <div className="
-          flex
-          flex-col
-          sm:flex-row
-          items-start
-          sm:items-center
-          justify-between
-          gap-6
-          mb-10
-        ">
-
-          <div>
-            <div className="
-              inline-flex
-              items-center
-              gap-2
-              px-4
-              py-2
-              rounded-full
-              bg-white/70
-              border
-              border-blue-100
-              shadow-md
-            ">
-              <Sparkles className="
-                w-4
-                h-4
-                text-blue-600
-              " />
-
-              <span className="
-                text-sm
-                font-medium
-                text-slate-700
-              ">
-                Community Showcase
-              </span>
-            </div>
-
-            <h1 className="
-              mt-5
-              text-4xl
-              sm:text-5xl
-              font-bold
-              tracking-tight
-              text-slate-900
-            ">
-              Explore{" "}
-              <span className="
-                bg-gradient-to-r
-                from-blue-600
-                to-slate-700
-                bg-clip-text
-                text-transparent
-              ">
-                AI Creations
-              </span>
-            </h1>
-
-            <p className="
-              mt-4
-              max-w-2xl
-              text-slate-600
-              leading-relaxed
-            ">
-              Discover incredible AI-generated artwork
-              created by the Zenith AI community.
-              Like, explore, and get inspired.
+    <section className="h-full overflow-y-auto bg-canvas">
+      <div className="mx-auto max-w-6xl px-6 py-8 lg:px-12 lg:py-12">
+        <header>
+          <h1 className="text-3xl font-semibold tracking-tight">{creator ? creator.name : "Community"}</h1>
+          {creator && (
+            <p className="mt-2 text-sm text-muted">
+              {creator.posts} published ·{" "}
+              <button type="button" onClick={() => set("creator", "")} className="cursor-pointer text-accent">
+                Show everyone
+              </button>
             </p>
-          </div>
+          )}
+        </header>
 
-          {/* Stats */}
-          <div className="
-            px-6
-            py-4
-            rounded-3xl
-            bg-white/70
-            backdrop-blur-xl
-            border
-            border-white/50
-            shadow-lg
-          ">
-            <p className="
-              text-sm
-              text-slate-500
-            ">
-              Total Published
-            </p>
-
-            <h2 className="
-              mt-1
-              text-3xl
-              font-bold
-              text-slate-800
-            ">
-              {creations.length}
-            </h2>
-          </div>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+          <OptionGroup
+            options={sorts}
+            value={params.get("sort") || "latest"}
+            onChange={(item) => set("sort", item.key === "latest" ? "" : item.key)}
+            getKey={(item) => item.key}
+          />
+          <OptionGroup
+            options={views}
+            value={params.get("view") || "all"}
+            onChange={(item) => set("view", item.key === "all" ? "" : item.key)}
+            getKey={(item) => item.key}
+          />
         </div>
 
-        {/* Empty State */}
-        {creations.length === 0 ? (
-          <div className="
-            flex
-            flex-col
-            items-center
-            justify-center
-            text-center
-            min-h-[500px]
-            rounded-[40px]
-            border
-            border-white/50
-            bg-white/60
-            backdrop-blur-2xl
-            shadow-[0_8px_40px_rgb(0,0,0,0.06)]
-          ">
+        <div className="mt-3 grid gap-2 border-b border-ink pb-4 sm:grid-cols-[minmax(0,1fr)_10rem_12rem]">
+          <input
+            type="search"
+            aria-label="Search posts"
+            maxLength={100}
+            value={params.get("q") || ""}
+            onChange={(e) => set("q", e.target.value)}
+            placeholder="Search captions, tags, people"
+            className={inputClass}
+          />
+          <select aria-label="Content type" value={params.get("type") || ""} onChange={(e) => set("type", e.target.value)} className={inputClass}>
+            <option value="">All content</option>
+            <option value="image">Images</option>
+            <option value="post">Posts</option>
+          </select>
+          <select aria-label="Image style" value={params.get("style") || ""} onChange={(e) => set("style", e.target.value)} className={inputClass}>
+            <option value="">Any style</option>
+            {toolOptions.imageStyles.map((style) => (
+              <option key={style}>{style}</option>
+            ))}
+          </select>
+        </div>
 
-            <div className="
-              w-28
-              h-28
-              rounded-3xl
-              bg-gradient-to-r
-              from-blue-100
-              to-slate-100
-              flex
-              items-center
-              justify-center
-            ">
-              <ImageIcon className="
-                w-12
-                h-12
-                text-blue-600
-              " />
-            </div>
-
-            <h2 className="
-              mt-8
-              text-2xl
-              font-bold
-              text-slate-800
-            ">
-              No Community Posts Yet
-            </h2>
-
-            <p className="
-              mt-3
-              max-w-md
-              text-slate-500
-              leading-relaxed
-            ">
-              Publish your AI-generated creations
-              and inspire the Zenith AI community.
-            </p>
-          </div>
-        ) : (
-          <div className="
-            grid
-            grid-cols-1
-            sm:grid-cols-2
-            xl:grid-cols-3
-            gap-8
-          ">
-
-            {creations.map((creation, index) => (
-              <div
-                key={index}
-                onClick={() => creation.type === "post" && setOpenPost(creation)}
-                className="
-                  group
-                  relative
-                  overflow-hidden
-                  rounded-[30px]
-                  border
-                  border-white/50
-                  bg-white/70
-                  backdrop-blur-2xl
-                  shadow-[0_8px_40px_rgb(0,0,0,0.06)]
-                  hover:-translate-y-2
-                  hover:shadow-blue-200/40
-                  transition-all
-                  duration-500
-                "
-              >
-
-                {/* Image */}
-                <div className="
-                  relative
-                  overflow-hidden
-                ">
-                  <img
-                    src={
-                      creation.type === "post"
-                        ? creation.cover_url || assets.gradientBackground
-                        : creation.content
-                    }
-                    alt="creation"
-                    className="
-                      w-full
-                      h-[320px]
-                      object-cover
-                      group-hover:scale-105
-                      transition-transform
-                      duration-700
-                    "
-                  />
-
-                  {/* Overlay */}
-                  <div className="
-                    absolute
-                    inset-0
-                    bg-gradient-to-t
-                    from-black/80
-                    via-black/10
-                    to-transparent
-                    opacity-100
-                    md:opacity-0
-                    md:group-hover:opacity-100
-                    transition-all
-                    duration-500
-                  "></div>
-                </div>
-
-                {/* Bottom Content */}
-                <div className="
-                  absolute
-                  bottom-0
-                  left-0
-                  right-0
-                  p-6
-                  flex
-                  items-end
-                  justify-between
-                  gap-4
-                  opacity-100
-                  md:opacity-0
-                  md:group-hover:opacity-100
-                  transition-all
-                  duration-500
-                ">
-
-                  {/* Prompt */}
-                  <div>
-                    <h3 className="
-                      text-white
-                      font-semibold
-                      line-clamp-2
-                    ">
-                      {creation.prompt}
-                    </h3>
-
-                    <p className="
-                      text-white/70
-                      text-sm
-                      mt-1
-                    ">
-                      {creation.type === "post" ? "Read article" : "Generated with Zenith AI"}
-                    </p>
-                  </div>
-
-                  {/* Like */}
-                  <button
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      imageLikeToggle(creation.id);
-                    }}
-                    className="
-                      flex
-                      items-center
-                      gap-2
-                      px-4
-                      py-2
-                      rounded-full
-                      bg-white/15
-                      backdrop-blur-xl
-                      border
-                      border-white/20
-                      hover:scale-105
-                      transition
-                    "
-                  >
-                    <Heart
-                      className={`
-                        w-5
-                        h-5
-                        transition
-                        ${
-                          creation.likes.includes(user.id)
-                            ? `
-                              fill-red-500
-                              text-red-500
-                            `
-                            : `
-                              text-white
-                            `
-                        }
-                      `}
-                    />
-
-                    <span className="
-                      text-sm
-                      font-medium
-                      text-white
-                    ">
-                      {creation.likes.length}
-                    </span>
-                  </button>
-                </div>
-              </div>
+        {posts.length > 0 && (
+          <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
+            {posts.map((post) => (
+              <Card key={post.id} post={post} onChange={(changes) => change(post.id, changes)} onTag={(tag) => set("q", tag)} />
             ))}
           </div>
         )}
-      </div>
 
-      {openPost && createPortal(
-        <div
-          onClick={() => setOpenPost(null)}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 p-4"
-        >
-          <div
-            onClick={(event) => event.stopPropagation()}
-            className="max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6"
-          >
-            <button
-              type="button"
-              onClick={() => setOpenPost(null)}
-              className="mb-4 rounded-xl bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700"
-            >
-              Close
-            </button>
-            <PostView title={openPost.prompt} cover={openPost.cover_url} article={openPost.content} />
+        {status === "loading" && <CardsSkeleton />}
+        {status === "failed" && <LoadError onRetry={() => load(1)} />}
+        {status === "ready" && posts.length === 0 && (
+          <div className="py-12">
+            <span className="panel mb-4 flex h-12 w-12 items-center justify-center text-muted">
+              <Users className="h-5 w-5" />
+            </span>
+            <h2 className="text-base font-semibold">{filtered ? "Nothing matches" : "No posts yet"}</h2>
+            <p className="mt-2 text-sm text-muted">
+              {filtered ? "Try different filters." : "Publish an image or article to start the feed."}
+            </p>
+            {!filtered && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link to="/ai/generate-images" className="btn btn-primary">
+                  Create an image
+                </Link>
+                <Link to="/ai/content-studio" className="btn btn-secondary">
+                  Write a post
+                </Link>
+              </div>
+            )}
           </div>
-        </div>,
-        document.body
-      )}
+        )}
+        {status === "ready" && hasMore && (
+          <button type="button" onClick={() => load(page + 1)} className="btn btn-secondary mt-8">
+            Load more
+          </button>
+        )}
+      </div>
     </section>
   );
 };

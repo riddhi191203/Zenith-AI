@@ -1,77 +1,49 @@
+import React, { useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
 import {
   Eraser,
   FileText,
+  FolderOpen,
   Hash,
   House,
   Image,
-  LogOut,
-  SquarePen,
-  Users,
-  Sparkles,
-  Crown,
   Layers,
-  ChevronRight,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings,
+  Users,
 } from "lucide-react";
-
-import React from "react";
-import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/auth";
 
 const navItems = [
-  {
-    to: "/ai",
-    label: "Dashboard",
-    Icon: House,
-  },
-
-  {
-    to: "/ai/content-studio",
-    label: "Content Studio",
-    Icon: Layers,
-  },
-
-  {
-    to: "/ai/write-article",
-    label: "Write Article",
-    Icon: SquarePen,
-  },
-
-  {
-    to: "/ai/blog-titles",
-    label: "Blog Titles",
-    Icon: Hash,
-  },
-
-  {
-    to: "/ai/generate-images",
-    label: "Generate Images",
-    Icon: Image,
-  },
-
-  {
-    to: "/ai/remove-background",
-    label: "Remove Background",
-    Icon: Eraser,
-  },
-
-  {
-    to: "/ai/review-resume",
-    label: "Review Resume",
-    Icon: FileText,
-  },
-
-  {
-    to: "/ai/community",
-    label: "Community",
-    Icon: Users,
-  },
+  { to: "/ai", label: "Dashboard", group: "Workspace", Icon: House },
+  { to: "/ai/content-studio", label: "Content Studio", Icon: Layers },
+  { to: "/ai/projects", label: "Projects", Icon: FolderOpen },
+  { to: "/ai/blog-titles", label: "Blog Titles", group: "Tools", Icon: Hash },
+  { to: "/ai/generate-images", label: "Generate Images", Icon: Image },
+  { to: "/ai/remove-background", label: "Remove Background", Icon: Eraser },
+  { to: "/ai/review-resume", label: "Review Resume", Icon: FileText },
+  { to: "/ai/community", label: "Community", group: "Explore", Icon: Users },
+  { to: "/ai/settings", label: "Settings", group: "Account", Icon: Settings },
 ];
+
+const STORAGE_KEY = "sidebar-collapsed";
 
 const Sidebar = ({ sidebar, setSidebar }) => {
   const { logout, user } = useAuth();
   const navigate = useNavigate();
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(STORAGE_KEY) === "true");
 
   const initials = user?.name?.charAt(0)?.toUpperCase() || "U";
+
+  // Collapsing only applies on desktop; the phone drawer always shows labels.
+  const hideWhenCollapsed = collapsed ? "lg:hidden" : "";
+
+  const toggleCollapsed = () => {
+    localStorage.setItem(STORAGE_KEY, String(!collapsed));
+    setCollapsed(!collapsed);
+  };
 
   const handleLogout = () => {
     logout();
@@ -80,256 +52,56 @@ const Sidebar = ({ sidebar, setSidebar }) => {
 
   return (
     <aside
-      className={`
-        fixed
-        lg:sticky
-        top-16
-        lg:top-0
-        left-0
-        z-40
-        h-[calc(100vh-4rem)]
-        lg:h-full
-        w-[248px]
-        bg-white/90
-        backdrop-blur-xl
-        border-r
-        border-slate-200
-        shadow-sm
-        flex
-        flex-col
-        justify-between
-        transition-all
-        duration-300
-        ${
-          sidebar
-            ? "translate-x-0"
-            : "max-lg:-translate-x-full"
-        }
-      `}
+      className={`fixed left-0 top-16 z-40 flex h-[calc(100vh-4rem)] w-60 shrink-0 flex-col justify-between border-r border-line bg-surface transition-transform duration-200 lg:static lg:h-full ${
+        collapsed ? "lg:w-[4.5rem]" : ""
+      } ${sidebar ? "translate-x-0" : "max-lg:invisible max-lg:-translate-x-full"}`}
     >
-      {/* Top Section */}
-      <div className="relative z-10 overflow-y-auto px-4 py-5">
-        <div className="flex flex-col items-center text-center">
-
-          <div className="relative">
-            <div
-              className="
-                w-14
-                h-14
-                rounded-2xl
-                bg-blue-600
-                border-4
-                border-white
-                shadow-xl
-                flex
-                items-center
-                justify-center
-                text-xl
-                font-bold
-                text-white
-              "
-            >
-              {initials}
-            </div>
-
-            <div className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 shadow-lg">
-              <Sparkles className="w-3.5 h-3.5 text-white" />
-            </div>
-          </div>
-
-          <h2 className="mt-3 text-base font-semibold text-slate-800">
-            {user?.name}
-          </h2>
-
-          <p className="text-sm text-slate-500">
-            Welcome to Zenith AI
-          </p>
-        </div>
-
-        {/* Divider */}
-        <div className="my-4 h-px bg-slate-200"></div>
-
-        {/* Navigation */}
-        <nav className="space-y-1.5">
-
-          {navItems.map(({ to, label, Icon }) => (
+      <nav aria-label="Main" className="overflow-y-auto p-3">
+        {navItems.map(({ to, label, Icon, group }) => (
+          <React.Fragment key={to}>
+            {group && <p className={`meta px-3 pb-2 pt-4 first:pt-0 ${hideWhenCollapsed}`}>{group}</p>}
             <NavLink
-              key={to}
               to={to}
               end={to === "/ai"}
               onClick={() => setSidebar(false)}
+              title={collapsed ? label : undefined}
               className={({ isActive }) =>
-                `
-                  group
-                  flex
-                  items-center
-                  justify-between
-                  px-4
-                  py-2
-                  rounded-xl
-                  transition-all
-                  duration-300
-                  ${
-                    isActive
-                      ? `
-                        bg-blue-600
-                        text-white
-                        shadow-lg
-                      `
-                      : `
-                        text-slate-600
-                        hover:bg-blue-50
-                      `
-                  }
-                `
+                `mb-1 flex min-h-11 items-center gap-3 rounded-md border-l-2 px-3 text-sm transition-colors lg:min-h-10 ${
+                  isActive
+                    ? "border-accent bg-canvas font-medium text-ink"
+                    : "border-transparent text-muted hover:bg-canvas hover:text-ink"
+                }`
               }
             >
-              {({ isActive }) => (
-                <>
-                  <div className="flex items-center gap-3">
-
-                    <div
-                      className={`
-                        w-8
-                        h-8
-                        rounded-lg
-                        flex
-                        items-center
-                        justify-center
-                        transition
-                        ${
-                          isActive
-                            ? "bg-white/20"
-                            : "bg-blue-50"
-                        }
-                      `}
-                      >
-                      {React.createElement(Icon, {
-                        className: `
-                          w-5
-                          h-5
-                          ${
-                            isActive
-                              ? "text-white"
-                              : "text-blue-600"
-                          }
-                        `,
-                      })}
-                    </div>
-
-                    <span className="text-sm font-medium">
-                      {label}
-                    </span>
-                  </div>
-
-                  <ChevronRight
-                    className={`
-                      w-4
-                      h-4
-                      transition-transform
-                      ${
-                        isActive
-                          ? "translate-x-1 text-white"
-                          : "text-slate-400 group-hover:translate-x-1"
-                      }
-                    `}
-                  />
-                </>
-              )}
+              {React.createElement(Icon, { className: "h-4 w-4 shrink-0" })}
+              <span className={collapsed ? "lg:sr-only" : ""}>{label}</span>
             </NavLink>
-          ))}
-        </nav>
-      </div>
+          </React.Fragment>
+        ))}
+      </nav>
 
-      {/* Bottom User Section */}
-      <div className="
-        relative
-        z-10
-        p-4
-        border-t
-        border-slate-200
-        bg-white
-        backdrop-blur-xl
-      ">
+      <div className="border-t border-line p-3">
+        <button
+          type="button"
+          onClick={toggleCollapsed}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
+          className="btn hidden w-full justify-start px-3 text-muted hover:text-ink lg:inline-flex"
+        >
+          {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+          <span className={hideWhenCollapsed}>Collapse</span>
+        </button>
 
-        <div className="flex items-center justify-between gap-3">
-
-          {/* User Card */}
-          <div
-            className="
-              flex
-              items-center
-              gap-3
-              cursor-pointer
-              flex-1
-            "
-          >
-            <div
-              className="
-                w-10
-                h-10
-                rounded-xl
-                bg-blue-600
-                border
-                border-white
-                shadow-md
-                flex
-                items-center
-                justify-center
-                font-semibold
-                text-white
-              "
-            >
+        <div className={`flex items-center justify-between gap-3 ${collapsed ? "lg:flex-col" : ""}`}>
+          <div className="flex min-w-0 items-center gap-3 px-1">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line font-mono text-sm">
               {initials}
             </div>
-
-            <div>
-              <h3 className="text-sm font-semibold text-slate-800">
-                {user?.name}
-              </h3>
-
-              <div className="
-                flex
-                items-center
-                gap-1
-                mt-1
-                text-xs
-                text-slate-500
-              ">
-                <Crown className="w-3.5 h-3.5 text-yellow-500" />
-
-                Premium Plan
-              </div>
-            </div>
+            <p className={`truncate text-sm font-medium ${hideWhenCollapsed}`}>{user?.name}</p>
           </div>
 
-          {/* Logout */}
-          <button
-            onClick={handleLogout}
-            className="
-              w-10
-              h-10
-              rounded-xl
-              bg-slate-50
-              flex
-              items-center
-              justify-center
-              shadow-md
-              hover:bg-red-50
-              transition-all
-              duration-300
-              group
-            "
-          >
-            <LogOut
-              className="
-                w-5
-                h-5
-                text-slate-500
-                group-hover:text-red-500
-                transition
-              "
-            />
+          <button onClick={handleLogout} aria-label="Log out" className="btn w-11 px-0 text-muted hover:text-danger">
+            <LogOut className="h-4 w-4" />
           </button>
         </div>
       </div>

@@ -1,67 +1,23 @@
-import { useState } from "react";
-import Markdown from "react-markdown";
-import { ChevronDown, Sparkles } from "lucide-react";
-import PostView from "./PostView";
+import { Link } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
+import { formatDate, typeLabels } from "../utils/creations";
 
-const CreationItem = ({ item }) => {
-  const [expanded, setExpanded] = useState(false);
-
-  return (
-    <div
-      onClick={() => setExpanded(!expanded)}
-      className="cursor-pointer overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-200"
-    >
-      <div className="flex items-start justify-between gap-4 p-4">
-        <div className="flex min-w-0 items-start gap-3">
-          <div className="flex h-10 min-w-10 items-center justify-center rounded-xl bg-blue-600">
-            <Sparkles className="h-5 w-5 text-white" />
-          </div>
-
-          <div className="min-w-0">
-            <h2 className="line-clamp-2 text-base font-semibold text-slate-800">
-              {item.prompt}
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              {item.type} - {new Date(item.created_at).toLocaleDateString()}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-medium capitalize text-blue-700">
-            {item.type}
-          </span>
-          <ChevronDown
-            className={`h-5 w-5 text-slate-500 transition-transform ${
-              expanded ? "rotate-180" : ""
-            }`}
-          />
-        </div>
-      </div>
-
-      <div
-        className={`overflow-hidden transition-all ${
-          expanded ? "max-h-[1200px] px-4 pb-4 opacity-100" : "max-h-0 opacity-0"
-        }`}
-      >
-        {item.type === "post" ? (
-          <div className="mt-3 max-h-[420px] overflow-y-auto rounded-xl border border-slate-200 p-4">
-            <PostView title={item.prompt} cover={item.cover_url} article={item.content} />
-          </div>
-        ) : item.type === "image" ? (
-          <img
-            src={item.content}
-            alt="Generated"
-            className="mt-3 max-h-[420px] w-full rounded-xl border border-slate-200 object-contain"
-          />
-        ) : (
-          <div className="prose prose-slate mt-3 max-h-[420px] max-w-none overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <Markdown>{item.content}</Markdown>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
+// One row of history; the item's own page shows and manages it.
+const CreationItem = ({ item }) => (
+  <Link
+    to={`/ai/projects/${item.id}`}
+    className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-line py-4 hover:text-accent sm:grid-cols-[minmax(0,1fr)_8rem_8rem_auto]"
+  >
+    <span className="min-w-0">
+      <span className="line-clamp-2 text-sm font-medium">{item.prompt}</span>
+      <span className="meta mt-1 block sm:hidden">
+        {typeLabels[item.type]} · {formatDate(item.created_at)}
+      </span>
+    </span>
+    <span className="meta hidden sm:block">{typeLabels[item.type]}</span>
+    <span className="meta hidden sm:block">{formatDate(item.created_at)}</span>
+    <ChevronRight className="h-4 w-4 text-muted" />
+  </Link>
+);
 
 export default CreationItem;

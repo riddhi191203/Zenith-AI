@@ -1,9 +1,14 @@
 export const toolOptions = {
   articleLengths: [
-    { length: 800, text: "Short", desc: "500 - 800 words" },
-    { length: 1200, text: "Medium", desc: "800 - 1200 words" },
-    { length: 1600, text: "Long", desc: "1200+ words" },
+    { length: 800, text: "Short", desc: "600 - 800 words" },
+    { length: 1200, text: "Medium", desc: "900 - 1200 words" },
+    { length: 1600, text: "Long", desc: "1300 - 1600 words" },
   ],
+  tones: ["Professional", "Catchy", "Conversational", "Informative", "Emotional"],
+  writingStyles: ["Explanatory", "Storytelling", "Step-by-step", "Opinion"],
+  titleFormats: ["Listicle", "How-to", "Question", "Comparison", "Ultimate guide", "News-style"],
+  languages: ["English", "Hindi", "Spanish", "French", "German", "Portuguese", "Arabic", "Japanese"],
+  aspectRatios: ["1:1", "16:9", "9:16", "4:3"],
   blogCategories: [
     "General",
     "Technology",
@@ -32,5 +37,4 @@ export const copyToClipboard = async (value, success = "Copied to clipboard") =>
   return success;
 };
 
-export const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100";
+export const inputClass = "field";

@@ -1,16 +1,22 @@
 import express from "express";
 import { auth } from "../middlewares/auth.js";
-import { generateArticle, generateBlogTitle, generateImage, removeImageBackground, resumeReview } from "../controllers/aiController.js";
-import { upload } from "../configs/multer.js";
+import { enhancePrompt, generateArticle, generateBlogTitle, generateImage, removeImageBackground, resumeReview, rewriteSection } from "../controllers/aiController.js";
+import { imageUpload, resumeUpload } from "../configs/multer.js";
+import { aiIpLimit, aiUserLimit } from "../middlewares/limits.js";
 
 const aiRouter = express.Router();
 
-aiRouter.post('/generate-article', auth, generateArticle)
-aiRouter.post('/generate-blog-title', auth, generateBlogTitle)
-aiRouter.post('/generate-image', auth, generateImage)
+// Order matters: nothing is read from an upload until the user is signed in and within limits.
+aiRouter.use(aiIpLimit)
 
-aiRouter.post('/remove-image-background', upload.single('image'), auth, removeImageBackground)
+aiRouter.post('/generate-article', auth, aiUserLimit, generateArticle)
+aiRouter.post('/generate-blog-title', auth, aiUserLimit, generateBlogTitle)
+aiRouter.post('/generate-image', auth, aiUserLimit, generateImage)
+aiRouter.post('/rewrite-section', auth, aiUserLimit, rewriteSection)
+aiRouter.post('/enhance-prompt', auth, aiUserLimit, enhancePrompt)
 
-aiRouter.post('/resume-review', upload.single('resume'), auth, resumeReview)
+aiRouter.post('/remove-image-background', auth, aiUserLimit, imageUpload, removeImageBackground)
+
+aiRouter.post('/resume-review', auth, aiUserLimit, resumeUpload, resumeReview)
 
 export default aiRouter

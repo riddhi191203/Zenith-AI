@@ -15,7 +15,8 @@ Zenith AI is a modern full-stack AI workspace that combines multiple AI-powered 
 
 ## 🤖 AI Content Tools
 
-- AI Article Writer
+- Content Studio: topic to finished article
+- Projects: history, search, editing and PDF export
 - Blog Title Generator
 - Resume Review & Analysis
 - Smart AI Responses using Groq API
@@ -145,6 +146,17 @@ npm install
 
 # 🚀 Running Locally
 
+## Set up the database
+
+Copy `server/.env.example` to `server/.env` (and `client/.env.example` to `client/.env`), fill it in, then:
+
+```bash
+cd server
+npm run migrate
+```
+
+Schema changes live in `server/migrations/`. Each file runs once; `npm start` applies new ones automatically. `npm run dev` does not.
+
 ## Start Backend Server
 
 ```bash
@@ -169,6 +181,41 @@ http://localhost:5173
 
 ---
 
+# 🧭 Architecture
+
+```
+React (Vite, Vercel)  →  Express API (Render)  →  Neon Postgres
+                                   ├─ Groq          articles, titles, section rewrites, prompts, resume reports
+                                   ├─ Pollinations  images
+                                   ├─ ClipDrop      background removal
+                                   ├─ Cloudinary    image storage
+                                   └─ Brevo         password reset email
+```
+
+- `server/routes` → `controllers` → `services` (prompts, resume report, image cleanup, usage)
+- Prompts are built on the server; the client only sends topics and options
+- Provider keys stay on the server
+- Tables: `users`, `password_reset_tokens`, `creations`, `projects`, `comments`, `bookmarks`, `reports`, `usage_events`
+- AI limits: 40 requests per account and 100 per network every 15 minutes. All tools are free
+
+# 🛡️ Security
+
+- Passwords hashed with bcrypt; a password change or reset signs out other devices
+- Every private route checks the account on each request, and every item query is limited to its owner
+- Inputs validated with Zod; uploads checked by file content and size
+- Helmet headers, a CORS allow-list and errors without internal details
+- Uploaded resumes and images are deleted from the server after processing
+
+# ⚠️ Known Limitations
+
+- Sign-in tokens are kept in `localStorage`, because the app and API are on different sites
+- Images are stored at hard-to-guess but public Cloudinary links
+- Registration says when an email is already taken, and emails are not verified
+- Rate limits are held in memory, so they reset when the server restarts
+- No admin screen, account deletion or profile pictures
+- The free image service is slow, sometimes busy, and adds its own watermark
+- The free Groq tier limits how long a resume and job description can be
+
 # 🔐 Authentication API
 
 ## Available Routes
@@ -180,6 +227,44 @@ http://localhost:5173
 | POST | `/api/auth/forgot-password` | Send Reset Link |
 | POST | `/api/auth/reset-password` | Reset Password |
 | GET | `/api/auth/me` | Get Current User |
+| PATCH | `/api/auth/profile` | Change name |
+| POST | `/api/auth/change-password` | Change password |
+
+## Tool Routes
+
+All need a signed-in user.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/ai/generate-article` | Article, optionally streamed |
+| POST | `/api/ai/rewrite-section` | Rewrite one article section |
+| POST | `/api/ai/generate-blog-title` | Titles (1 to 15) |
+| POST | `/api/ai/generate-image` | Image with style and aspect ratio |
+| POST | `/api/ai/enhance-prompt` | Improve an image prompt |
+| POST | `/api/ai/remove-image-background` | Transparent PNG |
+| POST | `/api/ai/resume-review` | PDF report, with optional job description |
+| POST | `/api/user/save-article` | Save or update your article |
+| POST | `/api/user/save-post` | Save a Content Studio post |
+| POST | `/api/user/set-publish` | Publish or unpublish your image or post |
+| GET | `/api/user/stats` | Dashboard counts and recent work |
+| GET | `/api/user/history` | Search, filter, sort and page your work |
+| GET, PATCH, DELETE | `/api/user/creations/:id` | Open, rename or delete one item |
+| GET, POST | `/api/projects` | List or create Content Studio projects |
+| GET, PATCH, DELETE | `/api/projects/:id` | Open, autosave or delete a project |
+
+## Community Routes
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/community/posts` | Feed: `sort`, `view`, `type`, `style`, `creator`, `q`, `page` |
+| GET, PATCH | `/api/community/posts/:id` | Post with comments; owner edits caption and tags |
+| POST | `/api/community/posts/:id/like` | Like or unlike |
+| POST | `/api/community/posts/:id/bookmark` | Save or unsave |
+| POST | `/api/community/posts/:id/comments` | Comment |
+| POST | `/api/community/posts/:id/report` | Report |
+| DELETE | `/api/community/comments/:id` | Comment author or post owner |
+
+A post is hidden from others once three different accounts report it. To restore one, set `creations.hidden` to `false` and delete its rows in `reports`.
 
 ## Authentication Details
 
@@ -191,7 +276,23 @@ http://localhost:5173
 Authorization: Bearer <token>
 ```
 
-- Database tables are automatically created if they do not exist
+- Changing or resetting a password signs out every other session
+- Errors return `{ "success": false, "message": "..." }` with a matching HTTP status
+
+## Tests
+
+```bash
+cd server
+npm test
+cd ../client
+npm test
+npm run lint
+npm run test:e2e   # first time: npx playwright install chromium
+```
+
+The browser tests start their own servers on ports 3997 and 5175, with an in-memory database and fake AI and image services. After a failure, `npx playwright show-report` shows what happened.
+
+Tests run on an in-memory Postgres, so they need no database or API keys.
 
 ---
 
@@ -252,7 +353,7 @@ You can deploy the backend using the included `render.yaml` file or manually cre
 | Root Directory | `server` |
 | Build Command | `npm install` |
 | Start Command | `npm start` |
-| Runtime | Node.js 20+ |
+| Runtime | Node.js 22+ |
 
 ### Required Environment Variables
 
@@ -274,6 +375,17 @@ GROQ_API_KEY=your_groq_api_key
 BREVO_API_KEY=your_brevo_api_key
 EMAIL_FROM=your_verified_sender@example.com
 ```
+
+---
+
+## Deploy Checklist
+
+1. In Render, set `NODE_VERSION` to `22` and the start command to `npm start` (it applies database migrations first).
+2. Deploy the backend and frontend together; older versions of one don't work with the other.
+3. Check the API: `cd server && npm run smoke -- https://your-api.onrender.com`
+4. On the live site: sign in, generate titles, open Projects and Community.
+
+To roll back, redeploy the previous commit on both. The migrations only add tables and columns, so older code keeps reading the database.
 
 ---
 

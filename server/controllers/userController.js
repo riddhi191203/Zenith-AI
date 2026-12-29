@@ -1,93 +1,68 @@
 import sql from "../configs/db.js";
-
-
-export const getUserCreations = async (req, res)=>{
-    try {
-        const userId = req.userId
-
-       const creations = await sql`SELECT * FROM creations WHERE user_id = ${userId} ORDER BY created_at DESC`;
-
-        res.json({ success: true, creations });
-    } catch (error) {
-        res.json({ success: false, message: error.message });
-    }
-}
-
-export const getPublishedCreations = async (req, res)=>{
-    try {
-
-       const creations = await sql`
-       SELECT * FROM creations WHERE publish = true ORDER BY created_at DESC`;
-
-        res.json({ success: true, creations });
-    } catch (error) {
-        res.json({ success: false, message: error.message });
-    }
-}
-
-export const toggleLikeCreation = async (req, res)=>{
-    try {
-
-        const userId = req.userId
-        const {id} = req.body
-
-        const [creation] = await sql`SELECT * FROM creations WHERE id = ${id}`
-
-        if(!creation){
-            return res.json({ success: false, message: "Creation not found" })
-        }
-
-        const currentLikes = creation.likes;
-        const userIdStr = userId.toString();
-        let updatedLikes;
-        let message;
-
-        if(currentLikes.includes(userIdStr)){
-            updatedLikes = currentLikes.filter((user)=>user !== userIdStr);
-            message = 'Creation Unliked'
-        }else{
-            updatedLikes = [...currentLikes, userIdStr]
-            message = 'Creation Liked'
-        }
-
-        const formattedArray = `{${updatedLikes.join(',')}}`
-
-       await sql`UPDATE creations SET likes = ${formattedArray}::text[] WHERE id = ${id}`;
-
-        res.json({ success: true, message });
-    } catch (error) {
-        res.json({ success: false, message: error.message });
-    }
-}
-
+import { HttpError } from "../utils/http.js";
+import { parse, schemas } from "../utils/validate.js";
 
 export const savePost = async (req, res) => {
-    try {
-        const title = req.body.title?.trim()
-        const article = req.body.article?.trim()
-        const coverUrl = req.body.coverUrl || null
-        const publish = req.body.publish === true
+  const { id, title, article, coverUrl, publish } = parse(schemas.post, req.body);
 
-        if (!title || !article) {
-            return res.status(400).json({ success: false, message: "A title and an article are required" })
-        }
+  // Only images we generated, so nobody can publish an arbitrary link.
+  const ownImages = `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/`;
+  if (coverUrl && !coverUrl.startsWith(ownImages)) throw new HttpError(400, "Invalid cover image");
 
-        // Only images we generated, so nobody can publish an arbitrary link.
-        const ownImages = `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/`
-        if (coverUrl && !String(coverUrl).startsWith(ownImages)) {
-            return res.status(400).json({ success: false, message: "Invalid cover image" })
-        }
+  // Saving a reopened project updates its post. A deleted post is simply created again.
+  let [saved] = id
+    ? await sql`
+        UPDATE creations SET prompt = ${title}, content = ${article}, publish = ${publish}, cover_url = ${coverUrl || null},
+          published_at = CASE WHEN ${publish}::boolean THEN COALESCE(published_at, NOW()) ELSE published_at END
+        WHERE id = ${id} AND user_id = ${req.userId} AND type = 'post'
+        RETURNING id
+      `
+    : [];
+  if (!saved) {
+    [saved] = await sql`
+      INSERT INTO creations (user_id, prompt, content, type, publish, cover_url, published_at)
+      VALUES (${req.userId}, ${title}, ${article}, 'post', ${publish}, ${coverUrl || null},
+        CASE WHEN ${publish}::boolean THEN NOW() END)
+      RETURNING id
+    `;
+  }
 
-        await sql`ALTER TABLE creations ADD COLUMN IF NOT EXISTS cover_url TEXT`
+  res.json({ success: true, id: Number(saved.id), message: publish ? "Post published" : "Post saved" });
+};
 
-        await sql`
-            INSERT INTO creations (user_id, prompt, content, type, publish, cover_url)
-            VALUES (${req.userId}, ${title}, ${article}, 'post', ${publish}, ${coverUrl})
-        `
+// Creates an article, or updates one of the person's own after editing.
+export const saveArticle = async (req, res) => {
+  const { id, title, content } = parse(schemas.saveArticle, req.body);
 
-        res.json({ success: true, message: publish ? "Post published" : "Post saved" })
-    } catch (error) {
-        console.log(error)
-        res.status(500).json({ success: false, message: error.message })
-    }
-}
+  const [saved] = id
+    ? await sql`
+        UPDATE creations SET prompt = ${title}, content = ${content}
+        WHERE id = ${id} AND user_id = ${req.userId} AND type = 'article'
+        RETURNING id
+      `
+    : await sql`
+        INSERT INTO creations (user_id, prompt, content, type)
+        VALUES (${req.userId}, ${title}, ${content}, 'article')
+        RETURNING id
+      `;
+  if (!saved) throw new HttpError(404, "Article not found");
+
+  res.json({ success: true, id: saved.id, message: "Article saved" });
+};
+
+export const setPublish = async (req, res) => {
+  const { id, publish, caption, tags } = parse(schemas.publish, req.body);
+
+  // Caption and tags are only changed when sent.
+  const [creation] = await sql`
+    UPDATE creations SET publish = ${publish},
+      caption = COALESCE(${caption || null}::text, caption),
+      tags = COALESCE(${tags || null}::text[], tags),
+      published_at = CASE WHEN ${publish}::boolean THEN COALESCE(published_at, NOW()) ELSE published_at END
+    WHERE id = ${id} AND user_id = ${req.userId} AND type IN ('image', 'post')
+    RETURNING id
+  `;
+  if (!creation) throw new HttpError(404, "Creation not found");
+
+  res.json({ success: true, message: publish ? "Published to Community" : "Removed from Community" });
+};
