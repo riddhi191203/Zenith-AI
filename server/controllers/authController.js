@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { createHash, randomBytes, randomUUID } from "crypto";
 import sql from "../configs/db.js";
+import { isEmailConfigured, sendPasswordResetEmail } from "../configs/email.js";
 
 const TOKEN_EXPIRES_IN = "1d";
 
@@ -117,22 +118,34 @@ export const login = async (req, res) => {
 
 export const forgotPassword = async (req, res) => {
   try {
-    await ensureUsersTable();
-
     const email = req.body.email?.trim().toLowerCase();
 
     if (!email) {
       return res.status(400).json({ success: false, message: "Email is required" });
     }
 
-    const [user] = await sql`SELECT id, email FROM users WHERE email = ${email}`;
-
-    if (!user) {
-      return res.json({
-        success: true,
-        message: "If an account exists, a reset link will be available.",
-      });
+    if (!isEmailConfigured()) {
+      return res.json({ success: false, message: "Password reset is not available right now" });
     }
+
+    await ensureUsersTable();
+
+    // Same reply whether or not the account exists, so emails can't be probed.
+    const reply = {
+      success: true,
+      message: "If an account exists for this email, a reset link has been sent.",
+    };
+
+    const [user] = await sql`SELECT id, name, email FROM users WHERE email = ${email}`;
+    if (!user) return res.json(reply);
+
+    // One email per minute per account.
+    const [recent] = await sql`
+      SELECT id FROM password_reset_tokens
+      WHERE user_id = ${user.id} AND created_at > NOW() - INTERVAL '1 minute'
+      LIMIT 1
+    `;
+    if (recent) return res.json(reply);
 
     const resetToken = randomBytes(32).toString("hex");
     const tokenHash = hashToken(resetToken);
@@ -143,11 +156,12 @@ export const forgotPassword = async (req, res) => {
       VALUES (${id}, ${user.id}, ${tokenHash}, NOW() + INTERVAL '15 minutes')
     `;
 
-    res.json({
-      success: true,
-      message: "Password reset token generated.",
-      resetToken,
-    });
+    // Not awaited: response time shouldn't reveal whether the account exists.
+    sendPasswordResetEmail({ to: user.email, name: user.name, token: resetToken }).catch((error) =>
+      console.log("Password reset email failed:", error.message)
+    );
+
+    res.json(reply);
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -185,7 +199,7 @@ export const resetPassword = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     await sql`UPDATE users SET password = ${hashedPassword} WHERE id = ${reset.user_id}`;
-    await sql`UPDATE password_reset_tokens SET used_at = NOW() WHERE id = ${reset.id}`;
+    await sql`UPDATE password_reset_tokens SET used_at = NOW() WHERE user_id = ${reset.user_id} AND used_at IS NULL`;
 
     res.json({ success: true, message: "Password updated. You can sign in now." });
   } catch (error) {

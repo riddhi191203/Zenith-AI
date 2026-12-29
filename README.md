@@ -110,6 +110,10 @@ CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 CLIPDROP_API_KEY=your_clipdrop_api_key
 
 GROQ_API_KEY=your_groq_api_key
+
+# Password reset emails (https://www.brevo.com)
+BREVO_API_KEY=your_brevo_api_key
+EMAIL_FROM=your_verified_sender@example.com
 ```
 
 ---
@@ -266,6 +270,9 @@ CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 CLIPDROP_API_KEY=your_clipdrop_api_key
 
 GROQ_API_KEY=your_groq_api_key
+
+BREVO_API_KEY=your_brevo_api_key
+EMAIL_FROM=your_verified_sender@example.com
 ```
 
 ---

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { Edit, PenTool } from "lucide-react";
-import api from "../lib/api";
+import { streamArticle } from "../lib/streamArticle";
 import {
   Field,
   MarkdownResult,
@@ -20,6 +20,7 @@ const WriteArticle = () => {
   const onSubmitHandler = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setContent("");
 
     try {
       const prompt = `Write a professional, engaging, SEO-friendly article about:
@@ -32,13 +33,7 @@ Requirements:
 - Use markdown formatting
 - Article length: ${selectedLength.desc}`;
 
-      const { data } = await api.post(
-        "/api/ai/generate-article",
-        { prompt, length: selectedLength.length }
-      );
-
-      if (!data.success) return toast.error(data.message);
-      setContent(data.content);
+      await streamArticle({ prompt, length: selectedLength.length }, setContent);
       toast.success("Article generated successfully");
     } catch (error) {
       toast.error(error.message);
@@ -87,12 +82,12 @@ Requirements:
         content,
         emptyTitle: "No Article Generated Yet",
         emptyDescription: "Enter a topic and let Zenith AI generate a polished article.",
-        action: content && (
+        action: content && !loading && (
           <ResultAction
             onClick={async () => toast.success(await copyToClipboard(content, "Article copied"))}
           />
         ),
-        children: <MarkdownResult badge="Article Generated Successfully">{content}</MarkdownResult>,
+        children: <MarkdownResult badge={loading ? null : "Article Generated Successfully"}>{content}</MarkdownResult>,
       }}
     />
   );

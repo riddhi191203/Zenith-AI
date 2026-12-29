@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import toast from "react-hot-toast";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -9,7 +9,6 @@ import {
   KeyRound,
   Lock,
   Mail,
-  RotateCcw,
   Sparkles,
   User,
 } from "lucide-react";
@@ -31,12 +30,12 @@ const modeCopy = {
   },
   forgot: {
     title: "Reset your password",
-    description: "Enter your email to generate a password reset token.",
-    button: "Generate reset token",
+    description: "Enter your email and we'll send you a reset link.",
+    button: "Send reset link",
   },
   reset: {
     title: "Set a new password",
-    description: "Paste your reset token and choose a new password.",
+    description: "Choose a new password for your account.",
     button: "Update password",
   },
 };
@@ -88,7 +87,6 @@ const AuthPage = () => {
   const [searchParams] = useSearchParams();
   const [mode, setMode] = useState(searchParams.get("token") ? "reset" : "login");
   const [loading, setLoading] = useState(false);
-  const [resetLink, setResetLink] = useState("");
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -105,17 +103,11 @@ const AuthPage = () => {
 
   const switchMode = (nextMode) => {
     setMode(nextMode);
-    setResetLink("");
   };
 
   const updateForm = (field) => (event) => {
     setForm((current) => ({ ...current, [field]: event.target.value }));
   };
-
-  const resetUrl = useMemo(() => {
-    if (!resetLink) return "";
-    return `${window.location.origin}/login?token=${resetLink}`;
-  }, [resetLink]);
 
   const onSubmit = async (event) => {
     event.preventDefault();
@@ -145,8 +137,7 @@ const AuthPage = () => {
       if (mode === "forgot") {
         const data = await forgotPassword({ email: form.email });
         if (!data.success) return toast.error(data.message);
-        setResetLink(data.resetToken || "");
-        toast.success("Reset token generated");
+        toast.success(data.message, { duration: 6000 });
         return;
       }
 
@@ -235,16 +226,6 @@ const AuthPage = () => {
               />
             )}
 
-            {mode === "reset" && (
-              <AuthInput
-                icon={RotateCcw}
-                required
-                value={form.token}
-                onChange={updateForm("token")}
-                placeholder="Reset token"
-              />
-            )}
-
             {mode !== "forgot" && (
               <AuthInput
                 icon={Lock}
@@ -281,23 +262,6 @@ const AuthPage = () => {
               )}
             </button>
           </form>
-
-          {resetUrl && (
-            <div className="mt-5 rounded-xl border border-blue-100 bg-blue-50 p-4">
-              <p className="text-sm font-semibold text-blue-900">Reset link</p>
-              <p className="mt-1 break-all text-xs leading-5 text-blue-700">{resetUrl}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setForm((current) => ({ ...current, token: resetLink }));
-                  switchMode("reset");
-                }}
-                className="mt-3 text-sm font-semibold text-blue-800"
-              >
-                Use this token
-              </button>
-            </div>
-          )}
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-sm">
             {mode !== "login" && (

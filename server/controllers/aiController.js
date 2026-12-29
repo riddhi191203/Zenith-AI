@@ -74,9 +74,10 @@ export const generateArticle = async (req, res) => {
   try {
     const userId = req.userId;
 
-    const { prompt, length = 1200 } = req.body;
+    const { prompt, length = 1200, stream = false } = req.body;
 
     const completion = await AI.chat.completions.create({
+      stream,
       model: GROQ_MODEL,
       reasoning_effort: "low",
 
@@ -96,12 +97,28 @@ export const generateArticle = async (req, res) => {
       max_tokens: length,
     });
 
-    const content = completion.choices[0].message.content;
+    let content = "";
+
+    if (stream) {
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+
+      for await (const chunk of completion) {
+        const text = chunk.choices[0]?.delta?.content;
+        if (!text) continue;
+        content += text;
+        if (!res.destroyed) res.write(text);
+      }
+    } else {
+      content = completion.choices[0].message.content;
+    }
 
     await sql`
       INSERT INTO creations (user_id, prompt, content, type)
       VALUES (${userId}, ${prompt}, ${content}, 'article')
     `;
+
+    if (stream) return res.end();
 
     res.json({
       success: true,
@@ -110,6 +127,9 @@ export const generateArticle = async (req, res) => {
 
   } catch (error) {
     console.log(error);
+
+    // Mid-stream failure: cut the connection so the client sees an error.
+    if (res.headersSent) return res.destroy();
 
     res.status(500).json({
       success: false,
