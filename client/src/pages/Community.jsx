@@ -12,6 +12,9 @@ import {
 
 import toast from "react-hot-toast";
 import api from "../lib/api";
+import { createPortal } from "react-dom";
+import PostView from "../components/PostView";
+import { assets } from "../assets/assets";
 import { useAuth } from "../context/auth";
 
 const Community = () => {
@@ -20,6 +23,8 @@ const Community = () => {
   const { user } = useAuth();
 
   const [loading, setLoading] = useState(true);
+
+  const [openPost, setOpenPost] = useState(null);
 
   // FETCH CREATIONS
   const fetchCreations = useCallback(async () => {
@@ -263,6 +268,7 @@ const Community = () => {
             {creations.map((creation, index) => (
               <div
                 key={index}
+                onClick={() => creation.type === "post" && setOpenPost(creation)}
                 className="
                   group
                   relative
@@ -286,7 +292,11 @@ const Community = () => {
                   overflow-hidden
                 ">
                   <img
-                    src={creation.content}
+                    src={
+                      creation.type === "post"
+                        ? creation.cover_url || assets.gradientBackground
+                        : creation.content
+                    }
                     alt="creation"
                     className="
                       w-full
@@ -347,15 +357,16 @@ const Community = () => {
                       text-sm
                       mt-1
                     ">
-                      Generated with Zenith AI
+                      {creation.type === "post" ? "Read article" : "Generated with Zenith AI"}
                     </p>
                   </div>
 
                   {/* Like */}
                   <button
-                    onClick={() =>
-                      imageLikeToggle(creation.id)
-                    }
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      imageLikeToggle(creation.id);
+                    }}
                     className="
                       flex
                       items-center
@@ -403,6 +414,28 @@ const Community = () => {
           </div>
         )}
       </div>
+
+      {openPost && createPortal(
+        <div
+          onClick={() => setOpenPost(null)}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 p-4"
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className="max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6"
+          >
+            <button
+              type="button"
+              onClick={() => setOpenPost(null)}
+              className="mb-4 rounded-xl bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700"
+            >
+              Close
+            </button>
+            <PostView title={openPost.prompt} cover={openPost.cover_url} article={openPost.content} />
+          </div>
+        </div>,
+        document.body
+      )}
     </section>
   );
 };

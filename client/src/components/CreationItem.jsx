@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Markdown from "react-markdown";
 import { ChevronDown, Sparkles } from "lucide-react";
+import PostView from "./PostView";
 
 const CreationItem = ({ item }) => {
   const [expanded, setExpanded] = useState(false);
@@ -43,7 +44,11 @@ const CreationItem = ({ item }) => {
           expanded ? "max-h-[1200px] px-4 pb-4 opacity-100" : "max-h-0 opacity-0"
         }`}
       >
-        {item.type === "image" ? (
+        {item.type === "post" ? (
+          <div className="mt-3 max-h-[420px] overflow-y-auto rounded-xl border border-slate-200 p-4">
+            <PostView title={item.prompt} cover={item.cover_url} article={item.content} />
+          </div>
+        ) : item.type === "image" ? (
           <img
             src={item.content}
             alt="Generated"

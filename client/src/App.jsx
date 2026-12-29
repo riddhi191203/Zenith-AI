@@ -10,11 +10,13 @@ import GenerateImages from "./pages/GenerateImages";
 import RemoveBackground from "./pages/RemoveBackground";
 import ReviewResume from "./pages/ReviewResume";
 import Community from "./pages/Community";
+import ContentStudio from "./pages/ContentStudio";
 import AuthPage from "./pages/AuthPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 const toolRoutes = [
   { index: true, element: <Dashboard /> },
+  { path: "content-studio", element: <ContentStudio /> },
   { path: "write-article", element: <WriteArticle /> },
   { path: "blog-titles", element: <BlogTitles /> },
   { path: "generate-images", element: <GenerateImages /> },

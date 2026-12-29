@@ -9,6 +9,7 @@ import {
   Users,
   Sparkles,
   Crown,
+  Layers,
   ChevronRight,
 } from "lucide-react";
 
@@ -21,6 +22,12 @@ const navItems = [
     to: "/ai",
     label: "Dashboard",
     Icon: House,
+  },
+
+  {
+    to: "/ai/content-studio",
+    label: "Content Studio",
+    Icon: Layers,
   },
 
   {

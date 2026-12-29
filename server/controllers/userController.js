@@ -59,3 +59,35 @@ export const toggleLikeCreation = async (req, res)=>{
         res.json({ success: false, message: error.message });
     }
 }
+
+
+export const savePost = async (req, res) => {
+    try {
+        const title = req.body.title?.trim()
+        const article = req.body.article?.trim()
+        const coverUrl = req.body.coverUrl || null
+        const publish = req.body.publish === true
+
+        if (!title || !article) {
+            return res.status(400).json({ success: false, message: "A title and an article are required" })
+        }
+
+        // Only images we generated, so nobody can publish an arbitrary link.
+        const ownImages = `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/`
+        if (coverUrl && !String(coverUrl).startsWith(ownImages)) {
+            return res.status(400).json({ success: false, message: "Invalid cover image" })
+        }
+
+        await sql`ALTER TABLE creations ADD COLUMN IF NOT EXISTS cover_url TEXT`
+
+        await sql`
+            INSERT INTO creations (user_id, prompt, content, type, publish, cover_url)
+            VALUES (${req.userId}, ${title}, ${article}, 'post', ${publish}, ${coverUrl})
+        `
+
+        res.json({ success: true, message: publish ? "Post published" : "Post saved" })
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({ success: false, message: error.message })
+    }
+}

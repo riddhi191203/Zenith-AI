@@ -74,7 +74,7 @@ export const generateArticle = async (req, res) => {
   try {
     const userId = req.userId;
 
-    const { prompt, length = 1200, stream = false } = req.body;
+    const { prompt, length = 1200, stream = false, draft = false } = req.body;
 
     const completion = await AI.chat.completions.create({
       stream,
@@ -113,10 +113,13 @@ export const generateArticle = async (req, res) => {
       content = completion.choices[0].message.content;
     }
 
-    await sql`
-      INSERT INTO creations (user_id, prompt, content, type)
-      VALUES (${userId}, ${prompt}, ${content}, 'article')
-    `;
+    // Drafts belong to Content Studio, which saves the finished post itself.
+    if (!draft) {
+      await sql`
+        INSERT INTO creations (user_id, prompt, content, type)
+        VALUES (${userId}, ${prompt}, ${content}, 'article')
+      `;
+    }
 
     if (stream) return res.end();
 
@@ -146,7 +149,7 @@ export const generateBlogTitle = async (req, res) => {
   try {
     const userId = req.userId;
 
-    const { prompt } = req.body;
+    const { prompt, draft = false } = req.body;
 
     const completion = await AI.chat.completions.create({
       model: GROQ_MODEL,
@@ -165,15 +168,17 @@ export const generateBlogTitle = async (req, res) => {
       ],
 
       temperature: 0.8,
-      max_tokens: 200,
+      max_tokens: 800,
     });
 
     const content = completion.choices[0].message.content;
 
-    await sql`
-      INSERT INTO creations (user_id, prompt, content, type)
-      VALUES (${userId}, ${prompt}, ${content}, 'blog-title')
-    `;
+    if (!draft) {
+      await sql`
+        INSERT INTO creations (user_id, prompt, content, type)
+        VALUES (${userId}, ${prompt}, ${content}, 'blog-title')
+      `;
+    }
 
     res.json({
       success: true,
@@ -198,17 +203,15 @@ export const generateImage = async (req, res) => {
   try {
     const userId = req.userId;
 
-    const { prompt, publish = false } = req.body;
+    const { prompt, publish = false, draft = false } = req.body;
 
     // ENHANCED PROMPT
     const enhancedPrompt = `
       masterpiece,
       ultra detailed,
       cinematic lighting,
-      realistic,
       8k,
       highly detailed,
-      professional photography,
       ${prompt}
     `;
 
@@ -225,16 +228,18 @@ export const generateImage = async (req, res) => {
     const uploadResult = await cloudinary.uploader.upload(imageUrl);
 
     // SAVE TO DATABASE
-    await sql`
-      INSERT INTO creations (user_id, prompt, content, type, publish)
-      VALUES (
-        ${userId},
-        ${prompt},
-        ${uploadResult.secure_url},
-        'image',
-        ${publish}
-      )
-    `;
+    if (!draft) {
+      await sql`
+        INSERT INTO creations (user_id, prompt, content, type, publish)
+        VALUES (
+          ${userId},
+          ${prompt},
+          ${uploadResult.secure_url},
+          'image',
+          ${publish}
+        )
+      `;
+    }
 
     res.json({
       success: true,
@@ -244,9 +249,14 @@ export const generateImage = async (req, res) => {
   } catch (error) {
     console.log(error);
 
-    res.status(500).json({
+    // Cloudinary fetches the image, so the free service's refusals surface here.
+    const busy = error.message?.includes("image.pollinations.ai");
+
+    res.status(busy ? 503 : 500).json({
       success: false,
-      message: error.message,
+      message: busy
+        ? "The free image service is busy. Wait a minute and try again."
+        : error.message,
     });
   }
 };
