@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Copy, Download, FileText } from "lucide-react";
 import api from "../lib/api";
+import PrintButton from "../components/PrintButton";
 import ResumeReport from "../components/ResumeReport";
 import { Field, ToolWorkspace, UploadBox } from "../components/ToolWorkspace";
 import { copyToClipboard, inputClass } from "../utils/toolWorkspace";
@@ -52,14 +53,15 @@ const ReviewResume = () => {
     <ToolWorkspace
       form={{
         title: "Resume review",
-        description: "The file isn't stored.",
+        description: "The PDF isn't stored. Its text is sent to our AI provider.",
         onSubmit: submit,
         loading,
+        loadingLabel: "Reading your resume…",
         disabled: !resume,
         submitLabel: "Review resume",
         children: (
           <>
-            <Field label="Your resume">
+            <Field group label="Your resume">
               <UploadBox
                 accept="application/pdf"
                 fileName={resume?.file.name}
@@ -95,13 +97,12 @@ const ReviewResume = () => {
         content: result,
         emptyTitle: "No report yet",
         emptyDescription: "Upload a PDF to start.",
+        expect: ["An estimated score out of 100, with its breakdown", "Stronger wording for weak bullet points", "Missing keywords, if you add a job description"],
         action: result && (
           <div className="flex flex-wrap justify-end gap-2">
             <button
               type="button"
-              onClick={async () =>
-                toast.success(await copyToClipboard(recommendations(result.report), "Recommendations copied"))
-              }
+              onClick={() => copyToClipboard(recommendations(result.report), "Recommendations copied")}
               className="btn btn-secondary"
             >
               <Copy className="h-4 w-4" /> Fixes
@@ -109,13 +110,10 @@ const ReviewResume = () => {
             <button type="button" onClick={() => downloadText("resume-review", result.content)} className="btn btn-secondary">
               <Download className="h-4 w-4" /> Report
             </button>
+            <PrintButton title="Resume review" article={result.content} />
           </div>
         ),
-        children: result && (
-          <div className="xl:h-full xl:overflow-y-auto">
-            <ResumeReport report={result.report} />
-          </div>
-        ),
+        children: result && <ResumeReport report={result.report} />,
       }}
     />
   );

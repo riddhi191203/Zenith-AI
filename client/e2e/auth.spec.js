@@ -20,12 +20,12 @@ test("accounts: sign up, sign out, wrong password, change password", async ({ pa
   await expect(page.getByText("Profile saved")).toBeVisible();
 
   await page.getByLabel("Current password").fill(password);
-  await page.getByLabel("New password").fill("another-password");
+  await page.getByLabel("New password").fill("Another-password1");
   await page.getByRole("button", { name: "Change password" }).click();
   await expect(page.getByText("Password changed")).toBeVisible();
 
   await page.getByRole("button", { name: "Log out" }).click();
-  await signIn(page, email, "another-password");
+  await signIn(page, email, "Another-password1");
   // Signing in returns to the page that was open at logout.
   await expect(page).toHaveURL(/\/ai(\/settings)?$/);
 });

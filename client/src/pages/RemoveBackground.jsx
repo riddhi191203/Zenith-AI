@@ -62,10 +62,11 @@ const RemoveBackground = () => {
         description: "Cut out the subject.",
         onSubmit: submit,
         loading,
+        loadingLabel: "Removing the background…",
         disabled: !image,
         submitLabel: content ? "Try again" : "Remove background",
         children: (
-          <Field label="Your image">
+          <Field group label="Your image">
             <UploadBox
               accept={TYPES.join(",")}
               preview={image?.url}
@@ -90,6 +91,7 @@ const RemoveBackground = () => {
         content: image && content,
         emptyTitle: "No result yet",
         emptyDescription: "Upload an image to start.",
+        expect: ["Compare before and after with a slider", "Download a transparent PNG"],
         action: content && (
           <a href={attachmentUrl(content)} className="btn btn-secondary">
             <Download className="h-4 w-4" /> Download PNG

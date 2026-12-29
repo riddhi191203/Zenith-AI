@@ -22,22 +22,18 @@ const PostActions = ({ post, onChange }) => {
 
   const share = async () => {
     const link = `${window.location.origin}/ai/community/${post.id}`;
-    try {
-      toast.success(await copyToClipboard(link, "Link copied"));
-    } catch {
-      toast.error("Couldn't copy the link.");
-    }
+    await copyToClipboard(link, "Link copied");
   };
 
   return (
-    <div className="flex gap-2">
+    <div className="flex gap-1">
       <button
         type="button"
         disabled={busy}
-        aria-label="Like"
+        aria-label={`Like (${post.like_count}): ${post.caption}`}
         aria-pressed={post.liked}
         onClick={() => send("like", (data) => ({ liked: data.liked, like_count: data.like_count }))}
-        className="btn btn-secondary"
+        className="btn btn-ghost px-3"
       >
         <Heart className={`h-4 w-4 ${post.liked ? "fill-accent text-accent" : "text-muted"}`} />
         <span className="font-mono tabular-nums">{post.like_count}</span>
@@ -45,14 +41,14 @@ const PostActions = ({ post, onChange }) => {
       <button
         type="button"
         disabled={busy}
-        aria-label="Save"
+        aria-label={`Save: ${post.caption}`}
         aria-pressed={post.saved}
         onClick={() => send("bookmark", (data) => ({ saved: data.saved }))}
-        className="btn btn-secondary w-11 px-0"
+        className="btn btn-ghost btn-icon"
       >
         <Bookmark className={`h-4 w-4 ${post.saved ? "fill-accent text-accent" : "text-muted"}`} />
       </button>
-      <button type="button" aria-label="Share" onClick={share} className="btn btn-secondary w-11 px-0">
+      <button type="button" aria-label={`Share: ${post.caption}`} onClick={share} className="btn btn-ghost btn-icon">
         <Share2 className="h-4 w-4 text-muted" />
       </button>
     </div>

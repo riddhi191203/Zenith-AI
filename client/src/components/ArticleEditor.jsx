@@ -53,7 +53,7 @@ const ArticleEditor = ({ title, value, onChange, topic, options, cover }) => {
           </button>
           <button
             type="button"
-            onClick={async () => toast.success(await copyToClipboard(full, "Article copied"))}
+            onClick={() => copyToClipboard(full, "Article copied")}
             className="btn btn-secondary"
           >
             <Copy className="h-4 w-4" /> Copy
@@ -80,7 +80,7 @@ const ArticleEditor = ({ title, value, onChange, topic, options, cover }) => {
             ))}
           </select>
           <button type="button" disabled={rewriting} onClick={rewrite} className="btn btn-secondary">
-            {rewriting ? "Rewriting..." : "Rewrite section"}
+            {rewriting ? "Rewriting…" : "Rewrite section"}
           </button>
           {previous && (
             <button
@@ -108,8 +108,8 @@ const ArticleEditor = ({ title, value, onChange, topic, options, cover }) => {
         />
       ) : (
         <div className="panel p-6">
-          <div className="prose prose-neutral max-w-[68ch] text-ink">
-            {title && <h1>{title}</h1>}
+          <div className="prose max-w-[68ch]">
+            {title && <h2 className="mt-0 text-3xl">{title}</h2>}
             <Markdown>{value}</Markdown>
           </div>
         </div>

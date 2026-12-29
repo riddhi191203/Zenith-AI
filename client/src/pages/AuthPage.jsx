@@ -1,219 +1,252 @@
-import React, { useState } from "react";
+import { createElement, useEffect, useState } from "react";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { Lock, Mail, User } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck, Eraser, FileText, Image, Layers, Mail, User } from "lucide-react";
+import Brand from "../components/Brand";
+import PasswordInput from "../components/PasswordInput";
+import PasswordRules from "../components/PasswordRules";
+import ThemeToggle from "../components/ThemeToggle";
 import { useAuth } from "../context/auth";
+import { newPasswordProps } from "../utils/password";
 
 const modeCopy = {
-  login: {
-    title: "Sign in",
-    description: "Use your email.",
-    button: "Sign in",
-  },
+  login: { title: "Welcome back", tab: "Sign in", description: "Sign in to pick up where you left off.", button: "Sign in" },
   register: {
-    title: "Create account",
-    description: "Takes a few seconds.",
+    title: "Create your account",
+    tab: "Create account",
+    description: "A name, an email and a password. That's all.",
     button: "Create account",
   },
-  forgot: {
-    title: "Reset password",
-    description: "We'll email you a link.",
-    button: "Send reset link",
-  },
-  reset: {
-    title: "New password",
-    description: "At least 6 characters.",
-    button: "Update password",
-  },
+  forgot: { title: "Reset password", tab: "Reset password", description: "We'll email you a link.", button: "Send reset link" },
+  reset: { title: "New password", tab: "New password", description: "Choose a password you don't use elsewhere.", button: "Update password" },
 };
 
-const sidePanelCopy = {
-  login: { title: "Pick up where you left off." },
-  register: { title: "One workspace for drafts and images." },
-  forgot: { title: "Get back in." },
-  reset: { title: "Choose a new password." },
-};
-
-const workspaceHighlights = [
-  { label: "Write", detail: "articles, titles" },
-  { label: "Design", detail: "images, cut-outs" },
-  { label: "Publish", detail: "posts" },
-  { label: "Review", detail: "resumes" },
+const highlights = [
+  [Layers, "Write", "Titles, a full article and a cover from one topic."],
+  [Image, "Design", "Images in nine styles and four aspect ratios."],
+  [Eraser, "Clean up", "Transparent cut-outs from your photos."],
+  [FileText, "Review", "An estimated resume score with fixes."],
 ];
 
-const AuthInput = ({ icon, ...props }) => (
-  <label className="relative block">
-    {React.createElement(icon, {
-      className: "absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted",
-    })}
-    <input className="field h-12 pl-12" aria-label={props.placeholder} {...props} />
-  </label>
+const Label = ({ id, text, children }) => (
+  <div>
+    <label htmlFor={id} className="mb-2 block text-sm font-medium">
+      {text}
+    </label>
+    {children}
+  </div>
+);
+
+// The icon sits inside the field, ahead of the text.
+const IconField = ({ icon, ...props }) => (
+  <div className="relative">
+    {createElement(icon, { className: "pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" })}
+    <input {...props} className="field pl-10" />
+  </div>
 );
 
 const AuthPage = () => {
   const [searchParams] = useSearchParams();
   const [mode, setMode] = useState(searchParams.get("token") ? "reset" : "login");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [form, setForm] = useState({
     name: "",
     email: "",
     password: "",
     token: searchParams.get("token") || "",
   });
-  const { forgotPassword, login, register, resetPassword } = useAuth();
+  const { forgotPassword, isAuthenticated, login, register, resetPassword } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const copy = modeCopy[mode];
-  const sideCopy = sidePanelCopy[mode];
   const destination = location.state?.from || "/ai";
+  const choosing = mode === "register" || mode === "reset";
+
+  useEffect(() => {
+    document.title = `${copy.tab} · Zenith AI`;
+    return () => {
+      document.title = "Zenith AI";
+    };
+  }, [copy.tab]);
+
+  // Already signed in: there is nothing to do here, unless a reset link was opened.
+  if (isAuthenticated && mode !== "reset") return <Navigate to={destination} replace />;
 
   const switchMode = (nextMode) => {
     setMode(nextMode);
+    setError("");
+    setNotice("");
   };
 
   const updateForm = (field) => (event) => {
     setForm((current) => ({ ...current, [field]: event.target.value }));
+    setError("");
   };
 
   const onSubmit = async (event) => {
     event.preventDefault();
     setLoading(true);
+    setError("");
+    setNotice("");
+
+    const actions = {
+      login: () => login({ email: form.email, password: form.password }),
+      register: () => register({ name: form.name, email: form.email, password: form.password }),
+      forgot: () => forgotPassword({ email: form.email }),
+      reset: () => resetPassword({ token: form.token, password: form.password }),
+    };
 
     try {
-      if (mode === "login") {
-        const data = await login({ email: form.email, password: form.password });
-        if (!data.success) return toast.error(data.message);
-        toast.success("Welcome back");
-        navigate(destination, { replace: true });
+      const data = await actions[mode]();
+      // Shown on the form, next to what needs correcting.
+      if (!data.success) return setError(data.message);
+
+      if (mode === "forgot") return setNotice(data.message);
+      if (mode === "reset") {
+        switchMode("login");
+        setNotice(data.message);
+        setForm((current) => ({ ...current, password: "", token: "" }));
         return;
       }
-
-      if (mode === "register") {
-        const data = await register({
-          name: form.name,
-          email: form.email,
-          password: form.password,
-        });
-        if (!data.success) return toast.error(data.message);
-        toast.success("Account created");
-        navigate(destination, { replace: true });
-        return;
-      }
-
-      if (mode === "forgot") {
-        const data = await forgotPassword({ email: form.email });
-        if (!data.success) return toast.error(data.message);
-        toast.success(data.message, { duration: 6000 });
-        return;
-      }
-
-      const data = await resetPassword({
-        token: form.token,
-        password: form.password,
-      });
-      if (!data.success) return toast.error(data.message);
-      toast.success(data.message);
-      switchMode("login");
-      setForm((current) => ({ ...current, password: "", token: "" }));
-    } catch (error) {
-      toast.error(error.response?.data?.message || error.message);
+      toast.success(mode === "login" ? "Welcome back" : "Account created");
+      navigate(destination, { replace: true });
+    } catch (submitError) {
+      setError(submitError.message);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <main className="grid h-screen overflow-hidden bg-canvas lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <aside className="hidden flex-col justify-between border-r border-line bg-surface p-12 lg:flex">
-        <Link to="/" className="text-base font-semibold">
-          Zenith AI
-        </Link>
+    <main className="grid min-h-dvh bg-canvas lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)]">
+      <aside className="hidden flex-col justify-between gap-12 border-r border-line bg-surface p-12 lg:flex xl:p-16">
+        <Brand />
 
-        <div>
-          <h1 className="max-w-sm text-4xl font-semibold leading-tight tracking-tight">{sideCopy.title}</h1>
-
-          <ul className="mt-12 border-t border-line">
-            {workspaceHighlights.map(({ label, detail }) => (
-              <li key={label} className="flex items-baseline justify-between gap-4 border-b border-line py-3">
-                <span className="text-sm font-medium">{label}</span>
-                <span className="meta">{detail}</span>
+        <div className="max-w-md">
+          <p className="text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">Write, design and publish.</p>
+          <ul className="mt-10 space-y-5">
+            {highlights.map(([icon, label, detail]) => (
+              <li key={label} className="flex items-start gap-4">
+                {createElement(icon, { "aria-hidden": true, className: "mt-0.5 h-5 w-5 shrink-0 text-muted" })}
+                <span>
+                  <span className="block text-sm font-semibold">{label}</span>
+                  <span className="block text-sm leading-6 text-muted">{detail}</span>
+                </span>
               </li>
             ))}
           </ul>
         </div>
+
+        <p className="text-sm text-muted">Your work stays private until you publish it.</p>
       </aside>
 
-      <div className="flex min-h-0 flex-col justify-center overflow-y-auto p-6 sm:p-12 lg:px-24">
-        <div className="w-full max-w-sm">
-          <Link to="/" className="mb-12 block text-base font-semibold lg:hidden">
-            Zenith AI
+      <div className="flex min-w-0 flex-col px-4 py-4 sm:px-8">
+        <div className="flex items-center justify-between gap-4">
+          <div className="lg:hidden">
+            <Brand />
+          </div>
+          <Link to="/" className="hidden min-h-11 items-center gap-2 text-sm text-muted hover:text-ink lg:flex">
+            <ArrowLeft className="h-4 w-4" />
+            Back to home
           </Link>
+          <ThemeToggle />
+        </div>
 
-          <h2 className="text-3xl font-semibold tracking-tight">{copy.title}</h2>
-          <p className="mt-2 text-sm text-muted">{copy.description}</p>
+        <div className="flex flex-1 items-center justify-center py-8">
+          <div className="panel w-full max-w-md p-6 sm:p-8">
+            <h1 className="text-3xl font-semibold tracking-tight">{copy.title}</h1>
+            <p className="mt-2 text-sm text-muted">{copy.description}</p>
 
-          <form onSubmit={onSubmit} className="mt-8 space-y-4">
-            {mode === "register" && (
-              <AuthInput
-                icon={User}
-                required
-                value={form.name}
-                onChange={updateForm("name")}
-                placeholder="Full name"
-              />
+            {error && (
+              <p role="alert" className="mt-6 flex items-start gap-2 rounded-lg border border-danger p-3 text-sm text-danger">
+                <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                {error}
+              </p>
+            )}
+            {notice && (
+              <p role="status" className="mt-6 flex items-start gap-2 rounded-lg bg-accent-soft p-3 text-sm">
+                <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                {notice}
+              </p>
             )}
 
-            {mode !== "reset" && (
-              <AuthInput
-                icon={Mail}
-                required
-                type="email"
-                value={form.email}
-                onChange={updateForm("email")}
-                placeholder="Email address"
-              />
-            )}
+            <form key={mode} onSubmit={onSubmit} className="mt-6 space-y-4">
+              {mode === "register" && (
+                <Label id="name" text="Name">
+                  <IconField
+                    id="name"
+                    name="name"
+                    icon={User}
+                    required
+                    maxLength={80}
+                    autoComplete="name"
+                    placeholder="Full name"
+                    value={form.name}
+                    onChange={updateForm("name")}
+                  />
+                </Label>
+              )}
 
-            {mode !== "forgot" && (
-              <AuthInput
-                icon={Lock}
-                required
-                minLength={mode === "login" ? undefined : 6}
-                maxLength={mode === "login" ? undefined : 72}
-                type="password"
-                value={form.password}
-                onChange={updateForm("password")}
-                placeholder={mode === "reset" ? "New password" : "Password"}
-              />
-            )}
+              {mode !== "reset" && (
+                <Label id="email" text="Email">
+                  <IconField
+                    id="email"
+                    name="email"
+                    spellCheck={false}
+                    icon={Mail}
+                    required
+                    type="email"
+                    autoComplete="email"
+                    placeholder="Email address"
+                    value={form.email}
+                    onChange={updateForm("email")}
+                  />
+                </Label>
+              )}
 
-            {mode === "login" && (
+              {mode !== "forgot" && (
+                <Label id="password" text={mode === "reset" ? "New password" : "Password"}>
+                  <PasswordInput
+                    id="password"
+                    name="password"
+                    {...(choosing ? newPasswordProps : { required: true, autoComplete: "current-password" })}
+                    placeholder={mode === "reset" ? "New password" : "Password"}
+                    value={form.password}
+                    onChange={updateForm("password")}
+                  />
+                  {choosing && <PasswordRules value={form.password} />}
+                  {mode === "login" && (
+                    <button
+                      type="button"
+                      onClick={() => switchMode("forgot")}
+                      className="ml-auto flex min-h-11 cursor-pointer items-center text-sm text-accent hover:underline"
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </Label>
+              )}
+
+              <button disabled={loading} className="btn btn-primary h-12 w-full">
+                {loading && <span className="spinner" />}
+                {copy.button}
+                {!loading && <ArrowRight aria-hidden="true" className="h-4 w-4" />}
+              </button>
+            </form>
+
+            <p className="mt-6 flex flex-wrap items-center justify-center gap-x-2 border-t border-line pt-4 text-sm text-muted">
+              {mode === "login" ? "New here?" : mode === "register" ? "Already have an account?" : "Remembered it?"}
               <button
                 type="button"
-                onClick={() => switchMode("forgot")}
-                className="cursor-pointer text-sm text-muted underline underline-offset-4 hover:text-ink"
+                onClick={() => switchMode(mode === "login" ? "register" : "login")}
+                className="min-h-11 cursor-pointer font-medium text-accent hover:underline"
               >
-                Forgot password?
+                {mode === "login" ? "Create an account" : "Back to sign in"}
               </button>
-            )}
-
-            <button disabled={loading} className="btn btn-primary h-12 w-full">
-              {loading ? <span className="spinner" /> : copy.button}
-            </button>
-          </form>
-
-          <div className="mt-8 border-t border-line pt-4 text-sm">
-            {mode !== "login" && (
-              <button type="button" onClick={() => switchMode("login")} className="cursor-pointer text-accent">
-                Back to sign in
-              </button>
-            )}
-            {mode === "login" && (
-              <button type="button" onClick={() => switchMode("register")} className="cursor-pointer text-accent">
-                Create an account
-              </button>
-            )}
+            </p>
           </div>
         </div>
       </div>

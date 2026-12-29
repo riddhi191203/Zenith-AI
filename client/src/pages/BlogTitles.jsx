@@ -72,6 +72,7 @@ const BlogTitles = () => {
         description: "Ideas for one topic.",
         onSubmit: generate,
         loading,
+        loadingLabel: "Writing titles…",
         submitLabel: state.titles.length ? "New titles" : "Get titles",
         children: (
           <>
@@ -86,7 +87,7 @@ const BlogTitles = () => {
               />
             </Field>
 
-            <Field label="Category">
+            <Field group label="Category">
               <OptionGroup
                 options={toolOptions.blogCategories}
                 value={state.category}
@@ -94,7 +95,7 @@ const BlogTitles = () => {
               />
             </Field>
 
-            <Field label="How many">
+            <Field group label="How many">
               <OptionGroup options={[5, 10, 15]} value={state.count} onChange={(count) => update({ count })} />
             </Field>
 
@@ -109,13 +110,12 @@ const BlogTitles = () => {
         content: state.titles.length || state.favourites.length,
         emptyTitle: "No titles yet",
         emptyDescription: "Add a topic to start.",
+        expect: ["Edit, replace or favourite any title", "Copy one, or all of them", "Send your pick to Content Studio"],
         action: state.titles.length > 0 && (
-          <ResultAction
-            onClick={async () => toast.success(await copyToClipboard(state.titles.join("\n"), "All titles copied"))}
-          />
+          <ResultAction onClick={() => copyToClipboard(state.titles.join("\n"), "All titles copied")} />
         ),
         children: (
-          <div className="space-y-6 xl:h-full xl:overflow-y-auto">
+          <div className="space-y-6">
             <TitleCards
               titles={state.titles}
               selected={state.selected}
@@ -140,8 +140,8 @@ const BlogTitles = () => {
                 <ul className="mt-2 border-t border-line">
                   {otherFavourites.map((title) => (
                     <li key={title} className="flex items-center justify-between gap-3 border-b border-line py-2">
-                      <span className="text-sm">{title}</span>
-                      <button type="button" onClick={() => toggleFavourite(title)} className="btn btn-secondary">
+                      <span className="min-w-0 text-sm break-words">{title}</span>
+                      <button type="button" aria-label={`Remove favourite: ${title}`} onClick={() => toggleFavourite(title)} className="btn btn-secondary">
                         Remove
                       </button>
                     </li>

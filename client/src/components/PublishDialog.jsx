@@ -16,7 +16,7 @@ const PublishDialog = ({ image, description, onPublish, onClose }) => {
       onConfirm={() => onPublish({ caption: caption.trim() || undefined, tags: parseTags(tags) })}
       onClose={onClose}
     >
-      {image && <img src={image} alt="" className="max-h-48 w-full rounded-md object-contain" />}
+      {image && <img src={image} alt="" className="max-h-48 w-full rounded-lg object-contain" />}
       <p>Everyone signed in will see this with your name.</p>
       <Field label="Caption">
         <input

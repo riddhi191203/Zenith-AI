@@ -22,10 +22,10 @@ const Footer = () => (
 
         <nav aria-label="Tools" className="md:col-span-3">
           <h2 className="text-sm font-semibold">Tools</h2>
-          <ul className="mt-4 space-y-3 text-sm text-muted">
+          <ul className="mt-2 text-sm text-muted">
             {AiToolsData.map((tool) => (
               <li key={tool.path}>
-                <Link to={tool.path} className="hover:text-ink">
+                <Link to={tool.path} className="inline-flex min-h-11 items-center hover:text-ink lg:min-h-9">
                   {tool.title}
                 </Link>
               </li>
@@ -35,12 +35,12 @@ const Footer = () => (
 
         <nav aria-label="Account" className="md:col-span-3">
           <h2 className="text-sm font-semibold">Account</h2>
-          <ul className="mt-4 space-y-3 text-sm text-muted">
+          <ul className="mt-2 text-sm text-muted">
             <li>
-              <Link to="/login" className="hover:text-ink">Sign in</Link>
+              <Link to="/login" className="inline-flex min-h-11 items-center hover:text-ink lg:min-h-9">Sign in</Link>
             </li>
             <li>
-              <Link to="/ai" className="hover:text-ink">Dashboard</Link>
+              <Link to="/ai" className="inline-flex min-h-11 items-center hover:text-ink lg:min-h-9">Dashboard</Link>
             </li>
           </ul>
         </nav>

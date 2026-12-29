@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import api from "../lib/api";
 import ConfirmDialog from "../components/ConfirmDialog";
 import LoadError from "../components/LoadError";
+import { BackLink, Page } from "../components/Page";
 import PostActions from "../components/PostActions";
 import PostView from "../components/PostView";
 import { RowsSkeleton } from "../components/Skeleton";
@@ -15,7 +16,7 @@ import { inputClass } from "../utils/toolWorkspace";
 const reasons = ["Spam", "Offensive or hateful", "Sexual or violent", "Copied from someone else", "Other"];
 
 const CreatorLink = ({ id, name }) => (
-  <Link to={`/ai/community?creator=${id}`} className="underline underline-offset-4 hover:text-ink">
+  <Link to={`/ai/community?creator=${id}`} className="-my-2 inline-block py-2 underline underline-offset-4 hover:text-ink">
     {name}
   </Link>
 );
@@ -29,6 +30,7 @@ const PostPage = ({ id }) => {
   const [busy, setBusy] = useState(false);
   const [edit, setEdit] = useState(null);
   const [dialog, setDialog] = useState("");
+  const [doomed, setDoomed] = useState(null);
   const [reason, setReason] = useState(reasons[0]);
   const base = `/api/community/posts/${id}`;
 
@@ -97,24 +99,20 @@ const PostPage = ({ id }) => {
     });
 
   return (
-    <section className="h-full overflow-y-auto bg-canvas">
-      <div className="mx-auto max-w-3xl px-6 py-8 lg:py-12">
-        <Link to="/ai/community" className="text-sm text-muted underline underline-offset-4 hover:text-ink">
-          Community
-        </Link>
+    <Page width="narrow">
+        <BackLink to="/ai/community">Community</BackLink>
 
         {!post ? (
           error ? (
             <>
-              <p className="mt-6 text-sm">{error}</p>
-              <LoadError onRetry={load} />
+              <LoadError onRetry={load} message={error} />
             </>
           ) : (
             <RowsSkeleton />
           )
         ) : (
           <>
-            <h1 className="mt-6 text-2xl font-semibold tracking-tight">{post.caption}</h1>
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight break-words">{post.caption}</h1>
             <p className="meta mt-2">
               <CreatorLink id={post.creator_id} name={post.creator_name} /> · {formatDate(post.published_at)}
               {post.tags.length > 0 && ` · ${post.tags.map((tag) => `#${tag}`).join(" ")}`}
@@ -182,7 +180,7 @@ const PostPage = ({ id }) => {
               </form>
             )}
 
-            <h2 className="mt-12 border-b border-ink pb-3 text-sm font-semibold">
+            <h2 className="mt-12 border-b border-line pb-3 text-sm font-semibold">
               Comments ({comments.length})
             </h2>
             <ul>
@@ -195,7 +193,7 @@ const PostPage = ({ id }) => {
                     <p className="mt-1 whitespace-pre-wrap break-words text-sm">{item.body}</p>
                   </div>
                   {item.removable && (
-                    <button type="button" disabled={busy} onClick={() => removeComment(item.id)} className="btn btn-secondary">
+                    <button type="button" disabled={busy} aria-label={`Delete comment by ${item.creator_name}`} onClick={() => setDoomed(item.id)} className="btn btn-secondary">
                       Delete
                     </button>
                   )}
@@ -220,10 +218,20 @@ const PostPage = ({ id }) => {
             </form>
           </>
         )}
-      </div>
 
+      {doomed && (
+        <ConfirmDialog
+          danger
+          title="Delete this comment?"
+          confirmLabel="Delete"
+          onConfirm={() => removeComment(doomed)}
+          onClose={() => setDoomed(null)}
+        >
+          <p>This can't be undone.</p>
+        </ConfirmDialog>
+      )}
       {dialog === "remove" && (
-        <ConfirmDialog title="Remove this post?" confirmLabel="Remove" onConfirm={unpublish} onClose={() => setDialog("")}>
+        <ConfirmDialog danger title="Remove this post?" confirmLabel="Remove" onConfirm={unpublish} onClose={() => setDialog("")}>
           <p>It leaves the Community. It stays in your Projects.</p>
         </ConfirmDialog>
       )}
@@ -238,7 +246,7 @@ const PostPage = ({ id }) => {
           </Field>
         </ConfirmDialog>
       )}
-    </section>
+    </Page>
   );
 };
 

@@ -43,6 +43,24 @@ test("background removal and resume review accept real files and reject fakes", 
   await page.goto("/ai");
   await expect(page.getByRole("row", { name: /Backgrounds removed 1 1/ })).toBeVisible();
   await expect(page.getByRole("row", { name: /Resume reviews 1 1/ })).toBeVisible();
+
+  // Prompt Lab, on the same account.
+  await page.goto("/ai/prompt-lab");
+  await page.getByLabel("Your idea, in simple words").fill("trip plan for Goa");
+  await page.getByLabel("AI tool").selectOption("Claude Code");
+  await page.getByRole("button", { name: "Technical" }).click();
+  await page.getByRole("button", { name: "Create prompt" }).click();
+  await expect(page.getByText("Role: travel planner")).toBeVisible();
+
+  await page.getByRole("button", { name: "Optimise", exact: true }).click();
+  await page.getByLabel("Your prompt").fill("Could you please, if you don't mind, help me plan a trip to Goa lasting three days?");
+  await page.getByRole("button", { name: "Optimise prompt" }).click();
+  await expect(page.getByText(/\d+ → \d+ tokens, \d+% fewer/)).toBeVisible();
+
+  await page.goto("/ai/projects");
+  await page.getByLabel("Type").selectOption("prompt");
+  await page.getByRole("link", { name: /trip plan for Goa/ }).click();
+  await expect(page.getByText("Task: plan three days in Goa")).toBeVisible();
 });
 
 test("community: publish an image, then another person likes, saves and comments", async ({ page, browser }) => {
@@ -64,15 +82,19 @@ test("community: publish an image, then another person likes, saves and comments
   await other.goto("/ai/community");
   await expect(other.getByRole("heading", { name: "Paper boat" })).toBeVisible();
 
-  await other.getByRole("button", { name: "Like", exact: true }).click();
-  await expect(other.getByRole("button", { name: "Like", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(other.getByRole("button", { name: "Save", exact: true })).toBeEnabled();
-  await other.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(other.getByRole("button", { name: "Save", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await other.getByRole("button", { name: /^Like \(0\)/ }).click();
+  await expect(other.getByRole("button", { name: /^Like \(1\)/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(other.getByRole("button", { name: /^Save:/ })).toBeEnabled();
+  await other.getByRole("button", { name: /^Save:/ }).click();
+  await expect(other.getByRole("button", { name: /^Save:/ })).toHaveAttribute("aria-pressed", "true");
 
   await other.getByRole("link", { name: /0 comments/ }).click();
   await other.getByLabel("Your comment").fill("Lovely.");
   await other.getByRole("button", { name: "Comment", exact: true }).click();
+  await expect(other.getByRole("heading", { name: "Comments (1)" })).toBeVisible();
+  // Deleting a comment asks first.
+  await other.getByRole("button", { name: /^Delete comment/ }).click();
+  await other.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
   await expect(other.getByRole("heading", { name: "Comments (1)" })).toBeVisible();
   // Someone else's post can be reported, not edited.
   await expect(other.getByRole("button", { name: "Report" })).toBeVisible();

@@ -14,7 +14,7 @@ export const test = base.extend({
   },
 });
 
-export const password = "e2e-password";
+export const password = "E2e-password1!";
 let count = 0;
 
 export const signUp = async (page, name) => {

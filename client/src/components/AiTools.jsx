@@ -1,34 +1,39 @@
-import { AiToolsData } from "../assets/assets";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/auth";
+import { ArrowUpRight } from "lucide-react";
+import { AiToolsData } from "../assets/assets";
 
-const AiTools = () => {
-  const { isAuthenticated } = useAuth();
+// One large tile for the main workflow, four smaller ones beside it and one full row below.
+const ToolGrid = () => (
+  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {AiToolsData.map((tool, index) => (
+      // Signed-out visitors are sent to sign in, then on to the tool they chose.
+      <Link
+        key={tool.path}
+        to={tool.path}
+        className={`panel group flex min-w-0 flex-col p-5 transition-colors hover:border-accent ${
+          index === 0 ? "sm:col-span-2 lg:row-span-2 lg:p-8" : index === 5 ? "sm:col-span-2 lg:col-span-4" : ""
+        }`}
+      >
+        <span className="flex items-start justify-between gap-4">
+          <tool.Icon aria-hidden="true" className="h-5 w-5 text-accent" />
+          <ArrowUpRight className="h-4 w-4 text-muted group-hover:text-accent" />
+        </span>
+        <span className={`mt-6 block font-semibold tracking-tight ${index === 0 ? "text-2xl" : "text-base"}`}>{tool.title}</span>
+        <span className="mt-2 block text-sm leading-6 text-muted">{tool.detail}</span>
+      </Link>
+    ))}
+  </div>
+);
 
-  return (
-    <div id="tools" className="scroll-mt-16 px-6 py-24 sm:px-12">
-      <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-12">
-        <h2 className="text-3xl font-semibold tracking-tight lg:col-span-4">The tools</h2>
-
-        <div className="border-t border-ink lg:col-span-8">
-          {AiToolsData.map((tool, index) => (
-            <Link
-              key={index}
-              to={isAuthenticated ? tool.path : "/login"}
-              className="group grid cursor-pointer grid-cols-[3rem_minmax(0,1fr)_auto] items-baseline gap-4 border-b border-line py-6"
-            >
-              <span className="meta">0{index + 1}</span>
-              <div>
-                <h3 className="text-xl font-medium tracking-tight group-hover:text-accent">{tool.title}</h3>
-                <p className="mt-1 text-sm text-muted">{tool.description}</p>
-              </div>
-              <tool.Icon className="h-4 w-4 text-muted" />
-            </Link>
-          ))}
-        </div>
-      </div>
+const AiTools = () => (
+  <section id="tools" aria-labelledby="tools-heading" className="scroll-mt-16 px-4 py-24 sm:px-12">
+    <div className="mx-auto max-w-6xl">
+      <h2 id="tools-heading" className="mb-8 text-3xl font-semibold tracking-tight">
+        The tools
+      </h2>
+      <ToolGrid />
     </div>
-  );
-};
+  </section>
+);
 
 export default AiTools;

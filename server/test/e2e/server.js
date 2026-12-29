@@ -54,6 +54,8 @@ globalThis.ai = async (options) => {
   if (options.response_format) content = JSON.stringify(report);
   else if (system.includes("blog titles")) content = "A first idea\nA second idea\nA third idea";
   else if (system.includes("rewrite one section")) content = "## Introduction\n\nThis section was rewritten.";
+  else if (system.includes("prompt engineer")) content = "Role: travel planner\nTask: plan three days in Goa";
+  else if (system.includes("shorten prompts")) content = "Plan 3 days in Goa.";
   else if (system.includes("image generator")) content = "A more detailed description of the same subject";
 
   if (!options.stream) return { choices: [{ finish_reason: "stop", message: { content } }] };

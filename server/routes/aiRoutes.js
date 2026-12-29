@@ -1,6 +1,6 @@
 import express from "express";
 import { auth } from "../middlewares/auth.js";
-import { enhancePrompt, generateArticle, generateBlogTitle, generateImage, removeImageBackground, resumeReview, rewriteSection } from "../controllers/aiController.js";
+import { enhancePrompt, generateArticle, generateBlogTitle, generateImage, generatePrompt, optimizePrompt, removeImageBackground, resumeReview, rewriteSection } from "../controllers/aiController.js";
 import { imageUpload, resumeUpload } from "../configs/multer.js";
 import { aiIpLimit, aiUserLimit } from "../middlewares/limits.js";
 
@@ -14,6 +14,8 @@ aiRouter.post('/generate-blog-title', auth, aiUserLimit, generateBlogTitle)
 aiRouter.post('/generate-image', auth, aiUserLimit, generateImage)
 aiRouter.post('/rewrite-section', auth, aiUserLimit, rewriteSection)
 aiRouter.post('/enhance-prompt', auth, aiUserLimit, enhancePrompt)
+aiRouter.post('/generate-prompt', auth, aiUserLimit, generatePrompt)
+aiRouter.post('/optimize-prompt', auth, aiUserLimit, optimizePrompt)
 
 aiRouter.post('/remove-image-background', auth, aiUserLimit, imageUpload, removeImageBackground)
 

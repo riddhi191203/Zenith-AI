@@ -17,6 +17,7 @@ const BlogTitles = lazy(() => import("./pages/BlogTitles"));
 const GenerateImages = lazy(() => import("./pages/GenerateImages"));
 const RemoveBackground = lazy(() => import("./pages/RemoveBackground"));
 const ReviewResume = lazy(() => import("./pages/ReviewResume"));
+const PromptLab = lazy(() => import("./pages/PromptLab"));
 const Community = lazy(() => import("./pages/Community"));
 const ContentStudio = lazy(() => import("./pages/ContentStudio"));
 const Settings = lazy(() => import("./pages/Settings"));
@@ -33,6 +34,7 @@ const toolRoutes = [
   { path: "generate-images", element: <GenerateImages /> },
   { path: "remove-background", element: <RemoveBackground /> },
   { path: "review-resume", element: <ReviewResume /> },
+  { path: "prompt-lab", element: <PromptLab /> },
   { path: "community", element: <Community /> },
   { path: "community/:id", element: <Post /> },
   { path: "settings", element: <Settings /> },
@@ -42,40 +44,39 @@ const toolRoutes = [
 const toastOptions = {
   duration: 3000,
   style: {
-    background: "#ffffff",
-    color: "#111827",
-    border: "1px solid #e5e7eb",
-    borderRadius: "6px",
+    background: "var(--color-raised)",
+    color: "var(--color-ink)",
+    border: "1px solid var(--color-line)",
+    borderRadius: "8px",
     padding: "12px 16px",
-    boxShadow: "none",
+    boxShadow: "var(--shadow-float)",
     fontSize: "14px",
   },
-  success: { iconTheme: { primary: "#111827", secondary: "#ffffff" } },
-  error: { iconTheme: { primary: "#b3261e", secondary: "#ffffff" } },
+  success: { iconTheme: { primary: "var(--color-success)", secondary: "var(--color-raised)" } },
+  // Longer, so there is time to read what to do next.
+  error: { duration: 5000, iconTheme: { primary: "var(--color-danger)", secondary: "var(--color-raised)" } },
 };
 
 const App = () => {
   return (
-    <div className="min-h-screen overflow-hidden bg-canvas text-ink">
-      <Toaster position="top-right" reverseOrder={false} toastOptions={toastOptions} />
-      <div className="h-full">
-        <ErrorBoundary>
+    <div className="min-h-screen bg-canvas text-ink">
+      <Toaster position="bottom-right" toastOptions={toastOptions} />
+      <ErrorBoundary>
         <Suspense fallback={<PageSkeleton />}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<AuthPage />} />
-          <Route element={<ProtectedRoute />}>
-            <Route path="/ai" element={<Layout />}>
-              {toolRoutes.map((route) => (
-                <Route key={route.path || "dashboard"} {...route} />
-              ))}
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<AuthPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/ai" element={<Layout />}>
+                {toolRoutes.map((route) => (
+                  <Route key={route.path || "dashboard"} {...route} />
+                ))}
+              </Route>
             </Route>
-          </Route>
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
         </Suspense>
-        </ErrorBoundary>
-      </div>
+      </ErrorBoundary>
     </div>
   );
 };

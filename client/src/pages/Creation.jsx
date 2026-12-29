@@ -6,11 +6,13 @@ import api from "../lib/api";
 import ArticleEditor from "../components/ArticleEditor";
 import ConfirmDialog from "../components/ConfirmDialog";
 import LoadError from "../components/LoadError";
+import { BackLink, Page } from "../components/Page";
 import Markdown from "../components/Markdown";
 import PostView from "../components/PostView";
 import PrintButton from "../components/PrintButton";
 import PublishDialog from "../components/PublishDialog";
 import { RowsSkeleton } from "../components/Skeleton";
+import { useAuth } from "../context/auth";
 import { attachmentUrl, downloadText, headingTitle } from "../utils/article";
 import { formatDate, typeLabels } from "../utils/creations";
 import { copyToClipboard, inputClass } from "../utils/toolWorkspace";
@@ -19,7 +21,7 @@ const TextActions = ({ title, text }) => (
   <div className="flex flex-wrap gap-2">
     <button
       type="button"
-      onClick={async () => toast.success(await copyToClipboard(text))}
+      onClick={() => copyToClipboard(text)}
       className="btn btn-secondary"
     >
       <Copy className="h-4 w-4" /> Copy
@@ -39,22 +41,38 @@ const CreationView = ({ id }) => {
   const [name, setName] = useState("");
   const [savedContent, setSavedContent] = useState("");
   const [dialog, setDialog] = useState("");
+  const [saving, setSaving] = useState(false);
+  const { user } = useAuth();
+  // Where unsaved edits wait, so leaving the page or closing the tab doesn't lose them.
+  const editKey = `zenith:edit:${user?.id}:${id}`;
 
   const load = useCallback(async () => {
     try {
       const { data } = await api.get(`/api/user/creations/${id}`);
       setError("");
-      setItem(data.creation);
+      const { creation } = data;
+      const kept = creation.type === "article" ? localStorage.getItem(editKey) : null;
+      setItem(kept ? { ...creation, content: kept } : creation);
       setName(data.creation.prompt);
       setSavedContent(data.creation.content);
     } catch (loadError) {
       setError(loadError.message);
     }
-  }, [id]);
+  }, [id, editKey]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (item?.type !== "article") return;
+    try {
+      if (item.content === savedContent) localStorage.removeItem(editKey);
+      else localStorage.setItem(editKey, item.content);
+    } catch {
+      // Storage can be full or blocked; editing still works.
+    }
+  }, [item, savedContent, editKey]);
 
   const act = async (task) => {
     try {
@@ -75,6 +93,7 @@ const CreationView = ({ id }) => {
 
   const saveArticle = () =>
     act(async () => {
+      setSaving(true);
       const { data } = await api.post("/api/user/save-article", {
         id: item.id,
         title: item.prompt,
@@ -82,7 +101,7 @@ const CreationView = ({ id }) => {
       });
       setSavedContent(item.content);
       toast.success(data.message);
-    });
+    }).finally(() => setSaving(false));
 
   const setPublished = (publish, details) =>
     act(async () => {
@@ -94,6 +113,7 @@ const CreationView = ({ id }) => {
   const remove = () =>
     act(async () => {
       const { data } = await api.delete(`/api/user/creations/${id}`);
+      localStorage.removeItem(editKey);
       toast.success(data.message);
       navigate("/ai/projects", { replace: true });
     });
@@ -101,24 +121,22 @@ const CreationView = ({ id }) => {
   const publishable = item && (item.type === "image" || item.type === "post");
 
   return (
-    <section className="h-full overflow-y-auto bg-canvas">
-      <div className="mx-auto max-w-4xl px-6 py-8 lg:px-12 lg:py-12">
-        <Link to="/ai/projects" className="text-sm text-muted underline underline-offset-4 hover:text-ink">
-          All projects
-        </Link>
+    <Page>
+        <BackLink to="/ai/projects">All projects</BackLink>
 
         {!item ? (
           error ? (
             <>
-              <p className="mt-6 text-sm">{error}</p>
-              <LoadError onRetry={load} />
+              <LoadError onRetry={load} message={error} />
             </>
           ) : (
             <RowsSkeleton />
           )
         ) : (
           <>
-            <form onSubmit={rename} className="mt-6 flex gap-2">
+            {/* The name below is editable, so the heading is for screen readers. */}
+            <h1 className="sr-only">{item.prompt}</h1>
+            <form onSubmit={rename} className="mt-2 flex gap-2">
               <input
                 required
                 aria-label="Name"
@@ -132,7 +150,7 @@ const CreationView = ({ id }) => {
               </button>
             </form>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-ink pb-4">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
               <p className="meta">
                 {typeLabels[item.type]} · {formatDate(item.created_at)}
                 {publishable && (item.publish ? " · Public" : " · Private")}
@@ -162,14 +180,26 @@ const CreationView = ({ id }) => {
             <div className="mt-6 space-y-4">
               {item.type === "article" && (
                 <>
-                  <button
-                    type="button"
-                    disabled={item.content === savedContent || !item.content.trim()}
-                    onClick={saveArticle}
-                    className="btn btn-primary"
-                  >
-                    {item.content === savedContent ? "Saved" : "Save changes"}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      disabled={saving || item.content === savedContent || !item.content.trim()}
+                      onClick={saveArticle}
+                      className="btn btn-primary"
+                    >
+                      {saving ? "Saving…" : item.content === savedContent ? "Saved" : "Save changes"}
+                    </button>
+                    {item.content !== savedContent && (
+                      <>
+                        <button type="button" disabled={saving} onClick={() => setDialog("discard")} className="btn btn-secondary">
+                          Discard changes
+                        </button>
+                        <p role="status" className="text-sm text-warning">
+                          Unsaved changes, kept in this browser.
+                        </p>
+                      </>
+                    )}
+                  </div>
                   <ArticleEditor
                     title={headingTitle(item.content) ? undefined : item.prompt}
                     value={item.content}
@@ -206,11 +236,18 @@ const CreationView = ({ id }) => {
                 </>
               )}
 
+              {item.type === "prompt" && (
+                <>
+                  <TextActions title={item.prompt} text={item.content} />
+                  <pre className="panel whitespace-pre-wrap break-words p-4 font-sans text-sm leading-6">{item.content}</pre>
+                </>
+              )}
+
               {(item.type === "blog-title" || item.type === "resume-review") && (
                 <>
                   <TextActions title={item.prompt} text={item.content} />
                   <div className="panel p-6">
-                    <div className="prose prose-neutral max-w-[68ch] text-ink">
+                    <div className="prose max-w-[68ch] break-words">
                       <Markdown>{item.content}</Markdown>
                     </div>
                   </div>
@@ -219,10 +256,21 @@ const CreationView = ({ id }) => {
             </div>
           </>
         )}
-      </div>
+
+      {dialog === "discard" && (
+        <ConfirmDialog
+          danger
+          title="Discard your changes?"
+          confirmLabel="Discard"
+          onConfirm={() => setItem({ ...item, content: savedContent })}
+          onClose={() => setDialog("")}
+        >
+          <p>The article goes back to the last saved version.</p>
+        </ConfirmDialog>
+      )}
 
       {dialog === "delete" && (
-        <ConfirmDialog title="Delete this item?" confirmLabel="Delete" onConfirm={remove} onClose={() => setDialog("")}>
+        <ConfirmDialog danger title="Delete this item?" confirmLabel="Delete" onConfirm={remove} onClose={() => setDialog("")}>
           <p>"{item.prompt.slice(0, 120)}" will be removed for good. This can't be undone.</p>
         </ConfirmDialog>
       )}
@@ -235,7 +283,7 @@ const CreationView = ({ id }) => {
           onClose={() => setDialog("")}
         />
       )}
-    </section>
+    </Page>
   );
 };
 

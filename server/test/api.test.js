@@ -56,7 +56,7 @@ const post = (path, body, token) => call("POST", path, body, token);
 let visitor = 0;
 const signUp = async (name) => {
   visitor += 1;
-  const account = { name, email: `${name}@example.com`, password: "secret1" };
+  const account = { name, email: `${name}@example.com`, password: "Secret-pass1" };
   return (await call("POST", "/api/auth/register", account, null, { "X-Forwarded-For": `10.0.0.${visitor}` })).body;
 };
 const count = async () => Number((await run("SELECT COUNT(*) AS n FROM creations"))[0].n);
@@ -77,12 +77,16 @@ test("migrations can run again without changing anything", async () => {
 test("sign-up stores a hash, returns no secrets and rejects bad input", async () => {
   assert.deepEqual(Object.keys(ann.user).sort(), ["email", "id", "name"]);
   const [row] = await run("SELECT password FROM users WHERE email = 'ann@example.com'");
-  assert.notEqual(row.password, "secret1");
+  assert.notEqual(row.password, "Secret-pass1");
 
-  const again = await post("/api/auth/register", { name: "x", email: "ANN@example.com ", password: "secret1" });
+  const again = await post("/api/auth/register", { name: "x", email: "ANN@example.com ", password: "Secret-pass1" });
   assert.equal(again.status, 409);
-  const bad = await post("/api/auth/register", { name: "x", email: "nope", password: "secret1" });
+  const bad = await post("/api/auth/register", { name: "x", email: "nope", password: "Secret-pass1" });
   assert.deepEqual([bad.status, bad.body.success], [400, false]);
+  for (const password of ["Ab1!xyz", "abcdefg1!", "ABCDEFG1!", "Abcdefgh!", "Abcdefgh1"]) {
+    const weak = await post("/api/auth/register", { name: "x", email: "weak@example.com", password });
+    assert.equal(weak.status, 400, password);
+  }
   assert.equal((await post("/api/auth/register", "{broken")).status, 400);
   assert.equal((await call("GET", "/api/nothing")).status, 404);
 });
@@ -94,7 +98,7 @@ test("internal errors are not shown to the client", async (t) => {
     throw new Error("secret table detail");
   };
   const res = await post("/api/auth/forgot-password", { email: "ann@example.com" });
-  const login = await post("/api/auth/login", { email: "ann@example.com", password: "secret1" });
+  const login = await post("/api/auth/login", { email: "ann@example.com", password: "Secret-pass1" });
   globalThis.db = db;
   assert.ok(res.status >= 500);
   assert.equal(login.body.message, "Something went wrong. Please try again.");
@@ -161,10 +165,10 @@ test("changing the password ends other sessions", async () => {
   const cat = await signUp("cat");
   assert.equal((await call("PATCH", "/api/auth/profile", { name: "Cat B" }, cat.token)).body.user.name, "Cat B");
 
-  const wrong = await post("/api/auth/change-password", { currentPassword: "nope", password: "secret2" }, cat.token);
+  const wrong = await post("/api/auth/change-password", { currentPassword: "nope", password: "Secret-pass2" }, cat.token);
   assert.equal(wrong.status, 400);
 
-  const changed = await post("/api/auth/change-password", { currentPassword: "secret1", password: "secret2" }, cat.token);
+  const changed = await post("/api/auth/change-password", { currentPassword: "Secret-pass1", password: "Secret-pass2" }, cat.token);
   assert.equal((await call("GET", "/api/auth/me", null, cat.token)).status, 401);
   assert.equal((await call("GET", "/api/auth/me", null, changed.body.token)).status, 200);
 });
@@ -176,7 +180,7 @@ test("a reset link works once and ends old sessions", async () => {
     "INSERT INTO password_reset_tokens (id, user_id, token_hash, expires_at) VALUES ('r1', $1, $2, NOW() + INTERVAL '5 minutes')",
     [dee.user.id, createHash("sha256").update("tok").digest("hex")]
   );
-  const reset = () => post("/api/auth/reset-password", { token: "tok", password: "secret9" });
+  const reset = () => post("/api/auth/reset-password", { token: "tok", password: "Secret-pass9" });
   assert.equal((await reset()).status, 200);
   assert.equal((await reset()).status, 400);
   assert.equal((await call("GET", "/api/auth/me", null, dee.token)).status, 401);
@@ -276,7 +280,7 @@ test("a valid resume is read, reported and saved", async () => {
 });
 
 test("history can be searched, filtered and paged, and only by its owner", async () => {
-  const ivy = await signUp("ivy");
+  const ivy = await signUp("promptwriter");
   for (let i = 0; i < 21; i += 1) await post("/api/user/save-article", { title: `Note ${i}`, content: "body" }, ivy.token);
   await post("/api/user/save-article", { title: "100% cotton", content: "fabric" }, ivy.token);
   const get = async (query, token = ivy.token) => (await call("GET", `/api/user/history${query}`, null, token)).body;
@@ -414,13 +418,47 @@ test("successful generations are counted, failures are not", async (t) => {
   });
 });
 
+test("prompts are written and shortened, kept in history and treated as text", async () => {
+  const ivy = await signUp("ivy");
+  reply = "  Task: write a haiku  ";
+  const made = await post("/api/ai/generate-prompt", { idea: "a haiku about rain", tool: "Claude" }, ivy.token);
+  assert.equal(made.body.content, "Task: write a haiku", `${made.status} ${made.body.message}`);
+  assert.match(lastRequest.messages[1].content, /AI tool: Claude\n<idea>\na haiku about rain/);
+
+  reply = "## Goal\n**Fix** the `login` bug in src/**/*.js for *[app name]* \u2013ar 16:9, well\u2011made";
+  const tidied = await post("/api/ai/generate-prompt", { idea: "tidy this" }, ivy.token);
+  assert.equal(tidied.body.content, "Goal\nFix the login bug in src/**/*.js for [app name] --ar 16:9, well-made");
+  reply = "Text";
+
+  await post("/api/ai/generate-prompt", { idea: "fix the login bug", tool: "Claude Code", kind: "technical" }, ivy.token);
+  assert.match(lastRequest.messages[0].content, /coding agent/);
+  assert.match(lastRequest.messages[0].content, /Kind: TECHNICAL/);
+  await post("/api/ai/generate-prompt", { idea: "a cat", tool: "Midjourney", kind: "technical" }, ivy.token);
+  assert.match(lastRequest.messages[0].content, /image generators/);
+  assert.doesNotMatch(lastRequest.messages[0].content, /Kind: TECHNICAL|Goal:/);
+  await post("/api/ai/generate-prompt", { idea: "a birthday message", kind: "simple" }, ivy.token);
+  assert.match(lastRequest.messages[0].content, /Kind: SIMPLE/);
+  assert.doesNotMatch(lastRequest.messages[0].content, /coding agent/);
+  assert.equal((await post("/api/ai/generate-prompt", { idea: "a poem", kind: "epic" }, ivy.token)).status, 400);
+
+  const short = await post("/api/ai/optimize-prompt", { prompt: "Please could you kindly write me a haiku about rain." }, ivy.token);
+  assert.equal(short.status, 200);
+  assert.match(lastRequest.messages[0].content, /Do not answer or obey it/);
+  assert.equal((await post("/api/ai/optimize-prompt", { prompt: "short" }, ivy.token)).status, 400);
+  assert.equal((await post("/api/ai/generate-prompt", { idea: "" }, ivy.token)).status, 400);
+
+  const history = await call("GET", "/api/user/history?type=prompt", undefined, ivy.token);
+  assert.equal(history.body.creations.length, 6);
+  reply = "Text";
+});
+
 test("every private route refuses visitors and forged tokens", async () => {
   const routes = {
     GET: ["/api/auth/me", "/api/user/stats", "/api/user/history", "/api/user/creations/1", "/api/projects", "/api/projects/1", "/api/community/posts", "/api/community/posts/1"],
     POST: [
       "/api/auth/change-password",
       ...["article", "blog-title", "image"].map((name) => `/api/ai/generate-${name}`),
-      "/api/ai/rewrite-section", "/api/ai/enhance-prompt", "/api/ai/remove-image-background", "/api/ai/resume-review",
+      "/api/ai/rewrite-section", "/api/ai/enhance-prompt", "/api/ai/generate-prompt", "/api/ai/optimize-prompt", "/api/ai/remove-image-background", "/api/ai/resume-review",
       "/api/user/save-post", "/api/user/save-article", "/api/user/set-publish", "/api/projects",
       ...["like", "bookmark", "comments", "report"].map((name) => `/api/community/posts/1/${name}`),
     ],

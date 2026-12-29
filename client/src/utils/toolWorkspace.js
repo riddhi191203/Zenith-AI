@@ -1,3 +1,5 @@
+import toast from "react-hot-toast";
+
 export const toolOptions = {
   articleLengths: [
     { length: 800, text: "Short", desc: "600 - 800 words" },
@@ -32,9 +34,14 @@ export const toolOptions = {
   ],
 };
 
+// Reports its own outcome: browsers can refuse clipboard access.
 export const copyToClipboard = async (value, success = "Copied to clipboard") => {
-  await navigator.clipboard.writeText(value);
-  return success;
+  try {
+    await navigator.clipboard.writeText(value);
+    toast.success(success);
+  } catch {
+    toast.error("Couldn't copy. Select the text and copy it instead.");
+  }
 };
 
 export const inputClass = "field";

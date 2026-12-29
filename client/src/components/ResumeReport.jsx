@@ -16,7 +16,7 @@ const Tags = ({ title, items }) =>
       <h3 className="text-sm font-semibold">{title}</h3>
       <ul className="mt-2 flex flex-wrap gap-2">
         {items.map((item, index) => (
-          <li key={index} className="rounded-md border border-line px-2 py-1 text-sm">
+          <li key={index} className="rounded-lg border border-line px-2 py-1 text-sm">
             {item}
           </li>
         ))}
@@ -24,8 +24,8 @@ const Tags = ({ title, items }) =>
     </section>
   );
 
-const Group = ({ title, note, children }) => (
-  <div className="space-y-4 border-t border-line pt-6">
+const Group = ({ id, title, note, children }) => (
+  <div id={id} className="scroll-mt-12 space-y-4 border-t border-line pt-6">
     <div>
       <h2 className="text-base font-semibold">{title}</h2>
       {note && <p className="meta mt-1">{note}</p>}
@@ -34,9 +34,34 @@ const Group = ({ title, note, children }) => (
   </div>
 );
 
+// Jumps within the report, which is long.
+const Contents = ({ items }) => (
+  <nav aria-label="Report sections" className="sticky top-0 z-10 -mx-1 flex flex-wrap gap-1 border-b border-line bg-surface py-2 xl:-top-8">
+    {items.map(([id, label]) => (
+      <button
+        key={id}
+        type="button"
+        onClick={() => document.getElementById(id)?.scrollIntoView({ block: "start" })}
+        className="btn btn-ghost px-3"
+      >
+        {label}
+      </button>
+    ))}
+  </nav>
+);
+
 const ResumeReport = ({ report }) => (
-  <div className="space-y-6">
-    <div>
+  <div className="max-w-[72ch] space-y-6">
+    <Contents
+      items={[
+        ["report-score", "Score"],
+        ["report-skills", "Skills"],
+        ...(report.match ? [["report-match", "Job match"]] : []),
+        ["report-advice", "Advice"],
+        ...(report.sections.length ? [["report-sections", "Sections"]] : []),
+      ]}
+    />
+    <div id="report-score" className="scroll-mt-12">
       <p className="font-mono text-4xl tabular-nums">
         {report.score}
         <span className="text-base text-muted">/100</span>
@@ -54,7 +79,7 @@ const ResumeReport = ({ report }) => (
               </span>
             </dt>
             <dd>
-              <progress value={item.points} max={item.max} aria-label={item.area} className="h-1 w-full accent-accent" />
+              <progress value={item.points} max={item.max} aria-label={item.area} className="meter" />
               <p className="text-sm text-muted">{item.note}</p>
             </dd>
           </div>
@@ -62,13 +87,13 @@ const ResumeReport = ({ report }) => (
       </dl>
     </div>
 
-    <Group title="Found in your resume">
+    <Group id="report-skills" title="Found in your resume">
       <Tags title="Technical skills" items={report.technicalSkills} />
       <Tags title="Soft skills" items={report.softSkills} />
     </Group>
 
     {report.match && (
-      <Group title="Job match" note="Compared with the description you pasted">
+      <Group id="report-match" title="Job match" note="Compared with the description you pasted">
         <Tags title="Matching skills" items={report.match.matching} />
         <Tags title="Missing keywords" items={report.match.missing} />
         <List title="Experience gaps" items={report.match.gaps} />
@@ -76,7 +101,7 @@ const ResumeReport = ({ report }) => (
       </Group>
     )}
 
-    <Group title="AI recommendations" note="Check each one; add only what is true.">
+    <Group id="report-advice" title="AI recommendations" note="Check each one; add only what is true.">
       <List title="Strengths" items={report.strengths} />
       <List title="Weaknesses" items={report.weaknesses} />
       <List title="Suggestions" items={report.suggestions} />
@@ -103,7 +128,7 @@ const ResumeReport = ({ report }) => (
     </Group>
 
     {report.sections.length > 0 && (
-      <Group title="Section by section">
+      <Group id="report-sections" title="Section by section">
         {report.sections.map((item) => (
           <section key={item.name}>
             <h3 className="text-sm font-semibold">{item.name}</h3>

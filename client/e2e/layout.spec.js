@@ -2,9 +2,21 @@ import { expect, signUp, test } from "./helpers.js";
 
 test.use({ viewport: { width: 375, height: 700 } });
 
+test("theme choice persists, and is applied before the app loads", async ({ page }) => {
+  await signUp(page, "Hana");
+  await page.goto("/ai/settings");
+  await page.getByRole("button", { name: "Dark", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  // With the app's scripts blocked, only the script in index.html can set the theme.
+  await page.route(/\/src\//, (route) => route.abort());
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
 test("no page is wider than a phone screen", async ({ page }) => {
   await signUp(page, "Gita");
-  const pages = ["", "/content-studio", "/projects", "/blog-titles", "/generate-images", "/remove-background", "/review-resume", "/community", "/settings"];
+  const pages = ["", "/content-studio", "/projects", "/blog-titles", "/generate-images", "/remove-background", "/review-resume", "/prompt-lab", "/community", "/settings"];
 
   for (const path of ["/", ...pages.map((name) => `/ai${name}`)]) {
     await page.goto(path);

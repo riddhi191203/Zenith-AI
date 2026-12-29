@@ -10,7 +10,10 @@ import {
   articleRequest,
   enhanceMessages,
   imagePrompt,
+  optimizeMessages,
   parseTitles,
+  plainPrompt,
+  promptMessages,
   sectionMessages,
   titleMessages,
 } from "../services/prompts.js";
@@ -119,6 +122,18 @@ export const enhancePrompt = async (req, res) => {
   );
   res.json({ success: true, content: content.trim().slice(0, 1000) });
 };
+
+const promptTool = (schema, messages, maxTokens, temperature, tidy = (text) => text.trim()) => async (req, res) => {
+  const input = parse(schema, req.body);
+  const content = tidy(completedText(await complete({ messages: messages(input), max_tokens: maxTokens, temperature })));
+  await saveCreation(req.userId, input.idea || input.prompt.slice(0, 200), content, "prompt");
+  await recordUsage(req.userId, "prompt");
+  res.json({ success: true, content });
+};
+
+export const generatePrompt = promptTool(schemas.generatePrompt, promptMessages, 2000, 0.4, plainPrompt);
+// Low temperature: the meaning must not drift. Room for the longest prompt plus reasoning.
+export const optimizePrompt = promptTool(schemas.optimizePrompt, optimizeMessages, 4000, 0.2);
 
 export const generateImage = async (req, res) => {
   const input = parse(schemas.image, req.body);

@@ -6,9 +6,11 @@ import { streamArticle } from "../lib/streamArticle";
 import ArticleEditor from "../components/ArticleEditor";
 import Markdown from "../components/Markdown";
 import PostView from "../components/PostView";
+import { Page, PageHeader } from "../components/Page";
 import TitleCards from "../components/TitleCards";
 import WritingOptions from "../components/WritingOptions";
-import { Field, OptionGroup, ToggleRow } from "../components/ToolWorkspace";
+import { Field, OptionGroup, Progress, ToggleRow } from "../components/ToolWorkspace";
+import { FileText } from "lucide-react";
 import { inputClass, toolOptions } from "../utils/toolWorkspace";
 import { thumbnail, withoutHeadingTitle } from "../utils/article";
 import { useStoredState } from "../utils/useStoredState";
@@ -41,13 +43,21 @@ const projectData = (draft) => {
   const data = { ...draft };
   delete data.projectId;
   delete data.dirty;
+  // The version before a rewrite stays on this device.
+  delete data.previous;
   return data;
 };
 
 const Step = ({ number, title, active, children }) => (
-  <div className="grid gap-4 border-t border-line py-8 md:grid-cols-[10rem_minmax(0,1fr)]">
-    <h2 className="flex gap-3 text-sm font-semibold">
-      <span className={`font-mono tabular-nums ${active ? "text-accent" : "text-muted"}`}>0{number}</span>
+  <div className="border-t border-line py-6">
+    <h2 className="mb-4 flex items-center gap-3 text-sm font-semibold">
+      <span
+        className={`flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs tabular-nums ${
+          active ? "bg-accent-solid text-white" : "bg-hover text-muted"
+        }`}
+      >
+        {number}
+      </span>
       {title}
     </h2>
     <div className="min-w-0 space-y-4">{children}</div>
@@ -60,6 +70,7 @@ const ContentStudio = () => {
   const [live, setLive] = useState("");
   const [images, setImages] = useState(null);
   const [saveState, setSaveState] = useState("");
+  const [tab, setTab] = useState("article");
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -75,8 +86,8 @@ const ContentStudio = () => {
   const persist = useCallback(
     (snapshot, status = "draft") => {
       queue.current = queue.current.then(async () => {
-        if (!snapshot.topic.trim()) return;
-        setSaveState("Saving...");
+        if (!snapshot.topic.trim()) return true;
+        setSaveState("Saving…");
         try {
           const body = { status, data: projectData(snapshot) };
           const id = snapshot.projectId;
@@ -94,8 +105,10 @@ const ContentStudio = () => {
             update({ projectId: data.id, ...(unchanged && { dirty: false }) });
           }
           setSaveState("Saved");
+          return true;
         } catch {
           setSaveState("Not saved. Your work is still in this browser.");
+          return false;
         }
       });
       return queue.current;
@@ -111,6 +124,13 @@ const ContentStudio = () => {
     const timer = setTimeout(() => persist(latest.current), 1200);
     return () => clearTimeout(timer);
   }, [signature, needsSave, persist]);
+
+  // A save that failed while offline is tried again once the connection returns.
+  useEffect(() => {
+    const retry = () => latest.current.dirty && persist(latest.current);
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, [persist]);
 
   const openProject = useCallback(
     async (id) => {
@@ -133,19 +153,30 @@ const ContentStudio = () => {
     if (projectId && !dirty) openProject(projectId);
   }, [openProject]);
 
-  // A project chosen elsewhere, or a title sent from Blog Titles.
+  // A project chosen elsewhere, a title sent from Blog Titles, or "New post".
   useEffect(() => {
     const incoming = location.state;
-    if (!incoming?.projectId && !incoming?.topic) return;
+    if (!incoming?.projectId && !incoming?.topic && !incoming?.fresh) return;
     navigate(location.pathname, { replace: true, state: null });
 
     const current = latest.current;
-    if (current.dirty) persist(current);
-    if (incoming.projectId) {
-      openProject(incoming.projectId);
-    } else {
-      update({ ...newDraft(), topic: incoming.topic, title: incoming.title, titles: [incoming.title], dirty: true });
-    }
+    const replaceDraft = async () => {
+      // The current draft is only replaced once it is safely stored.
+      if (current.dirty && !(await persist(current))) {
+        toast.error("Couldn't save your current draft, so it's still open.", { id: "draft-kept" });
+        return;
+      }
+      if (incoming.projectId) {
+        openProject(incoming.projectId);
+      } else if (incoming.fresh) {
+        update(newDraft());
+        setSaveState("");
+      } else {
+        const title = incoming.title || "";
+        update({ ...newDraft(), topic: incoming.topic, title, titles: title ? [title] : [], dirty: true });
+      }
+    };
+    replaceDraft();
   }, [location, navigate, openProject, persist, update]);
 
   const options = {
@@ -193,7 +224,8 @@ const ContentStudio = () => {
         }
       );
       // Only a finished article replaces the old one.
-      edit({ article: withoutHeadingTitle(text) });
+      const { key, article } = latest.current;
+      edit({ article: withoutHeadingTitle(text), ...(article && { previous: { key, article } }) });
       setLive("");
     });
 
@@ -230,76 +262,87 @@ const ContentStudio = () => {
     });
 
   const writing = busy === "article";
+  const previous = draft.previous?.key === draft.key ? draft.previous.article : "";
+  // Swaps the two, so restoring can be undone the same way.
+  const restorePrevious = () => edit({ article: previous, previous: { key: draft.key, article: draft.article } });
   const ready = draft.article && !writing;
 
   // Only the next step gets the solid button.
   const next = !draft.title ? "titles" : !ready ? "article" : "save";
   const action = (step) => `btn ${next === step ? "btn-primary" : "btn-secondary"}`;
 
+  const startOver = () =>
+    run("reset", async () => {
+      if (draft.dirty && !(await persist(latest.current))) {
+        toast.error("Couldn't save this draft, so it's still here.");
+        return;
+      }
+      update(newDraft());
+      setSaveState("");
+      setTab("article");
+    });
+
   return (
-    <section className="h-full overflow-y-auto bg-canvas">
-      <div className="mx-auto max-w-4xl px-6 py-8 lg:px-12 lg:py-12">
-        <header className="flex items-end justify-between gap-4 pb-8">
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight">Content Studio</h1>
-            <p className="mt-2 text-sm text-muted">Topic to finished post.</p>
-            <p role="status" className="meta mt-1">
-              {saveState}
-            </p>
-          </div>
-          <button type="button" disabled={Boolean(busy)} onClick={() => {
-              if (draft.dirty) persist(draft);
-              update(newDraft());
-              setSaveState("");
-            }} className="btn btn-secondary">
+    <Page width="wide">
+      <PageHeader
+        title="Content Studio"
+        description="Topic to finished post."
+        actions={
+          <button type="button" disabled={Boolean(busy)} onClick={startOver} className="btn btn-secondary">
             Start over
           </button>
-        </header>
+        }
+      >
+        <p role="status" className="meta mt-1 min-h-4">
+          {saveState}
+        </p>
+      </PageHeader>
 
-        <Step number="1" title="Topic" active={next === "titles"}>
-          <form onSubmit={getTitles} className="space-y-4">
-            <Field label="What's it about?">
-              <input
-                required
-                maxLength={300}
-                value={draft.topic}
-                onChange={(e) => edit({ topic: e.target.value })}
-                placeholder="AI in healthcare"
-                className={inputClass}
+      <div className="mt-8 grid gap-8 xl:grid-cols-12">
+        <div className="min-w-0 xl:col-span-5">
+          <Step number="1" title="Topic" active={next === "titles"}>
+            <form onSubmit={getTitles} className="space-y-4">
+              <Field label="What's it about?">
+                <input
+                  required
+                  maxLength={300}
+                  value={draft.topic}
+                  onChange={(e) => edit({ topic: e.target.value })}
+                  placeholder="AI in healthcare"
+                  className={inputClass}
+                />
+              </Field>
+              <Field group label="Length">
+                <OptionGroup
+                  options={toolOptions.articleLengths}
+                  value={draft.length}
+                  onChange={(item) => edit({ length: item.length })}
+                  getKey={(item) => item.length}
+                />
+              </Field>
+              <WritingOptions
+                names={["audience", "category", "tone", "writingStyle", "language", "purpose"]}
+                value={draft}
+                onChange={edit}
               />
-            </Field>
-            <Field label="Length">
-              <OptionGroup
-                options={toolOptions.articleLengths}
-                value={draft.length}
-                onChange={(item) => edit({ length: item.length })}
-                getKey={(item) => item.length}
-              />
-            </Field>
-            <WritingOptions
-              names={["audience", "category", "tone", "writingStyle", "language", "purpose"]}
-              value={draft}
-              onChange={edit}
-            />
-            <button disabled={Boolean(busy)} className={action("titles")}>
-              {busy === "titles" ? "Finding titles..." : draft.titles.length ? "New titles" : "Suggest titles"}
-            </button>
-          </form>
-        </Step>
+              <button disabled={Boolean(busy)} className={action("titles")}>
+                {busy === "titles" ? "Finding titles…" : draft.titles.length ? "New titles" : "Suggest titles"}
+              </button>
+            </form>
+          </Step>
 
-        {draft.topic.trim() && (
-          <Step number="2" title="Title" active={next === "article"}>
-            <Field label="Your title">
-              <input
-                maxLength={200}
-                value={draft.title}
-                disabled={Boolean(busy)}
-                onChange={(e) => edit({ title: e.target.value })}
-                placeholder="Type one, or pick a suggestion"
-                className={inputClass}
-              />
-            </Field>
-            {draft.titles.length > 0 && (
+          {draft.topic.trim() && (
+            <Step number="2" title="Title" active={next === "article"}>
+              <Field label="Your title">
+                <input
+                  maxLength={200}
+                  value={draft.title}
+                  disabled={Boolean(busy)}
+                  onChange={(e) => edit({ title: e.target.value })}
+                  placeholder="Type one, or pick a suggestion"
+                  className={inputClass}
+                />
+              </Field>
               <TitleCards
                 titles={draft.titles}
                 selected={draft.title}
@@ -315,100 +358,143 @@ const ContentStudio = () => {
                   })
                 }
               />
-            )}
-            {draft.title.trim() && (
-              <button type="button" disabled={Boolean(busy)} onClick={writeArticle} className={action("article")}>
-                {writing ? "Writing..." : draft.article ? "Rewrite article" : "Write article"}
-              </button>
-            )}
-          </Step>
-        )}
-
-        {(writing || draft.article) && (
-          <Step number="3" title="Article">
-            {writing ? (
-              <div className="panel max-h-[28rem] overflow-y-auto p-6" aria-busy="true">
-                <div className="prose prose-neutral max-w-[68ch] text-ink">
-                  <Markdown>{live || "Writing..."}</Markdown>
-                </div>
-              </div>
-            ) : (
-              <ArticleEditor
-                title={draft.title}
-                value={draft.article}
-                onChange={(article) => edit({ article })}
-                topic={draft.topic}
-                options={options}
-                cover={draft.cover}
-              />
-            )}
-          </Step>
-        )}
-
-        {ready && (
-          <Step number="4" title="Cover">
-            <OptionGroup options={toolOptions.imageStyles} value={draft.style} onChange={(style) => edit({ style })} />
-            <div className="flex flex-wrap gap-2">
-              <button type="button" disabled={Boolean(busy)} onClick={makeCover} className="btn btn-secondary">
-                {busy === "cover" ? "Creating cover..." : draft.cover ? "Try another" : "Create cover"}
-              </button>
-              <button type="button" disabled={Boolean(busy)} onClick={loadImages} className="btn btn-secondary">
-                {busy === "images" ? "Loading..." : "Use my images"}
-              </button>
-              {draft.cover && (
-                <button type="button" onClick={() => edit({ cover: "" })} className="btn btn-secondary">
-                  Remove cover
+              {draft.title.trim() && (
+                <button type="button" disabled={Boolean(busy)} onClick={writeArticle} className={action("article")}>
+                  {writing ? "Writing…" : draft.article ? "Rewrite article" : "Write article"}
                 </button>
               )}
-            </div>
-            {images &&
-              (images.length ? (
-                <div className="grid max-h-64 grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-4">
-                  {images.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-label={`Use image: ${item.prompt}`}
-                      onClick={() => {
-                        edit({ cover: item.content });
-                        setImages(null);
-                      }}
-                      className="panel cursor-pointer overflow-hidden hover:border-accent"
-                    >
-                      <img src={thumbnail(item.content, 240)} alt="" loading="lazy" className="h-24 w-full object-cover" />
-                    </button>
-                  ))}
+            </Step>
+          )}
+
+          {ready && (
+            <Step number="3" title="Cover">
+              <OptionGroup label="Cover style" options={toolOptions.imageStyles} value={draft.style} onChange={(style) => edit({ style })} />
+              <div className="flex flex-wrap gap-2">
+                <button type="button" disabled={Boolean(busy)} onClick={makeCover} className="btn btn-secondary">
+                  {busy === "cover" ? "Creating cover…" : draft.cover ? "Try another" : "Create cover"}
+                </button>
+                <button type="button" disabled={Boolean(busy)} onClick={loadImages} className="btn btn-secondary">
+                  {busy === "images" ? "Loading…" : "Use my images"}
+                </button>
+                {draft.cover && (
+                  <button type="button" onClick={() => edit({ cover: "" })} className="btn btn-ghost">
+                    Remove cover
+                  </button>
+                )}
+              </div>
+              {draft.cover && <img src={draft.cover} alt="Cover" className="panel aspect-video w-full object-cover" />}
+              {images &&
+                (images.length ? (
+                  <div className="grid max-h-64 grid-cols-3 gap-2 overflow-y-auto p-1 sm:grid-cols-4">
+                    {images.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-label={`Use image: ${item.prompt}`}
+                        onClick={() => {
+                          edit({ cover: item.content });
+                          setImages(null);
+                        }}
+                        className="panel cursor-pointer overflow-hidden hover:border-accent"
+                      >
+                        <img src={thumbnail(item.content, 240)} alt="" loading="lazy" className="aspect-square w-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted">No images yet.</p>
+                ))}
+            </Step>
+          )}
+
+          {ready && (
+            <Step number="4" title="Save" active={next === "save"}>
+              <ToggleRow
+                checked={draft.publish}
+                onChange={(publish) => edit({ publish })}
+                title="Publish to Community"
+                description="Your name, title, article and cover become visible to everyone"
+              />
+              <button
+                type="button"
+                disabled={Boolean(busy) || !draft.title.trim() || !draft.article.trim()}
+                onClick={save}
+                className={action("save")}
+              >
+                {busy === "save" ? "Saving…" : draft.publish ? "Publish post" : "Save post"}
+              </button>
+            </Step>
+          )}
+        </div>
+
+        <div className="min-w-0 xl:sticky xl:top-0 xl:col-span-7 xl:max-h-[calc(100dvh-4rem)] xl:self-start xl:overflow-y-auto xl:pt-6">
+          {writing ? (
+            <div aria-busy="true">
+              {live ? (
+                <div className="panel p-6">
+                  <p role="status" className="meta mb-4 flex items-center gap-2">
+                    <span className="spinner text-accent" /> Writing…
+                  </p>
+                  <div className="prose max-w-[68ch] break-words">
+                    <Markdown>{live}</Markdown>
+                  </div>
                 </div>
               ) : (
-                <p className="text-sm text-muted">No images yet.</p>
-              ))}
-          </Step>
-        )}
-
-        {ready && (
-          <Step number="5" title="Preview" active={next === "save"}>
-            <div className="panel max-h-[32rem] overflow-y-auto p-6">
-              <PostView title={draft.title} cover={draft.cover} article={draft.article} />
+                <Progress label="Writing…" />
+              )}
             </div>
-            <ToggleRow
-              checked={draft.publish}
-              onChange={(publish) => edit({ publish })}
-              title="Publish to Community"
-              description="Your name, title, article and cover become visible to everyone"
-            />
-            <button
-              type="button"
-              disabled={Boolean(busy) || !draft.title.trim() || !draft.article.trim()}
-              onClick={save}
-              className={action("save")}
-            >
-              {busy === "save" ? "Saving..." : draft.publish ? "Publish post" : "Save post"}
-            </button>
-          </Step>
-        )}
+          ) : draft.article ? (
+            <div className="space-y-4">
+              <div role="group" aria-label="View" className="flex gap-1 border-b border-line">
+                {[
+                  ["article", "Article"],
+                  ["post", "Post view"],
+                ].map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={tab === key}
+                    onClick={() => setTab(key)}
+                    className={`-mb-px min-h-11 cursor-pointer border-b-2 px-3 text-sm lg:min-h-10 ${
+                      tab === key ? "border-accent font-medium" : "border-transparent text-muted hover:text-ink"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {previous && (
+                <button type="button" disabled={Boolean(busy)} onClick={restorePrevious} className="btn btn-secondary">
+                  Restore previous version
+                </button>
+              )}
+              {tab === "article" ? (
+                <ArticleEditor
+                  title={draft.title}
+                  value={draft.article}
+                  onChange={(article) => edit({ article })}
+                  topic={draft.topic}
+                  options={options}
+                  cover={draft.cover}
+                />
+              ) : (
+                <div className="panel p-6">
+                  <PostView title={draft.title} cover={draft.cover} article={draft.article} />
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="flex min-h-96 flex-col justify-center rounded-xl border border-dashed border-line p-6 sm:p-10">
+              <FileText aria-hidden="true" className="mb-4 h-5 w-5 text-muted" />
+              <h2 className="text-base font-semibold">Your article appears here</h2>
+              <p className="mt-2 max-w-sm text-sm leading-6 text-muted">
+                Add a topic, choose a title, then write. You can edit, copy and export it.
+              </p>
+            </div>
+          )}
+        </div>
       </div>
-
-    </section>
+    </Page>
   );
 };
 

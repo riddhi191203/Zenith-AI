@@ -13,7 +13,8 @@ export const getHistory = async (req, res) => {
 
   const rows = await sql`
     SELECT id, prompt, type, publish, created_at,
-      CASE WHEN type = 'image' THEN content END AS content
+      CASE WHEN type = 'image' THEN content END AS content,
+      CASE WHEN type <> 'image' THEN LEFT(content, 240) END AS preview
     FROM creations
     WHERE user_id = ${req.userId}
       AND (${type}::text IS NULL OR type = ${type})
@@ -35,7 +36,7 @@ export const getStats = async (req, res) => {
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
 
   const recent = await sql`
-    SELECT id, prompt, type, publish, created_at FROM creations
+    SELECT id, prompt, type, publish, created_at, CASE WHEN type = 'image' THEN content END AS content FROM creations
     WHERE user_id = ${req.userId} ORDER BY created_at DESC, id DESC LIMIT 6
   `;
 
@@ -58,7 +59,7 @@ export const getCreation = async (req, res) => {
     SELECT id, prompt, content, type, publish, cover_url, created_at, caption, tags, hidden
     FROM creations WHERE id = ${id} AND user_id = ${req.userId}
   `;
-  if (!creation) throw new HttpError(404, "Not found");
+  if (!creation) throw new HttpError(404, "Item not found");
   res.json({ success: true, creation });
 };
 
@@ -68,7 +69,7 @@ export const renameCreation = async (req, res) => {
   const [creation] = await sql`
     UPDATE creations SET prompt = ${title} WHERE id = ${id} AND user_id = ${req.userId} RETURNING id
   `;
-  if (!creation) throw new HttpError(404, "Not found");
+  if (!creation) throw new HttpError(404, "Item not found");
   res.json({ success: true, message: "Renamed" });
 };
 
@@ -78,7 +79,7 @@ export const deleteCreation = async (req, res) => {
     DELETE FROM creations WHERE id = ${id} AND user_id = ${req.userId}
     RETURNING type, content, cover_url
   `;
-  if (!gone) throw new HttpError(404, "Not found");
+  if (!gone) throw new HttpError(404, "Item not found");
 
   await removeUnusedImages([gone.type === "image" ? gone.content : null, gone.cover_url]);
   res.json({ success: true, message: "Deleted" });

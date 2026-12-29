@@ -50,6 +50,14 @@ Zenith AI is a modern full-stack AI workspace that combines multiple AI-powered 
 
 ---
 
+## 🌓 Interface
+
+* Light, dark and system themes, remembered in the browser
+* Collapsible sidebar on desktop, drawer on phones
+* Design tokens and component rules are in `DESIGN.md`
+
+---
+
 # 🛠️ Tech Stack
 
 ## Frontend
@@ -241,6 +249,8 @@ All need a signed-in user.
 | POST | `/api/ai/generate-blog-title` | Titles (1 to 15) |
 | POST | `/api/ai/generate-image` | Image with style and aspect ratio |
 | POST | `/api/ai/enhance-prompt` | Improve an image prompt |
+| POST | `/api/ai/generate-prompt` | Structured prompt from a plain idea |
+| POST | `/api/ai/optimize-prompt` | Shorten a prompt to use fewer tokens |
 | POST | `/api/ai/remove-image-background` | Transparent PNG |
 | POST | `/api/ai/resume-review` | PDF report, with optional job description |
 | POST | `/api/user/save-article` | Save or update your article |

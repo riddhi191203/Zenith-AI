@@ -18,8 +18,13 @@ const email = z
 // bcrypt ignores everything past 72 bytes.
 const newPassword = z
   .string({ error: "Password is required." })
-  .min(6, "Password must be at least 6 characters.")
-  .max(72, "Password must be 72 characters or fewer.");
+  .min(8, "Password must be at least 8 characters.")
+  .max(72, "Password must be 72 characters or fewer.")
+  // Keep in step with client/src/utils/password.js.
+  .regex(/[a-z]/, "Password needs a lowercase letter.")
+  .regex(/[A-Z]/, "Password needs an uppercase letter.")
+  .regex(/[0-9]/, "Password needs a number.")
+  .regex(/[^A-Za-z0-9]/, "Password needs a symbol.");
 
 const flag = z.boolean().default(false);
 const optional = (label, max) => z.string().trim().max(max, `${label} is too long.`).optional();
@@ -71,6 +76,12 @@ export const schemas = {
     instructions: optional("Instructions", 300),
     ...writing,
   }),
+  generatePrompt: z.object({
+    idea: text("Idea", 2000, 3),
+    tool: optional("AI tool", 60),
+    kind: z.enum(["simple", "detailed", "technical"], { error: "Choose a kind of prompt." }).default("detailed"),
+  }),
+  optimizePrompt: z.object({ prompt: text("Prompt", 8000, 20) }),
   enhance: z.object({ description: text("Description", 1000), style: optional("Style", 40) }),
   image: z.object({
     description: text("Description", 1000),
@@ -102,7 +113,7 @@ export const schemas = {
   rename: z.object({ title: text("Title", 200) }),
   history: z.object({
     q: optional("Search", 100),
-    type: z.enum(["article", "blog-title", "image", "resume-review", "post"]).optional(),
+    type: z.enum(["article", "blog-title", "image", "resume-review", "post", "prompt"]).optional(),
     sort: z.enum(["newest", "oldest"]).default("newest"),
     page: z.coerce.number().int().min(1).max(500).default(1),
   }),
