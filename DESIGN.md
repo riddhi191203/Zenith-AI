@@ -4,52 +4,47 @@ Read this before creating or changing any UI in `client/`.
 
 **Stack:** React 19 (JSX, not TypeScript), Vite, Tailwind v4, lucide-react. There is no Tailwind config file: tokens live in `@theme` in `client/src/index.css`, and that file is the source of truth for values.
 
-**Direction:** quiet and flat. Content sits on the page, separated by space and thin rules. A border appears only where it marks a real object or control. Left-aligned layouts.
+**Direction:** Porcelain. A light, airy workspace: soft blue wash, white rounded cards with soft depth, a slim icon rail with short names, ink for the current page and one blue for actions. Each tool has a chip colour (`bg-studio`, `bg-titles`, `bg-images`, `bg-cutout`, `bg-resume`, `bg-prompt`), used only behind its icon.
 
 ## 1. Fonts
 
 | Role | Font | Use |
 |---|---|---|
-| UI and headings | Geist | Everything readable |
+| UI and headings | Figtree | Everything readable |
 | Data | JetBrains Mono, `tabular-nums` | Counts, dates, metadata (`.meta`) |
 
 Never use Inter, Roboto, Open Sans, Arial or system-ui.
 
 ## 2. Semantic colors
 
-Every token has a light and a dark value, so components use the name and never check the theme. No hex values or palette classes (`blue-600`) in components.
+Components use token names, never hex values. Values live in `client/src/index.css`.
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `canvas` | #F3F5FA | #101114 | Page background, result areas |
-| `sidebar` | #FFFFFF | #15161A | App navigation |
-| `surface` | #FFFFFF | #191A1F | Panels, fields |
-| `raised` | #FFFFFF | #222329 | Dialogs, menus, toasts |
-| `hover` | #EEF1F8 | #222329 | Hover and selected rows |
-| `line` | #E2E7F1 | #303139 | Dividers and panel edges. Decorative only |
-| `control` | #858C9B | #70717B | Borders of fields, secondary buttons and chips (3:1) |
-| `ink` | #111827 | #F4F4F7 | Text |
-| `muted` | #646B78 | #A1A1AA | Secondary text |
-| `accent` | #2147D6 | #8EA8FF | Links, active state, focus ring |
-| `accent-solid` | #2147D6 | #3D60E0 | Primary button (white text) |
-| `accent-soft` | #E9EEFF | #1D2547 | Selected item |
-| `danger` | #B3261E | #F28B82 | Errors and destructive actions |
-| `success`, `warning` | | | Status, always with an icon or words |
-| `overlay` | | | Behind dialogs and the drawer |
+| Token | Light | Dark |
+|---|---|---|
+| `canvas` | #F7F8FC | #0D0F1A |
+| `sidebar` | #FFFFFF | #131623 |
+| `surface` | #FFFFFF | #161927 |
+| `raised` | #FFFFFF | #1E2233 |
+| `hover` | #EEF1FB | #1E2233 |
+| `line` | #E6E9F3 | #272B3D |
+| `ink` | #0F1222 | #F3F4FA |
+| `muted` | #5B6077 | #A7ABC0 |
+| `accent` | #3350E8 | #8B9CFF |
+| `accent-solid` | #3D5AFE | #3D5AFE |
+| `accent-hover` | #2F47D9 | #3049E6 |
+| `accent-soft` | #E9EDFF | #222A52 |
+| `control` | #868CA3 | #6E748E |
+| `edge` | #D6DAE9 | #3A3F57 |
 
-The theme is Light, Dark or System (`client/src/lib/theme.js`). `client/index.html` applies it before the first paint; keep the two in step.
+`control` borders fields. `edge` borders chips and secondary buttons, which their label already identifies.
+
+The theme is Light, Dark or System (`client/src/lib/theme.js`); `client/index.html` applies it before the first paint.
 
 ## 3. Surfaces
 
-| Level | How | For |
-|---|---|---|
-| 0 Page | `bg-canvas` | Everything by default. Sections and lists sit here with no box |
-| 1 Panel | `.panel` (surface + `line` border, no shadow) | One object: a preview, a document, a form card |
-| 2 Floating | `bg-raised`, border, `shadow-float` | Dialogs, menus, drawer, toasts |
+`.panel` is a white card with a `line` border and `shadow-soft`. `shadow-float` is for dialogs, menus, drawer and toasts. `.wash` (the one gradient) sits at the top of the landing page, the closing card, the sign-in side panel and the 404 page. A tool's colour chip appears on its tile, its page title and the sign-in highlights. Disabled primary buttons turn grey. An empty state that is all a page shows is `boxed`.
 
-- Never put a panel inside a panel.
-- `shadow-float` is the only shadow, and only on level 2.
-- No gradients, glows, glass, blur, background patterns or icon tiles.
+**No blank areas.** An empty tool result shows a labelled example (`ExampleFrame` with a screen from `Screens.jsx`). Text results get a card filled with the tool colour and large white text, never an empty thumbnail (the one use of a tool colour beyond its icon chip). Pages use the full width up to 90rem.
 
 ## 4. Spacing and radii
 
@@ -66,8 +61,8 @@ The theme is Light, Dark or System (`client/src/lib/theme.js`). `client/index.ht
 
 | Radius | Class | For |
 |---|---|---|
-| 8px | `rounded-lg` | Buttons, fields, chips, navigation, thumbnails |
-| 12px | `rounded-xl`, `.panel` | Panels and large media |
+| 12px | `rounded-lg` | Buttons, fields, chips, navigation, thumbnails |
+| 18px | `rounded-xl`, `.panel` | Panels and large media |
 
 `rounded-full` only for spinners and step numbers. No pills.
 
@@ -75,10 +70,10 @@ Touch targets are at least 44px below `lg` and 40px on desktop (built into `.btn
 
 ## 5. Typography
 
-- Page title: `text-3xl font-semibold tracking-tight` (tool panels: `text-2xl`).
+- Page title: `text-3xl font-semibold tracking-tight lg:text-4xl`.
 - Section title: `text-sm font-semibold` over a `border-line` rule (`SectionHeader`).
 - Body and controls: `text-sm` or `text-base`.
-- Landing headline only: `font-extralight` with one phrase in `font-extrabold`.
+- Headlines are `font-semibold` with tight tracking.
 - One solid `btn-primary` per viewport. Other actions are `btn-secondary`, `btn-ghost` or text links.
 - No filler copy.
 
@@ -111,9 +106,9 @@ Add routes in `client/src/utils/navigation.js`. Notifications use `react-hot-toa
 ## 8. Forbidden
 
 - Panels inside panels.
-- Rows of same-size icon cards used as page structure. Use a list, a table or buttons. (A gallery of real content is fine.)
+- Rows of same-size icon cards, except the six `ToolTiles`. Elsewhere use a list, a table or buttons. (Cards for real content, such as projects and posts, are fine.)
 - A colored bar down one side of a box.
-- Gradients, gradient text, glass, blur, dot or grid backgrounds.
+- Gradients other than `.wash`, gradient text, glass, blur, dot or grid backgrounds.
 - `hover:scale-*` and lifting cards on hover.
 - Eyebrow labels or pill badges above headings.
 - Invented numbers or testimonials.

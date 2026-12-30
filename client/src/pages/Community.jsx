@@ -27,10 +27,10 @@ const Card = ({ post, onChange, onTag }) => {
   // Without a cover the tile is the caption, so it isn't printed a second time.
   const textTile = post.type === "post" && !post.cover_url;
   return (
-  <article className="flex flex-col">
+  <article className="panel flex flex-col overflow-hidden">
     <Link
       to={`/ai/community/${post.id}`}
-      className="block h-72 overflow-hidden rounded-xl border border-line bg-surface hover:border-ink"
+      className="block h-64 overflow-hidden border-b border-line hover:opacity-90"
     >
       {textTile ? (
         <p className="line-clamp-6 p-6 text-2xl font-semibold tracking-tight break-words">{post.caption}</p>
@@ -44,7 +44,8 @@ const Card = ({ post, onChange, onTag }) => {
       )}
     </Link>
 
-    <h2 className={textTile ? "sr-only" : "mt-3 line-clamp-2 text-sm font-medium break-words"}>{post.caption}</h2>
+    <div className="flex flex-1 flex-col px-5 pb-2">
+    <h2 className={textTile ? "sr-only" : "mt-4 line-clamp-2 text-lg font-semibold tracking-tight break-words"}>{post.caption}</h2>
     <p className={`meta ${textTile ? "mt-3" : "mt-1"}`}>
       <Link to={`/ai/community?creator=${post.creator_id}`} className="-my-2 inline-block py-2 underline underline-offset-4 hover:text-ink">
         {post.creator_name}
@@ -62,11 +63,12 @@ const Card = ({ post, onChange, onTag }) => {
       </p>
     )}
 
-    <div className="mt-3 flex items-center justify-between gap-3">
+    <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-2">
       <Link to={`/ai/community/${post.id}`} aria-label={`${post.comment_count} ${Number(post.comment_count) === 1 ? "comment" : "comments"} on ${post.caption}`} className="meta flex min-h-11 items-center gap-2 hover:text-ink">
         <MessageSquare className="h-4 w-4" /> {post.comment_count} {Number(post.comment_count) === 1 ? "comment" : "comments"}
       </Link>
       <PostActions post={post} onChange={onChange} />
+    </div>
     </div>
   </article>
   );
@@ -185,7 +187,7 @@ const Community = () => {
         </div>
 
         {posts.length > 0 && (
-          <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {posts.map((post) => (
               <Card key={post.id} post={post} onChange={(changes) => change(post.id, changes)} onTag={(tag) => set("q", tag)} />
             ))}
@@ -196,6 +198,7 @@ const Community = () => {
         {status === "failed" && <LoadError onRetry={() => load(1)} message={error} />}
         {status === "ready" && posts.length === 0 && (
           <EmptyState
+            boxed
             icon={Users}
             title={filtered ? "Nothing matches" : "No posts yet"}
             description={filtered ? "Try different filters." : "Publish an image or article to start the feed."}

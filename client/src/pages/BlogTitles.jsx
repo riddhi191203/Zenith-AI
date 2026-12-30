@@ -8,6 +8,7 @@ import WritingOptions from "../components/WritingOptions";
 import { Field, OptionGroup, ResultAction, ToolWorkspace } from "../components/ToolWorkspace";
 import { copyToClipboard, inputClass, toolOptions } from "../utils/toolWorkspace";
 import { useStoredState } from "../utils/useStoredState";
+import { Titles as TitlesExample } from "../components/Screens";
 
 const initial = {
   topic: "",
@@ -68,7 +69,7 @@ const BlogTitles = () => {
   return (
     <ToolWorkspace
       form={{
-        title: "Blog titles",
+        title: "Blog Titles",
         description: "Ideas for one topic.",
         onSubmit: generate,
         loading,
@@ -108,9 +109,9 @@ const BlogTitles = () => {
         description: "Pick one to use it.",
         icon: Hash,
         content: state.titles.length || state.favourites.length,
+        example: <TitlesExample />,
         emptyTitle: "No titles yet",
         emptyDescription: "Add a topic to start.",
-        expect: ["Edit, replace or favourite any title", "Copy one, or all of them", "Send your pick to Content Studio"],
         action: state.titles.length > 0 && (
           <ResultAction onClick={() => copyToClipboard(state.titles.join("\n"), "All titles copied")} />
         ),

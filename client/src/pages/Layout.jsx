@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import Brand from "../components/Brand";
 import Sidebar from "../components/Sidebar";
+import TopBar from "../components/TopBar";
 import ErrorBoundary from "../components/ErrorBoundary";
 import { PageSkeleton } from "../components/Skeleton";
 import { pageTitle } from "../utils/navigation";
@@ -66,6 +67,8 @@ const Layout = () => {
             {sidebar ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </header>
+
+        <TopBar />
 
         <main id="content" tabIndex={-1} inert={sidebar} className="relative min-h-0 flex-1 overflow-hidden outline-none">
           {/* Keyed by path, so moving to another page clears an error. */}

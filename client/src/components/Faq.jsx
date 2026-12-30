@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 const questions = [
   [
@@ -30,15 +30,18 @@ const questions = [
 
 const Faq = () => (
   <>
-    <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-16 px-4 py-24 sm:px-12">
-      <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-12">
-        <h2 id="faq-heading" className="text-3xl font-semibold tracking-tight lg:col-span-4">
-          Questions
-        </h2>
-        <div className="border-t border-line lg:col-span-8">
+    <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-16 px-4 pb-24 sm:px-12 lg:pb-32">
+      <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <h2 id="faq-heading" className="text-4xl font-semibold tracking-tight">
+            Questions
+          </h2>
+          <p className="mt-4 max-w-sm text-base leading-7 text-muted">How Zenith AI handles your work and files.</p>
+        </div>
+        <div className="panel px-6 lg:col-span-8">
           {questions.map(([question, answer]) => (
-            <details key={question} className="group border-b border-line">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium [&::-webkit-details-marker]:hidden">
+            <details key={question} className="group border-b border-line last:border-0">
+              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 text-base font-medium [&::-webkit-details-marker]:hidden">
                 {question}
                 <ChevronDown className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
               </summary>
@@ -49,12 +52,13 @@ const Faq = () => (
       </div>
     </section>
 
-    <section className="px-4 pb-24 sm:px-12">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 border-t border-line pt-12">
-        <h2 className="text-2xl font-semibold tracking-tight">Start with one topic.</h2>
-        <Link to="/ai" className="btn btn-primary h-12 px-6">
-          Open Zenith AI
-          <ArrowRight className="h-4 w-4" />
+    <section aria-labelledby="start-heading" className="px-4 pb-24 sm:px-12">
+      <div className="panel wash mx-auto max-w-6xl px-6 py-16 text-center lg:py-24">
+        <h2 id="start-heading" className="text-4xl font-semibold tracking-tight sm:text-6xl">
+          Start with one topic.
+        </h2>
+        <Link to="/ai" className="btn btn-primary mt-8 h-12 px-6">
+          Start creating
         </Link>
       </div>
     </section>

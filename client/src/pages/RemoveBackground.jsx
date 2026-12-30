@@ -5,6 +5,7 @@ import api from "../lib/api";
 import BeforeAfter from "../components/BeforeAfter";
 import { Field, ToolWorkspace, UploadBox } from "../components/ToolWorkspace";
 import { attachmentUrl } from "../utils/article";
+import { Cutout as CutoutExample } from "../components/Screens";
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -58,7 +59,7 @@ const RemoveBackground = () => {
   return (
     <ToolWorkspace
       form={{
-        title: "Remove background",
+        title: "Remove Background",
         description: "Cut out the subject.",
         onSubmit: submit,
         loading,
@@ -89,9 +90,9 @@ const RemoveBackground = () => {
         icon: ImageIcon,
         emptyIcon: Eraser,
         content: image && content,
+        example: <CutoutExample />,
         emptyTitle: "No result yet",
         emptyDescription: "Upload an image to start.",
-        expect: ["Compare before and after with a slider", "Download a transparent PNG"],
         action: content && (
           <a href={attachmentUrl(content)} className="btn btn-secondary">
             <Download className="h-4 w-4" /> Download PNG

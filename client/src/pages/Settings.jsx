@@ -20,12 +20,12 @@ const themes = [
 ];
 
 const Section = ({ title, description, children }) => (
-  <section className="panel mb-4 grid gap-4 p-5 sm:p-6 md:grid-cols-[14rem_minmax(0,1fr)]">
+  <section className="panel space-y-4 p-5 sm:p-6">
     <div>
-      <h2 className="text-sm font-semibold">{title}</h2>
+      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
       <p className="mt-1 text-sm text-muted">{description}</p>
     </div>
-    <div className="min-w-0 max-w-sm">{children}</div>
+    <div className="min-w-0">{children}</div>
   </section>
 );
 
@@ -76,83 +76,87 @@ const Settings = () => {
         <PageHeader title="Settings" description="Your profile, appearance and security." />
       </div>
 
-      <Section title="Profile" description="Shown on anything you publish.">
-        <form onSubmit={saveName} className="space-y-4">
-          <Field label="Name">
-            <input
-              required
-              maxLength={80}
-              autoComplete="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className={inputClass}
-            />
-          </Field>
-          <div className="flex flex-wrap items-center gap-3">
-            <button disabled={Boolean(busy) || !name.trim() || !unsaved} className="btn btn-secondary">
-              {busy === "name" ? "Saving…" : "Save name"}
-            </button>
-            {unsaved && <span className="text-sm text-warning">Unsaved changes</span>}
-          </div>
-        </form>
-      </Section>
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="space-y-6">
+          <Section title="Profile" description="Shown on anything you publish.">
+            <form onSubmit={saveName} className="space-y-4">
+              <Field label="Name">
+                <input
+                  required
+                  maxLength={80}
+                  autoComplete="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className={inputClass}
+                />
+              </Field>
+              <div className="flex flex-wrap items-center gap-3">
+                <button disabled={Boolean(busy) || !name.trim() || !unsaved} className="btn btn-secondary">
+                  {busy === "name" ? "Saving…" : "Save name"}
+                </button>
+                {unsaved && <span className="text-sm text-warning">Unsaved changes</span>}
+              </div>
+            </form>
+          </Section>
 
-      <Section title="Appearance" description="Saved in this browser.">
-        <div role="group" aria-label="Theme" className="inline-flex flex-wrap gap-1 rounded-lg border border-line p-1">
-          {themes.map(([value, label, icon]) => (
+          <Section title="Appearance" description="Saved in this browser.">
+            <div role="group" aria-label="Theme" className="inline-flex flex-wrap gap-1 rounded-lg border border-line p-1">
+              {themes.map(([value, label, icon]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={preference === value}
+                  onClick={() => setTheme(value)}
+                  className={`btn ${preference === value ? "bg-hover text-ink" : "btn-ghost"}`}
+                >
+                  {createElement(icon, { className: "h-4 w-4" })}
+                  {label}
+                </button>
+              ))}
+            </div>
+          </Section>
+
+          <Section title="Account" description={user?.email}>
             <button
-              key={value}
               type="button"
-              aria-pressed={preference === value}
-              onClick={() => setTheme(value)}
-              className={`btn ${preference === value ? "bg-hover text-ink" : "btn-ghost"}`}
+              onClick={() => {
+                logout();
+                navigate("/");
+              }}
+              className="btn btn-secondary"
             >
-              {createElement(icon, { className: "h-4 w-4" })}
-              {label}
+              <LogOut className="h-4 w-4" />
+              Sign out
             </button>
-          ))}
+          </Section>
         </div>
-      </Section>
 
-      <Section title="Password" description="Changing it signs out your other devices.">
-        <form onSubmit={savePassword} className="space-y-4">
-          <Field group label="Current password">
-            <PasswordInput
-              required
-              aria-label="Current password"
-              autoComplete="current-password"
-              value={passwords.currentPassword}
-              onChange={setPassword("currentPassword")}
-            />
-          </Field>
-          <Field group label="New password">
-            <PasswordInput
-              {...newPasswordProps}
-              aria-label="New password"
-              value={passwords.password}
-              onChange={setPassword("password")}
-            />
-            <PasswordRules value={passwords.password} />
-          </Field>
-          <button disabled={Boolean(busy)} className="btn btn-secondary">
-            {busy === "password" ? "Changing…" : "Change password"}
-          </button>
-        </form>
-      </Section>
-
-      <Section title="Account" description={user?.email}>
-        <button
-          type="button"
-          onClick={() => {
-            logout();
-            navigate("/");
-          }}
-          className="btn btn-secondary"
-        >
-          <LogOut className="h-4 w-4" />
-          Sign out
-        </button>
-      </Section>
+        <Section title="Password" description="Changing it signs out your other devices.">
+          <form onSubmit={savePassword} className="space-y-4">
+            <Field group label="Current password">
+              <PasswordInput
+                required
+                aria-label="Current password"
+                autoComplete="current-password"
+                value={passwords.currentPassword}
+                onChange={setPassword("currentPassword")}
+              />
+            </Field>
+            <Field group label="New password">
+              <PasswordInput
+                {...newPasswordProps}
+                aria-label="New password"
+                value={passwords.password}
+                onChange={setPassword("password")}
+              />
+              <PasswordRules value={passwords.password} />
+            </Field>
+            <button disabled={Boolean(busy)} className="btn btn-secondary">
+              {busy === "password" ? "Changing…" : "Change password"}
+            </button>
+          </form>
+        </Section>
+      </div>
     </Page>
   );
 };

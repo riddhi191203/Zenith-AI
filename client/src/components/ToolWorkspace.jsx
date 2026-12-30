@@ -1,77 +1,81 @@
 import React, { useEffect, useRef, useState } from "react";
-import Markdown from "./Markdown";
+import { Page, PageHeader } from "./Page";
 import { Check, Copy, Download, Upload } from "lucide-react";
 
-// A tool's settings on one side and its result on the other; stacked below `xl`.
+// A tool's heading, then its settings and its result as two cards; stacked below `lg`.
 export function ToolWorkspace({ form, result }) {
   const EmptyIcon = result.emptyIcon || result.icon;
   const panel = useRef(null);
 
   // Stacked, the result is below the fold: bring it into view when work starts.
   useEffect(() => {
-    if (!form.loading || window.matchMedia("(min-width: 1280px)").matches) return;
+    if (!form.loading || window.matchMedia("(min-width: 1024px)").matches) return;
     panel.current.scrollIntoView({ block: "nearest" });
   }, [form.loading]);
 
   return (
-    <section className="h-full overflow-y-auto xl:overflow-hidden">
-      <div className="grid h-auto min-h-0 grid-cols-1 xl:h-full xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:grid-rows-[minmax(0,1fr)]">
-        <form onSubmit={form.onSubmit} className="flex min-h-0 flex-col border-line bg-surface xl:border-r">
-          <div className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:flex-1 xl:overflow-y-auto">
-            <PanelHeader title={form.title} description={form.description} />
-            <div className="mt-6 space-y-6">{form.children}</div>
-          </div>
-          {/* The main action stays in reach while the settings scroll. */}
-          <div className="border-line px-4 pb-6 sm:px-6 lg:px-8 xl:border-t xl:py-4">
-            <button disabled={form.loading || form.disabled} className="btn btn-primary h-12 w-full">
-              {form.loading && <span className="spinner" />}
-              {form.loading ? form.loadingLabel || "Working…" : form.submitLabel}
-            </button>
-          </div>
+    <Page width="wide">
+      <PageHeader title={form.title} description={form.description} />
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-12">
+        <form onSubmit={form.onSubmit} className="panel min-w-0 space-y-6 self-start p-5 sm:p-6 lg:col-span-5">
+          {form.children}
+          <button disabled={form.loading || form.disabled} className="btn btn-primary h-12 w-full">
+            {form.loading && <span className="spinner" />}
+            {form.loading ? form.loadingLabel || "Working…" : form.submitLabel}
+          </button>
         </form>
 
-        <div
-          ref={panel}
-          aria-busy={form.loading}
-          className="flex min-h-[400px] bg-canvas min-w-0 flex-col border-t border-line px-4 py-6 sm:px-6 lg:px-8 lg:py-8 xl:h-full xl:min-h-0 xl:overflow-y-auto xl:border-t-0"
-        >
-          <PanelHeader as="h2" title={result.title} description={result.description} action={result.action} />
+        <div ref={panel} aria-busy={form.loading} className="flex min-w-0 flex-col gap-6 lg:col-span-7">
+          <div className="panel flex flex-1 flex-col p-5 sm:p-6">
+            <PanelHeader as="h2" title={result.title} description={result.description} action={result.action} />
 
-          {form.loading ? (
-            <Progress label={form.loadingLabel || "Working…"} />
-          ) : !result.content ? (
-            <div className="flex flex-1 items-center justify-center py-8">
-              <div className="w-full max-w-sm">
-              <EmptyIcon aria-hidden="true" className="mb-4 h-5 w-5 text-muted" />
-              <h3 className="text-base font-semibold">{result.emptyTitle}</h3>
-              <p className="mt-2 max-w-sm text-sm leading-6 text-muted">{result.emptyDescription}</p>
-              {result.expect && (
-                <ul className="mt-6 w-full max-w-sm border-t border-line">
-                  {result.expect.map((item) => (
-                    <li key={item} className="flex items-center gap-3 border-b border-line py-3 text-sm">
-                      <Check className="h-4 w-4 shrink-0 text-accent" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              </div>
-            </div>
-          ) : (
-            <div className="mt-6 grow">{result.children}</div>
-          )}
+            {form.loading ? (
+              <Progress bare label={form.loadingLabel || "Working…"} />
+            ) : !result.content ? (
+              <ExampleFrame icon={EmptyIcon} title={result.emptyTitle} description={result.emptyDescription}>
+                {result.example}
+              </ExampleFrame>
+            ) : (
+              <div className="mt-6">{result.children}</div>
+            )}
+          </div>
 
           {result.footer}
         </div>
       </div>
-    </section>
+    </Page>
+  );
+}
+
+// What an empty result says, over a sample of what will appear. The sample is hidden from
+// screen readers, so it can't be mistaken for the user's own work.
+export function ExampleFrame({ icon, title, description, children }) {
+  return (
+    <div className="mt-6 flex min-h-80 flex-1 flex-col overflow-hidden rounded-lg border border-line">
+      <div className={`flex items-start gap-3 bg-hover p-4 ${children ? "border-b border-line" : "flex-1 flex-col items-center justify-center text-center"}`}>
+        {React.createElement(icon, { "aria-hidden": true, className: "mt-0.5 h-5 w-5 shrink-0 text-muted" })}
+        <div>
+          <h3 className="text-base font-semibold">{title}</h3>
+          <p className="text-sm leading-6 text-muted">
+            {description}
+            {children && " Below is an example."}
+          </p>
+        </div>
+      </div>
+      {children && (
+        <div aria-hidden="true" inert className="flex-1">
+          {children}
+        </div>
+      )}
+    </div>
   );
 }
 
 // Providers report no percentage, so this shows that work is running without inventing one.
-export function Progress({ label }) {
+export function Progress({ label, bare = false }) {
   return (
-    <div role="status" className="panel mt-6 flex-1 space-y-3 p-6">
+    <div role="status" className={`mt-6 flex-1 space-y-3 ${bare ? "min-h-80" : "panel p-6"}`}>
       <p className="flex items-center gap-3 text-sm font-medium">
         <span className="spinner text-accent" />
         {label}
@@ -88,7 +92,7 @@ export function PanelHeader({ title, description, action, as = "h1" }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
-        <Heading className="text-2xl font-semibold tracking-tight">{title}</Heading>
+        <Heading className="text-lg font-semibold tracking-tight">{title}</Heading>
         <p className="mt-1 text-sm text-muted">{description}</p>
       </div>
       {action}
@@ -124,7 +128,7 @@ export function OptionGroup({ options, value, onChange, getKey = (item) => item,
             className={`min-h-11 cursor-pointer rounded-lg border px-3 py-2 text-left text-sm transition-colors lg:min-h-9 ${
               selected
                 ? "border-accent bg-accent-soft font-medium text-accent"
-                : "border-control bg-surface text-muted hover:border-ink hover:text-ink"
+                : "border-edge bg-surface text-muted hover:border-control hover:text-ink"
             }`}
           >
             {item.icon}

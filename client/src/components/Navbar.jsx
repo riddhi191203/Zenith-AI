@@ -25,7 +25,7 @@ const Navbar = () => {
   }, [menuOpen]);
 
   return (
-    <header className="fixed left-0 top-0 z-50 w-full border-b border-line bg-canvas">
+    <header className="fixed left-0 top-0 z-50 w-full border-b border-line bg-surface">
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-12 xl:px-0">
         <Brand hideName="max-[359px]:hidden" />
 
@@ -58,9 +58,14 @@ const Navbar = () => {
               </Link>
             </>
           ) : (
-            <Link to="/login" className="btn btn-secondary">
-              Sign in
-            </Link>
+            <>
+              <Link to="/login" className="btn btn-ghost">
+                Sign in
+              </Link>
+              <Link to="/ai" className="btn btn-primary max-sm:hidden">
+                Start creating
+              </Link>
+            </>
           )}
           <button
             type="button"

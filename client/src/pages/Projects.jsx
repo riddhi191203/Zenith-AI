@@ -1,5 +1,5 @@
 import { createElement, useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import { FolderOpen, LayoutGrid, List, Plus, Search, Trash2 } from "lucide-react";
 import api from "../lib/api";
@@ -9,6 +9,7 @@ import LoadError from "../components/LoadError";
 import { EmptyState, Page, PageHeader, SectionHeader } from "../components/Page";
 import { RowsSkeleton } from "../components/Skeleton";
 import { formatDate, typeLabels } from "../utils/creations";
+import { OptionGroup } from "../components/ToolWorkspace";
 import { inputClass } from "../utils/toolWorkspace";
 
 const PREVIEW_COUNT = 4;
@@ -110,8 +111,10 @@ const views = [
 ];
 
 const Library = () => {
-  const [filters, setFilters] = useState({ q: "", type: "", sort: "newest" });
-  const [view, setView] = useState(() => (localStorage.getItem(VIEW_KEY) === "grid" ? "grid" : "list"));
+  // The top bar's search arrives here.
+  const { state } = useLocation();
+  const [filters, setFilters] = useState({ q: state?.q || "", type: "", sort: "newest" });
+  const [view, setView] = useState(() => (localStorage.getItem(VIEW_KEY) === "list" ? "list" : "grid"));
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -151,6 +154,7 @@ const Library = () => {
   }, [load]);
 
   const change = (key) => (event) => setFilters((current) => ({ ...current, [key]: event.target.value }));
+  const types = [{ key: "", text: "All" }, ...Object.entries(typeLabels).map(([key, text]) => ({ key, text }))];
   const filtered = filters.q || filters.type;
 
   const chooseView = (next) => {
@@ -191,7 +195,17 @@ const Library = () => {
         }
       />
 
-      <div className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_12rem_10rem]">
+      <div className="mt-4">
+        <OptionGroup
+          label="Type"
+          options={types}
+          value={filters.type}
+          onChange={(item) => setFilters((current) => ({ ...current, type: item.key }))}
+          getKey={(item) => item.key}
+        />
+      </div>
+
+      <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_10rem]">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
@@ -204,21 +218,13 @@ const Library = () => {
             className={`${inputClass} pl-10`}
           />
         </div>
-        <select aria-label="Type" value={filters.type} onChange={change("type")} className={inputClass}>
-          <option value="">All types</option>
-          {Object.entries(typeLabels).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
         <select aria-label="Sort" value={filters.sort} onChange={change("sort")} className={inputClass}>
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
         </select>
       </div>
 
-      <div className={view === "grid" ? "mt-4 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3" : "mt-2"}>
+      <div className={view === "grid" ? "mt-4 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : "mt-2"}>
         {items.map((item) =>
           view === "grid" ? (
             <CreationCard key={item.id} item={item} onDelete={setDoomed} />
@@ -232,6 +238,7 @@ const Library = () => {
       {status === "failed" && <LoadError onRetry={() => load(1)} message={error} />}
       {status === "ready" && items.length === 0 && (
         <EmptyState
+          boxed
           as="h3"
           icon={FolderOpen}
           title={filtered ? "Nothing matches" : "Your library is empty"}
@@ -273,8 +280,11 @@ const Library = () => {
   );
 };
 
-const Projects = () => (
-  <Page>
+const Projects = () => {
+  const { key } = useLocation();
+
+  return (
+  <Page width="wide">
     <PageHeader
       title="Projects"
       description="Your drafts, and everything you've made."
@@ -286,8 +296,10 @@ const Projects = () => (
       }
     />
     <StudioProjects />
-    <Library />
+    {/* Keyed, so a new search from the top bar applies while already here. */}
+    <Library key={key} />
   </Page>
-);
+  );
+};
 
 export default Projects;

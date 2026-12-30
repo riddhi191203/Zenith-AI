@@ -22,10 +22,10 @@ const modeCopy = {
 };
 
 const highlights = [
-  [Layers, "Write", "Titles, a full article and a cover from one topic."],
-  [Image, "Design", "Images in nine styles and four aspect ratios."],
-  [Eraser, "Clean up", "Transparent cut-outs from your photos."],
-  [FileText, "Review", "An estimated resume score with fixes."],
+  [Layers, "bg-studio", "Write", "Titles, a full article and a cover from one topic."],
+  [Image, "bg-images", "Design", "Images in nine styles and four aspect ratios."],
+  [Eraser, "bg-cutout", "Clean up", "Transparent cut-outs from your photos."],
+  [FileText, "bg-resume", "Review", "An estimated resume score with fixes."],
 ];
 
 const Label = ({ id, text, children }) => (
@@ -122,15 +122,17 @@ const AuthPage = () => {
 
   return (
     <main className="grid min-h-dvh bg-canvas lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)]">
-      <aside className="hidden flex-col justify-between gap-12 border-r border-line bg-surface p-12 lg:flex xl:p-16">
+      <aside className="hidden flex-col justify-between gap-12 wash border-r border-line bg-surface p-12 lg:flex xl:p-16">
         <Brand />
 
         <div className="max-w-md">
-          <p className="text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">Write, design and publish.</p>
+          <p className="text-balance text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">Write, design and publish.</p>
           <ul className="mt-10 space-y-5">
-            {highlights.map(([icon, label, detail]) => (
+            {highlights.map(([icon, color, label, detail]) => (
               <li key={label} className="flex items-start gap-4">
-                {createElement(icon, { "aria-hidden": true, className: "mt-0.5 h-5 w-5 shrink-0 text-muted" })}
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white ${color}`}>
+                  {createElement(icon, { "aria-hidden": true, className: "h-5 w-5" })}
+                </span>
                 <span>
                   <span className="block text-sm font-semibold">{label}</span>
                   <span className="block text-sm leading-6 text-muted">{detail}</span>

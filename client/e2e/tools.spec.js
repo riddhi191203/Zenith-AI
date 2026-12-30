@@ -41,8 +41,8 @@ test("background removal and resume review accept real files and reject fakes", 
   await expect(page.getByText("Add measurable results")).toBeVisible();
 
   await page.goto("/ai");
-  await expect(page.getByRole("row", { name: /Backgrounds removed 1 1/ })).toBeVisible();
-  await expect(page.getByRole("row", { name: /Resume reviews 1 1/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Background remover.*1 made\s*1 in 30 days/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Resume review.*1 made\s*1 in 30 days/ })).toBeVisible();
 
   // Prompt Lab, on the same account.
   await page.goto("/ai/prompt-lab");
@@ -58,7 +58,7 @@ test("background removal and resume review accept real files and reject fakes", 
   await expect(page.getByText(/\d+ → \d+ tokens, \d+% fewer/)).toBeVisible();
 
   await page.goto("/ai/projects");
-  await page.getByLabel("Type").selectOption("prompt");
+  await page.getByRole("button", { name: "Prompt", exact: true }).click();
   await page.getByRole("link", { name: /trip plan for Goa/ }).click();
   await expect(page.getByText("Task: plan three days in Goa")).toBeVisible();
 });

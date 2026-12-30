@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Trash2 } from "lucide-react";
 import { thumbnail } from "../utils/article";
-import { excerpt, formatDate, typeIcons, typeLabels } from "../utils/creations";
+import { excerpt, formatDate, typeColors, typeIcons, typeLabels } from "../utils/creations";
 
 const Thumb = ({ item, className, size }) =>
   item.type === "image" && item.content ? (
@@ -50,8 +50,12 @@ export const CreationCard = ({ item, onDelete }) => (
       {item.type === "image" ? (
         <Thumb item={item} size={480} className="aspect-[4/3] w-full" />
       ) : (
-        <span className="block aspect-[4/3] w-full overflow-hidden border-b border-line bg-canvas p-4 text-sm leading-6 text-muted break-words">
-          <span className="line-clamp-5">{excerpt(item.preview) || item.prompt}</span>
+        <span
+          aria-hidden="true"
+          className={`flex aspect-[4/3] w-full flex-col justify-between gap-3 overflow-hidden p-4 text-white break-words ${typeColors[item.type] || typeColors.article}`}
+        >
+          {React.createElement(typeIcons[item.type] || typeIcons.article, { className: "h-6 w-6 shrink-0" })}
+          <span className="line-clamp-4 text-xl font-semibold leading-7 tracking-tight">{excerpt(item.preview) || item.prompt}</span>
         </span>
       )}
       <span className="block px-3 pt-3 text-sm font-medium break-all group-hover:text-accent">

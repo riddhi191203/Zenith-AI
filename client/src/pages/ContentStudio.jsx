@@ -7,9 +7,10 @@ import ArticleEditor from "../components/ArticleEditor";
 import Markdown from "../components/Markdown";
 import PostView from "../components/PostView";
 import { Page, PageHeader } from "../components/Page";
+import { StudioArticle } from "../components/Screens";
 import TitleCards from "../components/TitleCards";
 import WritingOptions from "../components/WritingOptions";
-import { Field, OptionGroup, Progress, ToggleRow } from "../components/ToolWorkspace";
+import { ExampleFrame, Field, OptionGroup, Progress, ToggleRow } from "../components/ToolWorkspace";
 import { FileText } from "lucide-react";
 import { inputClass, toolOptions } from "../utils/toolWorkspace";
 import { thumbnail, withoutHeadingTitle } from "../utils/article";
@@ -49,7 +50,7 @@ const projectData = (draft) => {
 };
 
 const Step = ({ number, title, active, children }) => (
-  <div className="border-t border-line py-6">
+  <div className="border-t border-line py-6 first:border-0">
     <h2 className="mb-4 flex items-center gap-3 text-sm font-semibold">
       <span
         className={`flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs tabular-nums ${
@@ -299,7 +300,7 @@ const ContentStudio = () => {
       </PageHeader>
 
       <div className="mt-8 grid gap-8 xl:grid-cols-12">
-        <div className="min-w-0 xl:col-span-5">
+        <div className="panel min-w-0 self-start px-5 xl:col-span-4">
           <Step number="1" title="Topic" active={next === "titles"}>
             <form onSubmit={getTitles} className="space-y-4">
               <Field label="What's it about?">
@@ -427,7 +428,7 @@ const ContentStudio = () => {
           )}
         </div>
 
-        <div className="min-w-0 xl:sticky xl:top-0 xl:col-span-7 xl:max-h-[calc(100dvh-4rem)] xl:self-start xl:overflow-y-auto xl:pt-6">
+        <div className="min-w-0 xl:sticky xl:top-0 xl:col-span-8 xl:max-h-[calc(100dvh-4rem)] xl:self-start xl:overflow-y-auto">
           {writing ? (
             <div aria-busy="true">
               {live ? (
@@ -484,12 +485,10 @@ const ContentStudio = () => {
               )}
             </div>
           ) : (
-            <div className="flex min-h-96 flex-col justify-center rounded-xl border border-dashed border-line p-6 sm:p-10">
-              <FileText aria-hidden="true" className="mb-4 h-5 w-5 text-muted" />
-              <h2 className="text-base font-semibold">Your article appears here</h2>
-              <p className="mt-2 max-w-sm text-sm leading-6 text-muted">
-                Add a topic, choose a title, then write. You can edit, copy and export it.
-              </p>
+            <div className="panel flex flex-col p-5 sm:p-6">
+              <ExampleFrame icon={FileText} title="Your article appears here" description="Add a topic, choose a title, then write. You can edit, copy and export it.">
+                <StudioArticle />
+              </ExampleFrame>
             </div>
           )}
         </div>

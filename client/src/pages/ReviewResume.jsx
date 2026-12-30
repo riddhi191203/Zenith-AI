@@ -7,6 +7,7 @@ import ResumeReport from "../components/ResumeReport";
 import { Field, ToolWorkspace, UploadBox } from "../components/ToolWorkspace";
 import { copyToClipboard, inputClass } from "../utils/toolWorkspace";
 import { downloadText } from "../utils/article";
+import { Resume as ResumeExample } from "../components/Screens";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -52,7 +53,7 @@ const ReviewResume = () => {
   return (
     <ToolWorkspace
       form={{
-        title: "Resume review",
+        title: "Review Resume",
         description: "The PDF isn't stored. Its text is sent to our AI provider.",
         onSubmit: submit,
         loading,
@@ -95,9 +96,9 @@ const ReviewResume = () => {
         description: result ? "Text saved to your history." : "Score, fixes and job match.",
         icon: FileText,
         content: result,
+        example: <ResumeExample />,
         emptyTitle: "No report yet",
         emptyDescription: "Upload a PDF to start.",
-        expect: ["An estimated score out of 100, with its breakdown", "Stronger wording for weak bullet points", "Missing keywords, if you add a job description"],
         action: result && (
           <div className="flex flex-wrap justify-end gap-2">
             <button

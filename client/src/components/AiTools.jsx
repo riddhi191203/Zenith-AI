@@ -1,37 +1,42 @@
+import { createElement } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
-import { AiToolsData } from "../assets/assets";
+import { Cutout, Images, Prompt, Resume, Titles } from "./Screens";
 
-// One large tile for the main workflow, four smaller ones beside it and one full row below.
-const ToolGrid = () => (
-  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    {AiToolsData.map((tool, index) => (
-      // Signed-out visitors are sent to sign in, then on to the tool they chose.
-      <Link
-        key={tool.path}
-        to={tool.path}
-        className={`panel group flex min-w-0 flex-col p-5 transition-colors hover:border-accent ${
-          index === 0 ? "sm:col-span-2 lg:row-span-2 lg:p-8" : index === 5 ? "sm:col-span-2 lg:col-span-4" : ""
-        }`}
-      >
-        <span className="flex items-start justify-between gap-4">
-          <tool.Icon aria-hidden="true" className="h-5 w-5 text-accent" />
-          <ArrowUpRight className="h-4 w-4 text-muted group-hover:text-accent" />
-        </span>
-        <span className={`mt-6 block font-semibold tracking-tight ${index === 0 ? "text-2xl" : "text-base"}`}>{tool.title}</span>
-        <span className="mt-2 block text-sm leading-6 text-muted">{tool.detail}</span>
-      </Link>
-    ))}
-  </div>
-);
+// Content Studio leads the page in the hero; the other five alternate sides here.
+const tools = [
+  ["/ai/generate-images", "Cover images from a description", "Describe the subject, pick one of nine styles and one of four shapes. Improve the prompt before you generate.", "Open Image generator", Images],
+  ["/ai/remove-background", "Clean cut-outs from any photo", "Drop in a photo, compare before and after, and download a transparent PNG.", "Open Background remover", Cutout],
+  ["/ai/review-resume", "Clear feedback on your resume", "An estimated ATS score, stronger bullet points and an optional job-description match.", "Open Resume review", Resume],
+  ["/ai/prompt-lab", "Rough ideas into structured prompts", "Name the AI tool, describe your goal in plain words, then copy or download the prompt. Or shorten one you have.", "Open Prompt Lab", Prompt],
+  ["/ai/blog-titles", "Titles before you commit to a draft", "Five to fifteen ideas for one topic. Edit, replace or favourite any of them, then send one to the studio.", "Open Blog titles", Titles],
+];
 
 const AiTools = () => (
-  <section id="tools" aria-labelledby="tools-heading" className="scroll-mt-16 px-4 py-24 sm:px-12">
+  <section id="tools" aria-labelledby="tools-heading" className="scroll-mt-16 px-4 py-24 sm:px-12 lg:py-32">
     <div className="mx-auto max-w-6xl">
-      <h2 id="tools-heading" className="mb-8 text-3xl font-semibold tracking-tight">
-        The tools
+      <h2 id="tools-heading" className="text-4xl font-semibold tracking-tight sm:text-6xl">
+        Six focused tools.
+        <br />
+        <span className="text-muted">One workspace.</span>
       </h2>
-      <ToolGrid />
+      <div className="mt-16 space-y-24">
+        {tools.map(([to, title, text, action, screen], index) => (
+          <article key={to} className="grid items-center gap-8 lg:grid-cols-12">
+            <div className={`lg:col-span-4 ${index % 2 ? "lg:order-2" : ""}`}>
+              <h3 className="text-3xl font-semibold tracking-tight">{title}</h3>
+              <p className="mt-4 max-w-md text-base leading-7 text-muted">{text}</p>
+              <Link to={to} className="btn btn-secondary mt-6">
+                {action}
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div aria-hidden="true" className="panel min-w-0 overflow-hidden lg:col-span-8">
+              {createElement(screen)}
+            </div>
+          </article>
+        ))}
+      </div>
     </div>
   </section>
 );

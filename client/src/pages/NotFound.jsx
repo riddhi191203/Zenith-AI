@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
+import Brand from "../components/Brand";
 
 const NotFound = () => (
-  <section className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-    <p className="meta">404</p>
-    <h1 className="mt-2 text-3xl font-semibold tracking-tight">Page not found</h1>
+  <section className="wash flex h-full min-h-dvh flex-col items-center justify-center px-4 py-12 text-center">
+    <Brand />
+    <h1 className="mt-8 text-3xl font-semibold tracking-tight sm:text-5xl">Page not found</h1>
+    <p className="meta mt-3">Error 404</p>
     <Link to="/" className="btn btn-primary mt-6">
       Go home
     </Link>

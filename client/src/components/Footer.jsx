@@ -3,12 +3,12 @@ import { Github } from "lucide-react";
 import { AiToolsData } from "../assets/assets";
 
 const Footer = () => (
-  <footer className="border-t border-line px-6 pt-16 sm:px-12">
+  <footer className="border-t border-line bg-surface px-4 pt-16 sm:px-12">
     <div className="mx-auto max-w-6xl">
       <div className="grid gap-12 pb-16 md:grid-cols-12">
         <div className="md:col-span-6">
           <h2 className="text-base font-semibold">Zenith AI</h2>
-          <p className="mt-2 text-sm text-muted">Write, design and publish.</p>
+          <p className="mt-2 text-sm text-muted">A workspace for writing, designing and publishing.</p>
           <a
             href="https://github.com/riddhi191203/Zenith-AI"
             target="_blank"

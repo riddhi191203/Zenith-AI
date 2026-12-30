@@ -111,7 +111,7 @@ const ResumeReport = ({ report }) => (
         <section>
           <h3 className="text-sm font-semibold">Stronger bullet points</h3>
           {report.bullets.map((bullet, index) => (
-            <div key={index} className="panel mt-2 space-y-2 p-3 text-sm leading-6">
+            <div key={index} className="mt-2 space-y-2 rounded-lg border border-line p-3 text-sm leading-6">
               <p className="text-muted">{bullet.before}</p>
               <p className="border-t border-line pt-2">{bullet.after}</p>
             </div>

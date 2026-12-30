@@ -18,6 +18,15 @@ export const typeIcons = {
   prompt: WandSparkles,
 };
 
+export const typeColors = {
+  article: "bg-studio",
+  post: "bg-studio",
+  "blog-title": "bg-titles",
+  image: "bg-images",
+  "resume-review": "bg-resume",
+  prompt: "bg-prompt",
+};
+
 export const formatDate = (value) =>
   new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 

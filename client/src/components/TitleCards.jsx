@@ -40,7 +40,7 @@ const TitleCards = ({ titles, selected, favourites, request, onSelect, onChange,
   const action = "btn btn-icon btn-ghost";
 
   return (
-    <ul className="panel divide-y divide-line overflow-hidden">
+    <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line">
       {titles.map((title, index) => {
         const chosen = title === selected;
         const favourite = favourites.includes(title);

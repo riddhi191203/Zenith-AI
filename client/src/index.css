@@ -3,28 +3,45 @@
 
 /* Light values. The dark set below overrides the same names, so components never branch on theme. */
 @theme {
-  --font-sans: "Geist", sans-serif;
+  --font-sans: "Figtree", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
   /* 90% canvas */
-  --color-canvas: #f3f5fa;
+  --color-canvas: #f7f8fc;
   --color-sidebar: #ffffff;
   --color-surface: #ffffff;
   --color-raised: #ffffff;
-  --color-hover: #eef1f8;
-  --color-line: #e2e7f1;
+  --color-hover: #eef1fb;
+  --color-line: #e6e9f3;
   /* 9% ink */
-  --color-ink: #111827;
-  --color-muted: #646b78;
+  --color-ink: #0f1222;
+  --color-muted: #5b6077;
   /* 1% accent: links, active states, focus rings. `solid` is the filled button. */
-  --color-accent: #2147d6;
-  --color-accent-solid: #2147d6;
-  --color-accent-hover: #1a39b0;
-  --color-accent-soft: #e9eeff;
+  --color-accent: #3350e8;
+  --color-accent-solid: #3d5afe;
+  --color-accent-hover: #2f47d9;
+  --color-accent-soft: #e9edff;
   /* Borders that mark out a control. 3:1 against every surface; `line` is for dividers only. */
-  --color-control: #858c9b;
+  --color-control: #868ca3;
+  /* Chips and secondary buttons: their label identifies them, so the border can be quiet. */
+  --color-edge: #d6dae9;
 
-  /* The only shadow: things that float above the page. */
+  /* Controls 12px, panels 18px. */
+  --radius-lg: 12px;
+  --radius-xl: 18px;
+
+  /* One chip colour per tool, always under a white icon. */
+  --color-studio: #3d5afe;
+  --color-titles: #7450e8;
+  --color-images: #0b8a82;
+  --color-cutout: #c4571d;
+  --color-resume: #c63468;
+  --color-prompt: #1f74bd;
+
+  /* Soft depth under panels. */
+  --shadow-soft: 0 14px 34px -22px rgb(42 53 102 / 0.4), 0 1px 3px rgb(42 53 102 / 0.05);
+
+  /* The only hard shadow: things that float above the page. */
   --shadow-float: 0 16px 40px -12px rgb(16 26 61 / 0.25);
   /* States. Always paired with an icon or words, never colour alone. */
   --color-danger: #b3261e;
@@ -50,25 +67,27 @@
 
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --color-canvas: #101114;
-    --color-sidebar: #15161a;
-    --color-surface: #191a1f;
-    --color-raised: #222329;
-    --color-hover: #222329;
-    --color-line: #303139;
-    --color-ink: #f4f4f7;
-    --color-muted: #a1a1aa;
-    --color-accent: #8ea8ff;
-    --color-accent-solid: #3d60e0;
-    --color-accent-hover: #3453c6;
-    --color-accent-soft: #1d2547;
-    --color-control: #70717b;
+    --color-canvas: #0d0f1a;
+    --color-sidebar: #131623;
+    --color-surface: #161927;
+    --color-raised: #1e2233;
+    --color-hover: #1e2233;
+    --color-line: #272b3d;
+    --color-ink: #f3f4fa;
+    --color-muted: #a7abc0;
+    --color-accent: #8b9cff;
+    --color-accent-solid: #3d5afe;
+    --color-accent-hover: #3049e6;
+    --color-accent-soft: #222a52;
+    --color-control: #6e748e;
+    --color-edge: #3a3f57;
     --shadow-float: 0 16px 40px -12px rgb(0 0 0 / 0.7);
     --color-danger: #f28b82;
     --color-on-danger: #1c0b0a;
     --color-success: #6fd39a;
     --color-warning: #e6b450;
     --color-overlay: #000000;
+    --shadow-soft: 0 14px 34px -22px rgb(0 0 0 / 0.8);
   }
 
   body {
@@ -84,6 +103,12 @@
 
   h1, h2, h3 {
     text-wrap: balance;
+  }
+
+  /* Browser surfaces follow the theme too. */
+  :root {
+    scrollbar-color: var(--color-edge) transparent;
+    caret-color: var(--color-accent);
   }
 
   select option,
@@ -126,7 +151,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     border: 1px solid transparent;
     padding-inline: 16px;
     font-size: 14px;
@@ -149,15 +174,21 @@
     background: var(--color-accent-solid);
     color: #fff;
   }
+  /* Unavailable reads as grey; a button that is working keeps its colour and spinner. */
+  .btn-primary:disabled:not(:has(.spinner)) {
+    background: var(--color-line);
+    color: var(--color-muted);
+    opacity: 1;
+  }
   .btn-primary:hover:not(:disabled) {
     background: var(--color-accent-hover);
   }
   .btn-secondary {
-    border-color: var(--color-control);
+    border-color: var(--color-edge);
     background: var(--color-surface);
   }
   .btn-secondary:hover:not(:disabled) {
-    border-color: var(--color-ink);
+    border-color: var(--color-control);
     background: var(--color-hover);
   }
   .btn-danger {
@@ -181,16 +212,21 @@
       width: 40px;
     }
   }
+  /* The porcelain wash at the top of the landing page and the app. */
+  .wash {
+    background-image: linear-gradient(180deg, var(--color-accent-soft), transparent 340px);
+  }
   .panel {
+    box-shadow: var(--shadow-soft);
     border: 1px solid var(--color-line);
-    border-radius: 12px;
+    border-radius: var(--radius-xl);
     background: var(--color-surface);
   }
   .field {
     width: 100%;
     min-height: 44px;
     border: 1px solid var(--color-control);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     background: var(--color-surface);
     padding: 11px 12px;
     font-size: 14px;
@@ -297,8 +333,8 @@
   /* Paper is always light, whatever the screen theme. */
   :root[data-theme="dark"] {
     color-scheme: light;
-    --color-ink: #111827;
-    --color-muted: #646b78;
+    --color-ink: #0e1322;
+    --color-muted: #5d6578;
     --color-line: #e5e7eb;
     --color-control: #858c9b;
     --color-hover: #f3f4f6;
