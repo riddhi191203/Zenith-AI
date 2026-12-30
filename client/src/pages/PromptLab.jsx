@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Download, WandSparkles } from "lucide-react";
 import api from "../lib/api";
@@ -6,6 +7,8 @@ import { Field, OptionGroup, ResultAction, ToolWorkspace } from "../components/T
 import { copyToClipboard, inputClass } from "../utils/toolWorkspace";
 import { downloadText } from "../utils/article";
 import { useStoredState } from "../utils/useStoredState";
+import { formatDate } from "../utils/creations";
+import { Prompt as PromptExample } from "../components/Screens";
 
 const modes = [
   { key: "create", text: "Create" },
@@ -20,7 +23,7 @@ const knownTools = toolGroups.flatMap(([, names]) => names);
 const OTHER = "other";
 // Each hint says what the kind produces; image tools get a description rather than instructions.
 const kinds = [
-  { key: "simple", text: "Simple", hint: "A few plain sentences.", imageHint: "A short, one-line description." },
+  { key: "simple", text: "Simple", hint: "A short paragraph in plain words.", imageHint: "A short description." },
   { key: "detailed", text: "Detailed", hint: "A full brief: task, context, requirements and output.", imageHint: "Scene, colours, light and mood." },
   { key: "technical", text: "Technical", hint: "A precise spec with constraints and edge cases.", imageHint: "Camera, lens and lighting terms." },
 ];
@@ -33,6 +36,22 @@ const initial = { mode: "create", idea: "", tool: "", otherTool: "", kind: "deta
 const PromptLab = () => {
   const [state, update] = useStoredState("prompt-lab", initial);
   const [loading, setLoading] = useState(false);
+
+  const [history, setHistory] = useState([]);
+
+  // Only a shortcut into history, so a failure here stays quiet.
+  const loadHistory = useCallback(async () => {
+    try {
+      const { data } = await api.get("/api/user/history", { params: { type: "prompt" } });
+      setHistory(data.creations.slice(0, 5));
+    } catch {
+      setHistory([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadHistory();
+  }, [loadHistory]);
 
   const creating = state.mode !== "optimize";
   // A name saved from before the list existed counts as "Other".
@@ -61,6 +80,7 @@ const PromptLab = () => {
         update({ optimized: data.content, source });
       }
       toast.success("Saved to your history");
+      loadHistory();
     } catch (error) {
       toast.error(error.message);
     } finally {
@@ -161,11 +181,9 @@ const PromptLab = () => {
         description: creating ? "Fill in anything in [brackets]." : "Check nothing you need was dropped.",
         icon: WandSparkles,
         content: result,
+        example: creating && <PromptExample />,
         emptyTitle: "No prompt yet",
         emptyDescription: creating ? "Describe your idea to start." : "Paste a prompt to start.",
-        expect: creating
-          ? ["Shaped for the AI tool you name", "Missing details marked in brackets"]
-          : ["Tasks, limits and formats kept", "Estimated tokens before and after"],
         action: result && (
           <div className="flex flex-wrap gap-2">
             <ResultAction onClick={() => copyToClipboard(result, "Prompt copied")} />
@@ -173,6 +191,23 @@ const PromptLab = () => {
               <Download className="h-4 w-4" /> Download
             </button>
           </div>
+        ),
+        footer: history.length > 0 && (
+          <section aria-labelledby="saved-prompts" className="panel p-5 sm:p-6">
+            <h2 id="saved-prompts" className="text-lg font-semibold tracking-tight">
+              Saved prompts
+            </h2>
+            <ul className="mt-2 divide-y divide-line">
+              {history.map((item) => (
+                <li key={item.id}>
+                  <Link to={`/ai/projects/${item.id}`} className="group flex items-center justify-between gap-4 py-3">
+                    <span className="line-clamp-1 text-sm font-medium break-all group-hover:text-accent">{item.prompt}</span>
+                    <span className="meta shrink-0">{formatDate(item.created_at)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         ),
         children: (
           <div className="space-y-3">
@@ -183,7 +218,8 @@ const PromptLab = () => {
                   : "No shorter version found. Keep your original."}
               </p>
             )}
-            <pre className="panel whitespace-pre-wrap break-words p-4 font-sans text-sm leading-6">{result}</pre>
+            <pre className="whitespace-pre-wrap break-words rounded-lg border border-line bg-canvas p-5 font-mono text-sm leading-6">{result}</pre>
+            <p className="meta">About {tokens(result)} tokens</p>
           </div>
         ),
       }}

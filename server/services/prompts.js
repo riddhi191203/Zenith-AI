@@ -108,11 +108,11 @@ export const IMAGE_SIZES = {
 // Each kind has its own shape, so the three never look alike.
 const PROMPT_KINDS = {
   simple:
-    "Kind: SIMPLE. The shortest useful prompt: one to three everyday sentences, 40 words at most. No labels, lists or technical terms. Use a blank only if the prompt is useless without that detail.",
+    "Kind: SIMPLE. A short, friendly prompt of 60 to 100 words: one or two paragraphs of everyday sentences saying what is wanted, what matters about it and how the answer should look. No labels, lists or technical terms. Use a blank only if the prompt is useless without that detail.",
   detailed:
-    "Kind: DETAILED. A full brief that a non-expert can follow, 100 to 180 words, with all four labels, each on its own line: Task:, Context:, Requirements:, Output:. Context gives the situation and who it is for. Requirements is 4 to 6 '-' points. Output gives the format and length wanted. Plain everyday language.",
+    "Kind: DETAILED. A full brief that a non-expert can follow, at least 250 words and no more than 400, with all four labels, each on its own line: Task:, Context:, Requirements:, Output:. Task says what to do and what a good result achieves, in two or three sentences. Context gives the situation and who it is for, in a short paragraph. Requirements is 7 to 10 '-' points, each a full sentence saying what to cover, how to treat it or what to avoid. Output gives the structure, the order of its parts and the level of detail wanted. Plain everyday language.",
   technical:
-    "Kind: TECHNICAL. A precise specification for an expert, 150 to 280 words, with these labels: Goal:, Inputs:, Requirements:, Constraints:, Edge cases:, Done when:. Use the field's exact technical terms. Requirements are numbered and testable, covering behaviour, data and error handling where they apply. Inputs lists what the tool needs, as blanks where unknown.",
+    "Kind: TECHNICAL. A precise specification for an expert, at least 400 words and no more than 600, with these labels: Goal:, Inputs:, Requirements:, Constraints:, Edge cases:, Done when:. Use the field's exact technical terms. Requirements are numbered and testable, covering behaviour, data and error handling where they apply. Inputs lists what the tool needs, as blanks where unknown. Give 8 to 12 requirements, at least 4 constraints, at least 5 edge cases with how to handle each, and at least 5 checks under Done when. Get the length from covering more cases, never from made-up percentages, limits or thresholds: write a blank such as [maximum transport cost] instead.",
 };
 
 // How coding agents like to be asked. A simple prompt stays simple.
@@ -125,10 +125,10 @@ const codingNote = (kind) =>
 // Image generators want a description, not instructions, so these rules replace all the others.
 const IMAGE_TOOLS = /midjourney|dall|stable diffusion|image generator/i;
 const IMAGE_KINDS = {
-  simple: "At most 20 words: subject, setting and one style.",
-  detailed: "60 to 90 words: subject, setting, foreground, background, colours, light, mood and art style, in everyday language.",
+  simple: "30 to 50 words: subject, setting, light and one style.",
+  detailed: "100 to 160 words: subject, setting, foreground, background, colours, light, mood and art style, in everyday language.",
   technical:
-    "50 to 90 words in photography and rendering terms: shot type, camera, lens in mm, aperture, lighting setup, colour grade, composition rule and render quality.",
+    "100 to 160 words in photography and rendering terms: shot type, camera, lens in mm, aperture, lighting setup, colour grade, composition rule and render quality.",
 };
 const imageRules = (kind) =>
   `You write prompts for image generators. Turn the idea between <idea> tags into one paragraph describing the picture. Choose fitting visual details yourself. Never use labels, lists, blanks, brackets or instructions such as 'create an image of'. Midjourney takes parameters such as --ar at the end; add them only for Midjourney. Plain text only. Reply with the prompt and nothing else. ${IMAGE_KINDS[kind]}`;

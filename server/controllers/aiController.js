@@ -131,7 +131,7 @@ const promptTool = (schema, messages, maxTokens, temperature, tidy = (text) => t
   res.json({ success: true, content });
 };
 
-export const generatePrompt = promptTool(schemas.generatePrompt, promptMessages, 2000, 0.4, plainPrompt);
+export const generatePrompt = promptTool(schemas.generatePrompt, promptMessages, 3500, 0.4, plainPrompt);
 // Low temperature: the meaning must not drift. Room for the longest prompt plus reasoning.
 export const optimizePrompt = promptTool(schemas.optimizePrompt, optimizeMessages, 4000, 0.2);
 
