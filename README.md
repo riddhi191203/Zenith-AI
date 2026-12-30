@@ -18,6 +18,7 @@ Zenith AI is a modern full-stack AI workspace that combines multiple AI-powered 
 - Content Studio: topic to finished article
 - Projects: history, search, editing and PDF export
 - Blog Title Generator
+- Prompt Lab: turn a plain idea into a clear prompt, or shorten a prompt to use fewer tokens
 - Resume Review & Analysis
 - Smart AI Responses using Groq API
 
@@ -433,7 +434,7 @@ Feel free to fork the repository and submit pull requests.
 
 # 📜 License
 
-This project is licensed under the MIT License.
+This project is licensed under the [MIT License](LICENSE).
 
 ---
 
