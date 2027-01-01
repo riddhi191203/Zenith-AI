@@ -9,6 +9,7 @@ import { RowsSkeleton } from "../components/Skeleton";
 import { useAuth } from "../context/auth";
 import api from "../lib/api";
 import { formatDate } from "../utils/creations";
+import RecentWork from "../features/workspace/RecentWork";
 
 // Starts a new draft in Content Studio with the topic already filled in.
 const QuickStart = ({ name }) => {
@@ -99,6 +100,8 @@ const Dashboard = () => {
                 </div>
               )}
             </section>
+
+            <RecentWork />
 
             {/* Side by side when both exist; either one alone takes the whole row. */}
             <div className="flex flex-col gap-8 lg:flex-row lg:items-start">

@@ -33,6 +33,7 @@ const Presentations = lazy(() => import("./features/presentations/Presentations"
 const PresentationEditor = lazy(() => import("./features/presentations/PresentationEditor"));
 const Brands = lazy(() => import("./features/brand/Brands"));
 const BrandEditor = lazy(() => import("./features/brand/BrandEditor"));
+const AllWork = lazy(() => import("./features/workspace/AllWork"));
 const Settings = lazy(() => import("./pages/Settings"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
 
@@ -42,6 +43,7 @@ const toolRoutes = [
   // Write Article was merged into Content Studio; old links still work.
   { path: "write-article", element: <Navigate to="/ai/content-studio" replace /> },
   { path: "projects", element: <Projects /> },
+  { path: "projects/all", element: <AllWork /> },
   { path: "projects/:id", element: <Creation /> },
   { path: "blog-titles", element: <BlogTitles /> },
   { path: "generate-images", element: <GenerateImages /> },

@@ -23,6 +23,7 @@ Zenith AI is a modern full-stack AI workspace that combines multiple AI-powered 
 - Smart AI Responses using Groq API
 - Workflow Studio: chain article, titles, captions, image and export steps, run them on any topic, edit or redo each result
 - Social Studio: Instagram, LinkedIn and X posts with hashtag ideas, autosaved drafts, a calendar, CSV and Markdown export. Nothing is published to any network
+- Workspace: named projects for anything you make, search, filter and sort across all tools, recent activity
 - Brand Studio: name and tagline ideas, palettes with contrast checks, logo marks, font pairings, a ZIP kit and a printable guide
 - Presentations: slides from a topic, a document or blank; edit, reorder, 4 themes and 4 layouts, your own images, PowerPoint and PDF export
 - Documents: upload a PDF, DOCX or TXT for a summary, key points, action items, answers with page or section references, and comparisons. Only the text is stored; it is sent to Groq to be processed
@@ -209,7 +210,7 @@ React (Vite, Vercel)  →  Express API (Render)  →  Neon Postgres
 - `server/routes` → `controllers` → `services` (AI layer, prompts, resume report, image cleanup, usage)
 - Prompts are built on the server; the client only sends topics and options
 - Provider keys stay on the server
-- Tables: `users`, `password_reset_tokens`, `creations`, `projects`, `comments`, `bookmarks`, `reports`, `usage_events`, `ai_requests`, `workflows`, `workflow_runs`, `workflow_run_steps`, `social_drafts`, `documents`, `document_chunks`, `document_answers`, `presentations`, `brand_kits`
+- Tables: `users`, `password_reset_tokens`, `creations`, `projects`, `comments`, `bookmarks`, `reports`, `usage_events`, `ai_requests`, `workflows`, `workflow_runs`, `workflow_run_steps`, `social_drafts`, `documents`, `document_chunks`, `document_answers`, `presentations`, `brand_kits`, `folders`, `folder_items` (and the `work_items` view)
 - AI limits: 20 text requests per account and 180 for the whole app in any 24 hours, plus 40 per account and 100 per network every 15 minutes. All tools are free. Details in `docs/AI_INTEGRATIONS.md`
 
 # 🛡️ Security
@@ -324,6 +325,17 @@ All need a signed-in user.
 |---|---|---|
 | GET, POST | `/api/brands` | List, or create from a brief or blank |
 | GET, PATCH, DELETE | `/api/brands/:id` | Open, save or delete |
+
+## Workspace Routes
+
+All need a signed-in user.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/workspace/items` | Everything made: `q`, `type`, `folder`, `sort`, `page` |
+| PUT | `/api/workspace/items/folder` | Put an item in a project, or take it out |
+| GET, POST | `/api/workspace/folders` | List or create projects |
+| PATCH, DELETE | `/api/workspace/folders/:id` | Rename or delete; items are kept |
 
 ## Community Routes
 

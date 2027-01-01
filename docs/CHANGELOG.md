@@ -14,6 +14,7 @@
 - Questions on long documents match by meaning as well as words. Migration `011_document_embeddings.sql` (`pgvector` and one column).
 - Presentations: slides from a topic or document, editing, themes, layouts, images from the library, PowerPoint and PDF export. Migration `012_presentations.sql` (one new table). New dependency: `pptxgenjs`. The Content Security Policy now lets the app read images from Cloudinary.
 - Brand Studio: brand words from a brief, palettes and contrast checks, CSS variables, logo marks, ZIP kit and printable guide. Migration `013_brand_kits.sql` (one new table). `jszip` is now a direct dependency.
+- Workspace: named projects, an "All work" view across every tool and recent activity on the dashboard. Migration `014_folders.sql` (two tables and one view).
 - Grouped sidebar in place of the icon rail.
 - Content Security Policy on the frontend.
 - Migrations `007_reset_token_index.sql` (one index) and `008_workflows.sql` (three new tables).

@@ -63,7 +63,21 @@ const slide = z.object({
 const short = (max) => z.string().max(max, "That text is too long.").default("");
 const lines = (count, max) => z.array(short(max)).max(count, `Use up to ${count} lines.`).default([]);
 
+const workType = z.enum(["article", "post", "image", "blog-title", "resume-review", "prompt", "draft", "social", "document", "presentation", "brand", "workflow"], { error: "Choose a type." });
+const folderName = text("Project name", 60);
+
 export const schemas = {
+  work: z.object({
+    q: optional("Search", 100),
+    type: workType.optional(),
+    // A project's id, or "none" for items in no project.
+    folder: z.string().regex(/^(none|\d{1,15})$/, "Invalid request.").optional(),
+    sort: z.enum(["newest", "oldest", "name"]).default("newest"),
+    page: z.coerce.number().int().min(1).max(500).default(1),
+  }),
+  newFolder: z.object({ key: z.string().regex(/^[a-z0-9-]{8,60}$/i, "Invalid request."), name: folderName }),
+  folderName: z.object({ name: folderName }),
+  move: z.object({ type: workType, id: z.coerce.number().int().positive(), folderId: z.number().int().positive().nullable() }),
   newBrand: z.object({
     key: z.string().regex(/^[a-z0-9-]{8,60}$/i, "Invalid request."),
     brief: z.string().trim().max(1000, "Brief is too long.").default(""),

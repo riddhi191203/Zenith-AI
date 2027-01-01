@@ -16,7 +16,7 @@ test("theme choice persists, and is applied before the app loads", async ({ page
 
 test("no page is wider than a phone screen", async ({ page }) => {
   await signUp(page, "Gita");
-  const pages = ["", "/content-studio", "/projects", "/blog-titles", "/generate-images", "/remove-background", "/review-resume", "/prompt-lab", "/workflows", "/workflows/new", "/social", "/social/drafts", "/social/calendar", "/documents", "/presentations", "/brand", "/community", "/settings"];
+  const pages = ["", "/content-studio", "/projects", "/projects/all", "/blog-titles", "/generate-images", "/remove-background", "/review-resume", "/prompt-lab", "/workflows", "/workflows/new", "/social", "/social/drafts", "/social/calendar", "/documents", "/presentations", "/brand", "/community", "/settings"];
 
   for (const path of ["/", ...pages.map((name) => `/ai${name}`)]) {
     await page.goto(path);

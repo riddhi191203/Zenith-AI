@@ -140,6 +140,8 @@ Names, taglines, description, audience and personality from one structured call.
 
 ### Phase 7: Projects and workspace (M)
 
+**Status:** built and tested locally, not deployed. Migration 014 is applied to the hosted database.
+
 Folders for all item types, search and filter across the workspace, sort, recent activity from real data, ownership checks, no duplicates on retry.
 
 ### Phase 8: Design system pass (M)

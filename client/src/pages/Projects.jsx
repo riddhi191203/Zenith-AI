@@ -11,6 +11,7 @@ import { RowsSkeleton } from "../components/Skeleton";
 import { formatDate, typeLabels } from "../utils/creations";
 import { OptionGroup } from "../components/ToolWorkspace";
 import { inputClass } from "../utils/toolWorkspace";
+import ProjectsNav from "../features/workspace/ProjectsNav";
 
 const PREVIEW_COUNT = 4;
 const VIEW_KEY = "library-view";
@@ -294,7 +295,9 @@ const Projects = () => {
           New post
         </Link>
       }
-    />
+    >
+      <ProjectsNav />
+    </PageHeader>
     <StudioProjects />
     {/* Keyed, so a new search from the top bar applies while already here. */}
     <Library key={key} />
