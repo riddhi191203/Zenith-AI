@@ -5,6 +5,14 @@ import { STEP_TYPES, checkSteps, editableOutput } from "../services/workflows/st
 import { HttpError } from "../utils/http.js";
 import { parse, schemas } from "../utils/validate.js";
 
+const MAX_WORKFLOWS = 100;
+const MAX_RUNS = 500;
+
+const roomForWorkflow = async (userId) => {
+  const [{ count }] = await sql`SELECT COUNT(*) AS count FROM workflows WHERE user_id = ${userId}`;
+  if (Number(count) >= MAX_WORKFLOWS) throw new HttpError(409, `You can keep ${MAX_WORKFLOWS} workflows. Delete one first.`);
+};
+
 // Every query here is limited to the signed-in person's own rows.
 
 const ownWorkflow = async (req) => {
@@ -51,6 +59,7 @@ export const getWorkflow = async (req, res) => res.json({ success: true, workflo
 export const createWorkflow = async (req, res) => {
   const { name, steps } = parse(schemas.workflow, req.body);
   const checked = checkSteps(steps);
+  await roomForWorkflow(req.userId);
   const [workflow] = await sql`
     INSERT INTO workflows (user_id, name, steps) VALUES (${req.userId}, ${name}, ${JSON.stringify(checked)}::jsonb)
     RETURNING id
@@ -71,6 +80,7 @@ export const updateWorkflow = async (req, res) => {
 
 export const duplicateWorkflow = async (req, res) => {
   const source = await ownWorkflow(req);
+  await roomForWorkflow(req.userId);
   const [copy] = await sql`
     INSERT INTO workflows (user_id, name, steps)
     VALUES (${req.userId}, ${`${source.name} (copy)`.slice(0, 120)}, ${JSON.stringify(source.steps)}::jsonb)
@@ -111,6 +121,12 @@ export const listRuns = async (req, res) => {
 export const createRun = async (req, res) => {
   const { id } = await ownWorkflow(req);
   const { input, key } = parse(schemas.run, req.body);
+  const [repeat] = await sql`SELECT id FROM workflow_runs WHERE user_id = ${req.userId} AND key = ${key}`;
+  if (repeat) return res.json({ success: true, id: Number(repeat.id) });
+
+  const [{ count }] = await sql`SELECT COUNT(*) AS count FROM workflow_runs WHERE user_id = ${req.userId}`;
+  if (Number(count) >= MAX_RUNS) throw new HttpError(409, `You can keep ${MAX_RUNS} runs. Delete some first.`);
+
   const [made] = await sql`
     WITH run AS (
       INSERT INTO workflow_runs (workflow_id, user_id, input, steps, key)

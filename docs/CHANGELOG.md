@@ -22,6 +22,11 @@
 - Migrations `007_reset_token_index.sql` (one index) and `008_workflows.sql` (three new tables).
 
 ### Fixed
+- A crafted DOCX that understates its size is refused before it can exhaust the server's memory.
+- Text the database cannot store is refused as a bad request instead of failing with a server error.
+- Uploading the same document twice at once keeps one copy instead of failing.
+- One account can no longer create unlimited workflows (100), runs (500) or drafts (200).
+- Keyboard focus stays in the page after deleting something.
 - Opening the menu on a phone now moves focus into it.
 - The Like button's accessible name includes the number shown on it.
 - An editor that loaded twice could undo what had been typed in between.

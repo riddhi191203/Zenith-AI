@@ -3,6 +3,8 @@ import { removeUnusedImages } from "../services/images.js";
 import { HttpError } from "../utils/http.js";
 import { parse, schemas } from "../utils/validate.js";
 
+const MAX_PROJECTS = 200;
+
 const nameOf = (data) => (data.title || data.topic || "Untitled").slice(0, 200);
 
 export const listProjects = async (req, res) => {
@@ -34,6 +36,9 @@ export const createProject = async (req, res) => {
       `
     : [];
   if (existing) return res.json({ success: true, id: existing.id });
+
+  const [{ count }] = await sql`SELECT COUNT(*) AS count FROM projects WHERE user_id = ${req.userId}`;
+  if (Number(count) >= MAX_PROJECTS) throw new HttpError(409, `You can keep ${MAX_PROJECTS} drafts. Delete some first.`);
 
   const [project] = await sql`
     INSERT INTO projects (user_id, name, status, data)

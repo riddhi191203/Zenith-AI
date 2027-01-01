@@ -34,4 +34,6 @@ test("brand studio: create, choose, recolour, export and delete", async ({ page 
   await page.getByRole("button", { name: "Delete brand kit: Dropwise" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText("No brand kits yet")).toBeVisible();
+  // The deleted row took its button with it; the keyboard stays in the page.
+  await expect(page.locator("#content")).toBeFocused();
 });

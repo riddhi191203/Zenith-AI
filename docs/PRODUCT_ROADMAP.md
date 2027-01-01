@@ -154,6 +154,8 @@ Consistency across the new pages, focus handling, dialogs, skeletons, both theme
 
 Cross-account tests for every new resource, quota and provider-outage tests, large-upload and double-submit tests, a manual end-to-end pass with test accounts on a separate database. Tests are written in each phase; this is the review.
 
+**Status:** reviewed and fixed locally, not deployed. No database change. Open: images and background removal have no daily allowance; the manual pass against a separate database has not been done.
+
 ### Phase 10: Deployment and documentation (S)
 
 The documents listed in the brief, describing only what exists. Production rollout with your approval and a rollback plan.

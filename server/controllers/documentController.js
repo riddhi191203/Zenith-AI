@@ -71,6 +71,7 @@ export const uploadDocument = async (req, res) => {
       WITH made AS (
         INSERT INTO documents (user_id, name, kind, pages, chars, hash)
         VALUES (${req.userId}, ${name}, ${kind}, ${pages}, ${chars}, ${hash})
+        ON CONFLICT (user_id, hash) DO NOTHING
         RETURNING id
       ), text AS (
         INSERT INTO document_chunks (document_id, position, ref, text)
@@ -79,7 +80,9 @@ export const uploadDocument = async (req, res) => {
       )
       SELECT id FROM made
     `;
-    res.json({ success: true, id: document.id, message: "Uploaded" });
+    // Nothing made means the same file arrived twice at once, and the other request saved it.
+    const [saved] = document ? [document] : await sql`SELECT id FROM documents WHERE user_id = ${req.userId} AND hash = ${hash}`;
+    res.json({ success: true, id: saved.id, message: "Uploaded" });
   } finally {
     if (file) await fs.promises.unlink(file.path).catch(() => {});
   }

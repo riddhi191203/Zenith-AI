@@ -113,7 +113,7 @@ Add routes in `client/src/utils/navigation.js`. Notifications use `react-hot-toa
 
 ## 8. Dialogs and keyboard
 
-- Confirm anything that destroys work with `ConfirmDialog`. It is a native `<dialog>`: focus stays inside, Escape cancels, Enter in a field confirms.
+- Confirm anything that destroys work with `ConfirmDialog`. It is a native `<dialog>`: focus stays inside, Escape cancels, Enter in a field confirms. After a `danger` confirm, focus moves to the page content.
 - When something opens, focus moves into it; when it closes, focus returns to what opened it.
 - Don't animate `visibility` on the way in: an element that is still hidden cannot take focus.
 

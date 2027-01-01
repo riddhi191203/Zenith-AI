@@ -1,4 +1,5 @@
 // Turns an uploaded file into short passages that each know where they came from.
+import { inflateRawSync } from "node:zlib";
 import mammoth from "mammoth";
 import pdf from "pdf-parse/lib/pdf-parse.js";
 import { HttpError } from "../../utils/http.js";
@@ -13,6 +14,7 @@ const refuse = (message) => {
 };
 
 // A DOCX is a zip. One that unpacks to something huge would exhaust the server's memory.
+// The sizes written in a zip can lie, so each entry is unpacked, stopping at the ceiling.
 export const unzippedSize = (buffer) => {
   const end = buffer.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
   if (end < 0 || end + 22 > buffer.length) return Infinity;
@@ -21,7 +23,24 @@ export const unzippedSize = (buffer) => {
   let total = 0;
   for (let i = 0; i < count; i += 1) {
     if (at + 46 > buffer.length || buffer.readUInt32LE(at) !== 0x02014b50) return Infinity;
-    total += buffer.readUInt32LE(at + 24);
+    const method = buffer.readUInt16LE(at + 10);
+    const packed = buffer.readUInt32LE(at + 20);
+    const local = buffer.readUInt32LE(at + 42);
+    if (local + 30 > buffer.length) return Infinity;
+    const start = local + 30 + buffer.readUInt16LE(local + 26) + buffer.readUInt16LE(local + 28);
+    if (start + packed > buffer.length) return Infinity;
+
+    if (method === 0) total += packed;
+    else if (method !== 8) return Infinity;
+    else {
+      try {
+        // One byte over what is left is enough to know it doesn't fit.
+        total += inflateRawSync(buffer.subarray(start, start + packed), { maxOutputLength: MAX_UNZIPPED - total + 1 }).length;
+      } catch {
+        return Infinity;
+      }
+    }
+    if (total > MAX_UNZIPPED) return Infinity;
     at += 46 + buffer.readUInt16LE(at + 28) + buffer.readUInt16LE(at + 30) + buffer.readUInt16LE(at + 32);
   }
   return total;

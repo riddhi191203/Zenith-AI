@@ -20,6 +20,8 @@ const ConfirmDialog = ({ title, confirmLabel, onConfirm, onClose, danger = false
           event.preventDefault();
           onConfirm();
           ref.current.close();
+          // What opened this is about to disappear, so keep the keyboard in the page.
+          if (danger) document.getElementById("content")?.focus({ preventScroll: true });
         }}
       >
         <h2 className="text-base font-semibold">{title}</h2>
