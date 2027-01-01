@@ -31,6 +31,8 @@ const Documents = lazy(() => import("./features/documents/Documents"));
 const DocumentView = lazy(() => import("./features/documents/DocumentView"));
 const Presentations = lazy(() => import("./features/presentations/Presentations"));
 const PresentationEditor = lazy(() => import("./features/presentations/PresentationEditor"));
+const Brands = lazy(() => import("./features/brand/Brands"));
+const BrandEditor = lazy(() => import("./features/brand/BrandEditor"));
 const Settings = lazy(() => import("./pages/Settings"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
 
@@ -58,6 +60,8 @@ const toolRoutes = [
   { path: "documents/:id", element: <DocumentView /> },
   { path: "presentations", element: <Presentations /> },
   { path: "presentations/:id", element: <PresentationEditor /> },
+  { path: "brand", element: <Brands /> },
+  { path: "brand/:id", element: <BrandEditor /> },
   { path: "community", element: <Community /> },
   { path: "community/:id", element: <Post /> },
   { path: "settings", element: <Settings /> },

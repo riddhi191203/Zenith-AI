@@ -60,7 +60,33 @@ const slide = z.object({
   image: z.string().max(500).default(""),
 });
 
+const short = (max) => z.string().max(max, "That text is too long.").default("");
+const lines = (count, max) => z.array(short(max)).max(count, `Use up to ${count} lines.`).default([]);
+
 export const schemas = {
+  newBrand: z.object({
+    key: z.string().regex(/^[a-z0-9-]{8,60}$/i, "Invalid request."),
+    brief: z.string().trim().max(1000, "Brief is too long.").default(""),
+    audience: optional("Audience", 100),
+    tone: optional("Tone", 40),
+    language: optional("Language", 40),
+  }),
+  brand: z.object({
+    brief: short(1000),
+    names: lines(12, 60),
+    taglines: lines(12, 120),
+    name: text("Name", 60),
+    tagline: short(120),
+    description: short(1000),
+    audience: short(500),
+    personality: lines(8, 30),
+    voiceDo: lines(8, 200),
+    voiceDont: lines(8, 200),
+    color: z.string().regex(/^#[0-9a-f]{6}$/i, "Choose a colour."),
+    scheme: z.enum(["complement", "neighbours", "triad", "single"]),
+    fonts: z.enum(["modern", "editorial", "friendly", "technical"]),
+    mark: z.enum(["circle", "square", "stack", "wave"]),
+  }),
   newPresentation: z.object({
     key: z.string().regex(/^[a-z0-9-]{8,60}$/i, "Invalid request."),
     topic: z.string().trim().max(2000, "Topic is too long.").default(""),

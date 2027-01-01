@@ -17,7 +17,7 @@ Prompts are in `server/services/prompts.js` and `resume.js`.
 
 | Tier | Default | Change with | Tasks |
 |---|---|---|---|
-| heavy | `openai/gpt-oss-120b` | `GROQ_MODEL` | Articles, prompt writing and shortening, resume reports, documents, slide decks |
+| heavy | `openai/gpt-oss-120b` | `GROQ_MODEL` | Articles, prompt writing and shortening, resume reports, documents, slide decks, brand ideas |
 | light | `openai/gpt-oss-20b` | `GROQ_LIGHT_MODEL` | Titles, image-prompt improving, section rewrites, social posts, workflow captions |
 
 If a model is busy, missing, unreachable or returns a server error, the other one is tried once. A rejected request or a timeout is not retried. Text never goes to a second provider.

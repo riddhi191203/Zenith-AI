@@ -12,15 +12,20 @@ export const useAutosave = (load, save) => {
   const stored = useRef("");
   const queue = useRef(Promise.resolve());
   const timer = useRef(null);
+  const loads = useRef(0);
 
   const reload = useCallback(async () => {
     setError("");
+    // Only the newest load counts. A late reply to an older one would undo what was typed since.
+    const call = ++loads.current;
     try {
-      latest.current = await load();
+      const loaded = await load();
+      if (call !== loads.current) return;
+      latest.current = loaded;
       stored.current = JSON.stringify(latest.current);
       setValue(latest.current);
     } catch (loadError) {
-      setError(loadError.message);
+      if (call === loads.current) setError(loadError.message);
     }
   }, [load]);
 

@@ -1,4 +1,4 @@
-import { Eraser, FileSearch, FileText, FolderOpen, Hash, House, Image, Layers, Megaphone, Presentation, Settings, Users, WandSparkles, Workflow } from "lucide-react";
+import { Eraser, FileSearch, FileText, FolderOpen, Hash, House, Image, Layers, Megaphone, Palette, Presentation, Settings, Users, WandSparkles, Workflow } from "lucide-react";
 
 export const navGroups = [
   { group: "Home", items: [{ to: "/ai", label: "Dashboard", Icon: House }] },
@@ -16,6 +16,7 @@ export const navGroups = [
     items: [
       { to: "/ai/generate-images", label: "Generate Images", Icon: Image },
       { to: "/ai/presentations", label: "Presentations", Icon: Presentation },
+      { to: "/ai/brand", label: "Brand Studio", Icon: Palette },
       { to: "/ai/remove-background", label: "Remove Background", Icon: Eraser },
     ],
   },

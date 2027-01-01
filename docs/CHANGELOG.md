@@ -13,11 +13,13 @@
 - Documents: PDF, DOCX and TXT upload, summary, key points, action items, questions with references, comparison, search and Markdown export. Migration `010_documents.sql` (three new tables). New dependency: `mammoth`.
 - Questions on long documents match by meaning as well as words. Migration `011_document_embeddings.sql` (`pgvector` and one column).
 - Presentations: slides from a topic or document, editing, themes, layouts, images from the library, PowerPoint and PDF export. Migration `012_presentations.sql` (one new table). New dependency: `pptxgenjs`. The Content Security Policy now lets the app read images from Cloudinary.
+- Brand Studio: brand words from a brief, palettes and contrast checks, CSS variables, logo marks, ZIP kit and printable guide. Migration `013_brand_kits.sql` (one new table). `jszip` is now a direct dependency.
 - Grouped sidebar in place of the icon rail.
 - Content Security Policy on the frontend.
 - Migrations `007_reset_token_index.sql` (one index) and `008_workflows.sql` (three new tables).
 
 ### Fixed
+- An editor that loaded twice could undo what had been typed in between.
 - Publishing again with an empty tag field no longer erases a post's tags.
 - A replaced cover image is removed from storage when nothing else uses it.
 - The footer year is current, and the accessibility findings from the audit are fixed.

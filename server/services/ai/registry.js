@@ -8,6 +8,7 @@ export const tasks = {
   documentAnswer: { tier: "heavy", max_tokens: 2500, temperature: 0.1, response_format: { type: "json_object" } },
   documentCompare: { tier: "heavy", max_tokens: 3500, temperature: 0.2, response_format: { type: "json_object" } },
   deck: { tier: "heavy", max_tokens: 4500, temperature: 0.5, response_format: { type: "json_object" } },
+  brand: { tier: "heavy", max_tokens: 3000, temperature: 0.9, response_format: { type: "json_object" } },
   // The article's budget depends on the length asked for, so the caller sets it.
   article: { tier: "heavy", max_tokens: 4500, temperature: 0.7 },
   prompt: { tier: "heavy", max_tokens: 3500, temperature: 0.4 },

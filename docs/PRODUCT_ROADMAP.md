@@ -134,6 +134,8 @@ From a topic or a document: outline, editable slides, themes and layouts, reorde
 
 ### Phase 6: Brand Studio (M)
 
+**Status:** built and tested locally, not deployed. Migration 013 is applied to the hosted database.
+
 Names, taglines, description, audience and personality from one structured call. Palettes, contrast checks, CSS variables and SVG logo marks generated in code. Brand kit export as a ZIP and a printable guide. No paid image service. Name suggestions are not trademark checks, and the screen says so.
 
 ### Phase 7: Projects and workspace (M)

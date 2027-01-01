@@ -53,7 +53,8 @@ const report = {
 globalThis.ai = async (options) => {
   const system = options.messages[0].content;
   let content = article;
-  if (system.includes("plan slide presentations")) content = JSON.stringify({ slides: [{ title: "Saving water", bullets: ["At home"], notes: "Welcome." }, { title: "Fix leaks", bullets: ["Check taps", "Replace washers"], notes: "Start here." }, { title: "Use less", bullets: ["Shorter showers"], notes: "" }] });
+  if (system.includes("describe a new brand")) content = JSON.stringify({ names: ["Rainkeep", "Dropwise"], taglines: ["Every drop counts", "Save it for later"], description: "Rain barrels for small gardens.", audience: "Home gardeners.", personality: ["Calm", "Practical"], voiceDo: ["Be plain"], voiceDont: ["Do not lecture"] });
+  else if (system.includes("plan slide presentations")) content = JSON.stringify({ slides: [{ title: "Saving water", bullets: ["At home"], notes: "Welcome." }, { title: "Fix leaks", bullets: ["Check taps", "Replace washers"], notes: "Start here." }, { title: "Use less", bullets: ["Shorter showers"], notes: "" }] });
   else if (system.includes("summarise documents")) content = JSON.stringify({ summary: "A short plan for saving water.", keyPoints: [{ text: "Leaks waste water", source: 1 }], actions: [{ text: "Fix the tap", source: 1 }] });
   else if (system.includes("answer a question about a document")) content = JSON.stringify({ found: true, answer: "Fix it this week.", sources: [1] });
   else if (system.includes("compare two documents")) content = JSON.stringify({ similarities: ["Both are about water"], differences: ["Only one has a date"] });

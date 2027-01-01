@@ -11,6 +11,7 @@ import workflowRouter from "./routes/workflowRoutes.js";
 import socialRouter from "./routes/socialRoutes.js";
 import documentRouter from "./routes/documentRoutes.js";
 import presentationRouter from "./routes/presentationRoutes.js";
+import brandRouter from "./routes/brandRoutes.js";
 import connectCloudinary from "./configs/cloudinary.js";
 import { errorHandler, notFound } from "./utils/http.js";
 
@@ -40,6 +41,7 @@ app.use("/api/workflows", workflowRouter);
 app.use("/api/social", socialRouter);
 app.use("/api/documents", documentRouter);
 app.use("/api/presentations", presentationRouter);
+app.use("/api/brands", brandRouter);
 
 app.use(notFound);
 app.use(errorHandler);
