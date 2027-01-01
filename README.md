@@ -1,206 +1,40 @@
-# Zenith AI 🚀
-
-Zenith AI is a full-stack AI workspace: writing, images, documents, slides, brand kits and multi-step workflows behind one account, with the results kept together. All tools are free, within daily allowances. React and Vite on the front, Express and Postgres behind.
-
----
-
-## 🌐 Live Demo
-
-- **Frontend:** https://zenith-ai-seven.vercel.app
-- **Backend API:** https://zenith-ai-i6hc.onrender.com
-
----
-
-# ✨ Features
-
-## 🤖 AI Content Tools
-
-- Content Studio: topic to finished article
-- Projects: history, search, editing and PDF export
-- Blog Title Generator
-- Prompt Lab: turn a plain idea into a clear prompt, or shorten a prompt to use fewer tokens
-- Resume Review & Analysis
-- Smart AI Responses using Groq API
-- Workflow Studio: chain article, titles, captions, image and export steps, run them on any topic, edit or redo each result
-- Social Studio: Instagram, LinkedIn and X posts with hashtag ideas, autosaved drafts, a calendar, CSV and Markdown export. Nothing is published to any network
-- Workspace: named projects for anything you make, search, filter and sort across all tools, recent activity
-- Brand Studio: name and tagline ideas, palettes with contrast checks, logo marks, font pairings, a ZIP kit and a printable guide
-- Presentations: slides from a topic, a document or blank; edit, reorder, 4 themes and 4 layouts, your own images, PowerPoint and PDF export
-- Documents: upload a PDF, DOCX or TXT for a summary, key points, action items, answers with page or section references, and comparisons. Only the text is stored; it is sent to Groq to be processed
-
-## 🎨 AI Image Tools
-
-- AI Image Generation (20 images a day per account, shared with background removal)
-- Background Removal
-- Cloud-based Image Storage with Cloudinary
-
-## 👤 Authentication System
-
-- User Registration & Login
-- JWT-based Authentication
-- Forgot Password & Reset Password
-- Protected API Routes
-
-## 📊 Dashboard & Community
-
-- Personalized User Dashboard
-- Community Gallery for Shared AI Creations
-- Responsive Modern UI
-
-## ⚡ Developer Experience
-
-- React 19 + Vite Frontend
-- Express.js REST API
-- PostgreSQL (Neon Database)
-- Modular Code Structure
-- Environment-based Configuration
-
----
-
-## 🌓 Interface
-
-* Light, dark and system themes, remembered in the browser
-* Grouped sidebar on desktop, drawer on phones
-* Design tokens and component rules are in `DESIGN.md`
-
----
-
-# 🛠️ Tech Stack
-
-## Frontend
-
-- React 19
-- Vite
-- Tailwind CSS
-- Axios
-- React Router DOM
-
-## Backend
-
-- Node.js
-- Express.js
-- PostgreSQL (Neon)
-- JWT Authentication
-- Multer
-- Cloudinary
-- Groq API
-- ClipDrop API
-
----
-
-# 📁 Project Structure
-
-```bash
-Zenith-AI/
-│
-├── client/        # React + Vite Frontend
-├── server/        # Express Backend API
-│
-└── README.md
-```
-
----
-
-# ⚙️ Environment Variables
-
-## Client (`client/.env`)
-
-```env
-VITE_API_URL=http://localhost:3000
-```
-
-## Server (`server/.env`)
-
-```env
-PORT=3000
-CLIENT_URL=http://localhost:5173
-
-JWT_SECRET=replace_with_a_long_random_secret
-
-DATABASE_URL=your_neon_database_url
-
-CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
-CLOUDINARY_API_KEY=your_cloudinary_api_key
-CLOUDINARY_API_SECRET=your_cloudinary_api_secret
-
-CLIPDROP_API_KEY=your_clipdrop_api_key
-
-GROQ_API_KEY=your_groq_api_key
-
-# Optional: long-document questions match by meaning
-CLOUDFLARE_ACCOUNT_ID=
-CLOUDFLARE_API_TOKEN=
-
-# Password reset emails (https://www.brevo.com)
-BREVO_API_KEY=your_brevo_api_key
-EMAIL_FROM=your_verified_sender@example.com
-```
-
----
-
-# 📦 Installation
-
-## Clone the Repository
-
-```bash
-git clone https://github.com/riddhi191203/Zenith-AI.git
-cd Zenith-AI
-```
-
-## Install Frontend Dependencies
-
-```bash
-cd client
-npm install
-```
-
-## Install Backend Dependencies
-
-```bash
-cd ../server
-npm install
-```
-
----
-
-# 🚀 Running Locally
-
-## Set up the database
-
-Copy `server/.env.example` to `server/.env` (and `client/.env.example` to `client/.env`), fill it in, then:
-
-```bash
-cd server
-npm run migrate
-```
-
-Schema changes live in `server/migrations/`. Each file runs once; `npm start` applies new ones automatically. `npm run dev` does not.
-
-## Start Backend Server
-
-```bash
-cd server
-npm run dev
-```
-
-## Start Frontend
-
-Open another terminal:
-
-```bash
-cd client
-npm run dev
-```
-
-Frontend will run on:
-
-```bash
-http://localhost:5173
-```
-
----
-
-# 🧭 Architecture
+# Zenith AI
+
+A full-stack AI workspace for writing, images, documents, slides, brand kits and multi-step workflows. One account, with everything you make kept together. All tools are free, within daily allowances.
+
+**Live app:** https://zenith-ai-seven.vercel.app
+**API:** https://zenith-ai-i6hc.onrender.com (free hosting, so the first request after a quiet spell can take a minute)
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+The screenshots show sample content, not real model output.
+
+| | |
+|---|---|
+| ![Workflow run](docs/screenshots/workflow.png) | ![Brand Studio](docs/screenshots/brand-studio.png) |
+| ![Presentation editor](docs/screenshots/presentations.png) | ![All work, grouped into projects](docs/screenshots/projects.png) |
+
+## What it does
+
+| Tool | What you get |
+|---|---|
+| Content Studio | Topic to titles, a streamed article, section rewrites and a cover. Markdown or PDF export |
+| Blog Titles | 1 to 15 title ideas for a topic |
+| Prompt Lab | A structured prompt from a plain idea, or a shorter version of one you have |
+| Social Studio | Instagram, LinkedIn and X posts, autosaved drafts, campaigns, a calendar, CSV and Markdown export. Nothing is published to any network |
+| Generate Images | Nine styles, four aspect ratios, help improving the description |
+| Presentations | Slides from a topic, a document or blank. Edit, reorder, add your images, export to PowerPoint or PDF |
+| Brand Studio | Name and tagline ideas, palettes with contrast checks, logo marks, a ZIP kit and a printable guide |
+| Remove Background | A transparent PNG from a photo |
+| Documents | Summary, key points and action items from a PDF, DOCX or TXT, answers with page or section references, and comparisons |
+| Review Resume | An estimated score, stronger bullet points and an optional job-description match |
+| Workflows | Chain article, titles, captions, image and export steps, run them on any topic, edit or redo each result |
+| Projects | Everything from every tool, searchable and grouped into named projects |
+| Community | Publish images and posts; like, save, comment and report |
+
+Light, dark and system themes, and layouts for desktop and phone.
+
+## How it is built
 
 ```
 React (Vite, Vercel)  →  Express API (Render)  →  Neon Postgres
@@ -212,7 +46,61 @@ React (Vite, Vercel)  →  Express API (Render)  →  Neon Postgres
                                    └─ Brevo         password reset email
 ```
 
-Prompts are built on the server and provider keys stay there.
+- **Front end:** React 19, Vite, Tailwind CSS 4, React Router
+- **Back end:** Node 22, Express 5, Postgres 17 with `pgvector`, Zod, JWT, Multer
+
+Things worth a look:
+
+- **One AI layer** (`server/services/ai/`): daily allowances, fallback between two models, rejection of cut-off replies and of the same request running twice.
+- **Document questions** combine Postgres full-text search with embeddings, and references come from stored passages so the model can't invent them.
+- **Safety:** every item query is limited to its owner, uploads are checked by content and size, and prompts and provider keys stay on the server.
+- **Tests** run the real server against an in-memory Postgres with faked providers, plus browser tests for each tool.
+
+## Limits
+
+- 20 AI text requests and 20 images per account, and 180 text requests for the whole app, in any 24 hours.
+- Images are stored at hard-to-guess but public links, and email addresses are not verified.
+- A workflow moves on to its next step only while its page is open.
+- The free image service is slow, sometimes busy, and adds a watermark.
+
+The full list is in [Security](docs/SECURITY.md).
+
+## Run it locally
+
+Needs Node 22, a Postgres database with `pgvector` (a Neon branch works) and keys for Groq and Cloudinary. The other services are optional.
+
+```bash
+git clone https://github.com/riddhi191203/Zenith-AI.git
+cd Zenith-AI
+
+cd server
+npm install
+cp .env.example .env     # fill it in
+npm run migrate
+npm run dev              # http://localhost:3000
+```
+
+In a second terminal:
+
+```bash
+cd client
+npm install
+cp .env.example .env
+npm run dev              # http://localhost:5173
+```
+
+Use a separate database for development, never the live one.
+
+## Tests
+
+```bash
+cd server && npm test
+cd client && npm test && npm run lint && npm run test:e2e
+```
+
+No database or API keys are needed. The first browser run needs `npx playwright install chromium`.
+
+## Documentation
 
 | Document | What is in it |
 |---|---|
@@ -222,107 +110,9 @@ Prompts are built on the server and provider keys stay there.
 | [AI integrations](docs/AI_INTEGRATIONS.md) | Models, allowances, document handling |
 | [Security](docs/SECURITY.md) | What is in place and the known gaps |
 | [Testing](docs/TESTING.md) | Suites and what they don't cover |
-| [Deployment](docs/DEPLOYMENT.md) | Environment, release and rollback |
+| [Deployment](docs/DEPLOYMENT.md) | Environment variables, release and rollback |
 | [Changelog](docs/CHANGELOG.md) | What changed |
 
-# 🛡️ Security
+## Licence and author
 
-- Passwords hashed with bcrypt; a password change or reset signs out other devices
-- Every private route checks the account on each request, and every item query is limited to its owner
-- Inputs validated with Zod; uploads checked by file content and size
-- Helmet headers, a CORS allow-list and errors without internal details
-- Uploaded resumes and images are deleted from the server after processing
-
-# ⚠️ Known Limitations
-
-- Sign-in tokens are kept in `localStorage`, because the app and API are on different sites
-- Images are stored at hard-to-guess but public Cloudinary links
-- Registration says when an email is already taken, and emails are not verified
-- Short-term rate limits are held in memory, so they reset when the server restarts
-- No admin screen, account deletion or profile pictures
-- A workflow moves on to its next step only while its page is open
-- The free image service is slow, sometimes busy, and adds its own watermark
-- The free Groq tier limits how long a resume and job description can be
-
-## Tests
-
-```bash
-cd server
-npm test
-cd ../client
-npm test
-npm run lint
-npm run test:e2e   # first time: npx playwright install chromium
-```
-
-They need no database or API keys. See [Testing](docs/TESTING.md).
-
----
-
-# 🖼️ AI Image Processing
-
-Zenith AI integrates multiple AI services for image processing:
-
-## ClipDrop API
-
-- Background Removal
-
-## Cloudinary
-
-- Image Uploads
-- CDN Image Storage
-
----
-
-# 📄 Resume Review System
-
-The Resume Review feature supports:
-
-- PDF Resume Upload
-- PDF Parsing
-- AI-powered Resume Feedback
-- Skill & Content Analysis
-
----
-
-# 🏗️ Production Build
-
-## Build Frontend
-
-```bash
-cd client
-npm run build
-```
-
-## Start Backend Production Server
-
-```bash
-cd server
-npm start
-```
-
----
-
-# ☁️ Deployment
-
-The API runs on Render (`render.yaml`) and the app on Vercel (`client/`). See [Deployment](docs/DEPLOYMENT.md) for the variables, the release steps and how to roll back.
-
----
-
-# 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome.
-
-Feel free to fork the repository and submit pull requests.
-
----
-
-# 📜 License
-
-This project is licensed under the [MIT License](LICENSE).
-
----
-
-# 👨‍💻 Author
-
-Developed by **Riddhi Jain** 🚀
+[MIT](LICENSE). Built by **Riddhi Jain**.

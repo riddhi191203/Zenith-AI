@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## Released 1 January 2027
 
 ### Added
 - Documents on architecture, the API, the database, security, testing and deployment.

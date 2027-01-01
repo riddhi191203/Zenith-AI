@@ -24,23 +24,21 @@ Build: `npm install`. Start: `npm start`, which applies new migrations first.
 
 **Vercel (`client/`)**: `VITE_API_URL`, the API's address.
 
-## Releasing the current work
+## Releasing
 
-The live app is at commit `a090dbf`. The branch `phase-1-ai-layer` holds everything since.
-
-What changes on release: the new tools and pages, daily allowances on text and images, a Content Security Policy, one new server dependency (`mammoth`) and two client ones (`pptxgenjs`, `jszip`). The hosted database already has migrations 001 to 014, so the start-up migration should report "Already up to date". Existing routes keep their paths; AI routes can now also answer 409 or 429.
+Released on 1 January 2027 at commit `1c7590e`; the version before it is `a090dbf`.
 
 Before pushing:
 
 1. Make a Neon backup branch of the database.
-2. Add the two `CLOUDFLARE_` variables in Render, if wanted.
+2. Add any new variables in Render and Vercel.
 3. Check that `CLIENT_URL` and `VITE_API_URL` point at each other's live address.
 4. Run all the tests in `TESTING.md`.
 
 Release:
 
-1. Merge the branch into `main` and push.
-2. Wait for both builds. Vercel usually finishes first, so new pages can show errors until Render is ready.
+1. Push `main`.
+2. Wait for both builds. Vercel can finish first, so new pages can show errors until Render is ready.
 3. Run `npm run smoke -- https://your-api.onrender.com`.
 4. With a test account: sign in, generate titles, open Projects and Community, upload a small text file, make a blank presentation, then delete what you made.
 5. Read the Render logs for errors.

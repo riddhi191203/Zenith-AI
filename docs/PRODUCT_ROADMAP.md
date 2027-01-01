@@ -83,7 +83,7 @@ Size: S, M, L, XL, relative to each other. Each phase starts with a short design
 
 ### Phase 1: AI layer and quota protection (M)
 
-**Status:** approved. The AI layer, limits, fallback, duplicate blocking and tag fix are built on branch `phase-1-ai-layer`, not yet deployed. Duplicates are blocked by a hash of the input, so no client change was needed. Prompts were left in place. The remaining audit items (orphaned covers, unused assets, footer year, accessibility findings, README drift, CSP and the index migration) were finished with Phase 2.
+**Status:** approved. The AI layer, limits, fallback, duplicate blocking and tag fix are built and released. Duplicates are blocked by a hash of the input, so no client change was needed. Prompts were left in place. The remaining audit items (orphaned covers, unused assets, footer year, accessibility findings, README drift, CSP and the index migration) were finished with Phase 2.
 
 - `services/ai/` with the current tasks moved into it; behaviour and endpoints unchanged.
 - Daily budgets per account and app-wide, stored in `ai_requests`; a clear "today's free limit is used up" message.
@@ -96,7 +96,7 @@ Size: S, M, L, XL, relative to each other. Each phase starts with a short design
 
 ### Phase 2: Workflow Studio (XL), the flagship
 
-**Status:** built and tested locally on the same branch, not deployed. Migrations 007 and 008 are applied to the hosted database. One run with the real models (without an image step) worked.
+**Status:** released. Migrations 007 and 008 are applied to the hosted database. One run with the real models (without an image step) worked.
 
 - Sequential steps: topic → article → titles → captions → image → export.
 - Step types declare what they take and produce, so invalid chains are rejected before running.
@@ -107,7 +107,7 @@ Size: S, M, L, XL, relative to each other. Each phase starts with a short design
 
 ### Phase 3: Social Studio (L)
 
-**Status:** built and tested locally, not deployed. Migration 009 is not applied to the hosted database. Drafts are grouped by a campaign name; linking them to projects is left to Phase 7.
+**Status:** released. Migration 009 is not applied to the hosted database. Drafts are grouped by a campaign name; linking them to projects is left to Phase 7.
 
 Captions and posts per platform, hashtags, variations, tone, short and long, article to posts, drafts with autosave, search, calendar with time zones, CSV and Markdown export. No publishing to social networks and no engagement figures. Ask for several variations in one call. Adds caption steps to workflows if Phase 2 shipped a simpler one.
 
@@ -115,9 +115,9 @@ Captions and posts per platform, hashtags, variations, tone, short and long, art
 
 Delivered in two parts.
 
-**4a status:** built and tested locally, not deployed. Migration 010 is applied to the hosted database. 4b (meaning search) is built and tested locally; migration 011 is applied.
+**4a status:** released. Migration 010 is applied to the hosted database. 4b (meaning search) is built and tested locally; migration 011 is applied.
 
-**Phase 5 status:** built and tested locally, not deployed. Migration 012 is applied to the hosted database. PDF text is read with the existing `pdf-parse` rather than `unpdf`.
+**Phase 5 status:** released. Migration 012 is applied to the hosted database. PDF text is read with the existing `pdf-parse` rather than `unpdf`.
 
 - **4a:** upload PDF, DOCX, TXT; extract text (`unpdf` and `mammoth`); summary, key points, action items, compare; questions answered from Postgres full-text search with page or section references.
 - **4b:** add `pgvector` and Cloudflare embeddings, combined with full-text search.
@@ -134,19 +134,19 @@ From a topic or a document: outline, editable slides, themes and layouts, reorde
 
 ### Phase 6: Brand Studio (M)
 
-**Status:** built and tested locally, not deployed. Migration 013 is applied to the hosted database.
+**Status:** released. Migration 013 is applied to the hosted database.
 
 Names, taglines, description, audience and personality from one structured call. Palettes, contrast checks, CSS variables and SVG logo marks generated in code. Brand kit export as a ZIP and a printable guide. No paid image service. Name suggestions are not trademark checks, and the screen says so.
 
 ### Phase 7: Projects and workspace (M)
 
-**Status:** built and tested locally, not deployed. Migration 014 is applied to the hosted database.
+**Status:** released. Migration 014 is applied to the hosted database.
 
 Folders for all item types, search and filter across the workspace, sort, recent activity from real data, ownership checks, no duplicates on retry.
 
 ### Phase 8: Design system pass (M)
 
-**Status:** done and tested locally, not deployed. No database change.
+**Status:** released. No database change.
 
 Consistency across the new pages, focus handling, dialogs, skeletons, both themes, `DESIGN.md` and `PRODUCT.md` updated. Most of the foundation already exists.
 
@@ -154,13 +154,13 @@ Consistency across the new pages, focus handling, dialogs, skeletons, both theme
 
 Cross-account tests for every new resource, quota and provider-outage tests, large-upload and double-submit tests, a manual end-to-end pass with test accounts on a separate database. Tests are written in each phase; this is the review.
 
-**Status:** reviewed and fixed locally, not deployed. No database change. Open: the manual pass against a separate database has not been done.
+**Status:** reviewed and released. No database change. Open: the manual pass against a separate database has not been done.
 
 ### Phase 10: Deployment and documentation (S)
 
 The documents listed in the brief, describing only what exists. Production rollout with your approval and a rollback plan.
 
-**Status:** documents and the release plan (`DEPLOYMENT.md`) are written. Not deployed.
+**Status:** documents and the release plan (`DEPLOYMENT.md`) are written. Released 1 January 2027.
 
 ## 7. Order and dependencies
 
