@@ -7,7 +7,7 @@ const Hero = () => (
     <div className="mx-auto max-w-6xl text-center">
       <h1 className="text-5xl font-semibold leading-none tracking-tight sm:text-7xl lg:text-8xl">Write, design and publish.</h1>
       <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-muted sm:text-lg">
-        Six AI tools and one private library: articles, titles, images, cut-outs, resume feedback and prompts.
+        AI tools for writing, images, documents, slides and brand kits, with your work kept private until you publish it.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link to="/ai" className="btn btn-primary h-12 px-6">

@@ -10,8 +10,8 @@ import { RowsSkeleton } from "../../components/Skeleton";
 import { Field } from "../../components/ToolWorkspace";
 import { formatDate } from "../../utils/creations";
 import { inputClass, toolOptions } from "../../utils/toolWorkspace";
+import { newKey } from "../../utils/newKey";
 
-const newKey = () => `b-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 const Brands = () => {
   const [brands, setBrands] = useState(null);
@@ -42,7 +42,7 @@ const Brands = () => {
     setBusy(name);
     try {
       const signature = JSON.stringify(body);
-      if (key.current.signature !== signature) key.current = { signature, key: newKey() };
+      if (key.current.signature !== signature) key.current = { signature, key: newKey("b") };
       const { data } = await api.post("/api/brands", { ...body, key: key.current.key });
       navigate(`/ai/brand/${data.id}`);
     } catch (createError) {

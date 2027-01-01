@@ -1,6 +1,6 @@
 import { expect, signUp, test } from "./helpers.js";
 
-test.use({ viewport: { width: 375, height: 700 } });
+test.use({ viewport: { width: 375, height: 700 }, extraHTTPHeaders: { "X-Forwarded-For": "10.9.9.3" } });
 
 test("theme choice persists, and is applied before the app loads", async ({ page }) => {
   await signUp(page, "Hana");
@@ -29,4 +29,13 @@ test("no page is wider than a phone screen", async ({ page }) => {
     );
     expect(tooWide, path).toBe(0);
   }
+});
+
+test("the phone menu takes focus, and Escape gives it back", async ({ page }) => {
+  await signUp(page, "Iris");
+  const menu = page.getByRole("button", { name: "Menu" });
+  await menu.press("Enter");
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Dashboard" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
 });

@@ -17,9 +17,13 @@
 - Workspace: named projects, an "All work" view across every tool and recent activity on the dashboard. Migration `014_folders.sql` (two tables and one view).
 - Grouped sidebar in place of the icon rail.
 - Content Security Policy on the frontend.
+- Colour chips for the newer tools, and links to them on the dashboard, landing page and footer.
+- Enter confirms in dialogs, and Social Studio shows an example before the first result.
 - Migrations `007_reset_token_index.sql` (one index) and `008_workflows.sql` (three new tables).
 
 ### Fixed
+- Opening the menu on a phone now moves focus into it.
+- The Like button's accessible name includes the number shown on it.
 - An editor that loaded twice could undo what had been typed in between.
 - Publishing again with an empty tag field no longer erases a post's tags.
 - A replaced cover image is removed from storage when nothing else uses it.

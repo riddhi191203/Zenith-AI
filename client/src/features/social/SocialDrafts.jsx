@@ -9,16 +9,10 @@ import { EmptyState, Page, PageHeader } from "../../components/Page";
 import { RowsSkeleton } from "../../components/Skeleton";
 import { inputClass } from "../../utils/toolWorkspace";
 import SocialNav from "./SocialNav";
-import { PLATFORMS, filterDrafts, formatWhen, newKey, toCsv, toMarkdown } from "./social";
+import { PLATFORMS, filterDrafts, formatWhen, toCsv, toMarkdown } from "./social";
 import { useDrafts } from "./useDrafts";
-
-const download = (name, type, text) => {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([text], { type }));
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(link.href);
-};
+import { download } from "../../utils/download";
+import { newKey } from "../../utils/newKey";
 
 const SocialDrafts = () => {
   const { drafts, error, load } = useDrafts();
@@ -40,7 +34,7 @@ const SocialDrafts = () => {
   const blank = async () => {
     setBusy(true);
     try {
-      const { data } = await api.post("/api/social/drafts", { key: newKey(), platform: filters.platform || "Instagram" });
+      const { data } = await api.post("/api/social/drafts", { key: newKey("p"), platform: filters.platform || "Instagram" });
       navigate(`/ai/social/drafts/${data.id}`);
     } catch (blankError) {
       toast.error(blankError.message);
@@ -108,10 +102,10 @@ const SocialDrafts = () => {
             <p role="status" className="meta mr-auto">
               {shown.length} of {drafts.length} {drafts.length === 1 ? "draft" : "drafts"}
             </p>
-            <button type="button" disabled={!shown.length} onClick={() => download("social-drafts.csv", "text/csv", toCsv(shown))} className="btn btn-secondary">
+            <button type="button" disabled={!shown.length} onClick={() => download("social-drafts.csv", new Blob([toCsv(shown)], { type: "text/csv" }))} className="btn btn-secondary">
               <Download className="h-4 w-4" /> CSV
             </button>
-            <button type="button" disabled={!shown.length} onClick={() => download("social-drafts.md", "text/markdown", toMarkdown(shown))} className="btn btn-secondary">
+            <button type="button" disabled={!shown.length} onClick={() => download("social-drafts.md", new Blob([toMarkdown(shown)], { type: "text/markdown" }))} className="btn btn-secondary">
               <Download className="h-4 w-4" /> Markdown
             </button>
           </div>

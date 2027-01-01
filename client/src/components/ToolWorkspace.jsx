@@ -127,7 +127,7 @@ export function OptionGroup({ options, value, onChange, getKey = (item) => item,
             key={key}
             aria-pressed={selected}
             onClick={() => onChange(item)}
-            className={`min-h-11 cursor-pointer rounded-lg border px-3 py-2 text-left text-sm transition-colors lg:min-h-9 ${
+            className={`min-h-11 cursor-pointer rounded-lg border px-3 py-2 text-left text-sm transition-colors lg:min-h-10 ${
               selected
                 ? "border-accent bg-accent-soft font-medium text-accent"
                 : "border-edge bg-surface text-muted hover:border-control hover:text-ink"

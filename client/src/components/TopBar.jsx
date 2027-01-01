@@ -40,8 +40,8 @@ const TopBar = () => {
           ref={input}
           type="search"
           maxLength={100}
-          aria-label="Search workspace"
-          placeholder="Search your history"
+          aria-label="Search library"
+          placeholder="Search your library"
           className="field border-edge px-10 shadow-soft"
         />
         <kbd aria-hidden="true" className="meta pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">

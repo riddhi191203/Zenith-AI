@@ -10,6 +10,7 @@ import { Field } from "../../components/ToolWorkspace";
 import { formatDate } from "../../utils/creations";
 import { inputClass } from "../../utils/toolWorkspace";
 import { toMarkdown } from "./export";
+import { download } from "../../utils/download";
 
 // The provider's limit is per minute, so a busy reply is worth waiting out once.
 const WAIT_MS = 60_000;
@@ -144,11 +145,8 @@ const View = ({ id }) => {
 
   const exportFile = () => {
     const { document, answers } = data;
-    const link = window.document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([toMarkdown(document.name, document.analysis, answers)], { type: "text/markdown" }));
-    link.download = `${document.name.replace(/\.\w+$/, "")}.md`;
-    link.click();
-    URL.revokeObjectURL(link.href);
+    const text = toMarkdown(document.name, document.analysis, answers);
+    download(`${document.name.replace(/\.\w+$/, "")}.md`, new Blob([text], { type: "text/markdown" }));
   };
 
   if (error || !data) {
@@ -195,7 +193,7 @@ const View = ({ id }) => {
         ) : (
           <div className="panel space-y-3 p-4 sm:p-5">
             <p className="text-sm">
-              Get a summary, key points and action items. This uses {left} of your daily AI {left === 1 ? "request" : "requests"}
+              Get a summary, key points and action items. This uses {left} of your daily AI requests
               {progress.total > 1 ? " and can take a few minutes. Keep this page open." : "."}
             </p>
             <button type="button" disabled={Boolean(busy)} onClick={analyse} className="btn btn-primary">

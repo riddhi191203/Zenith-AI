@@ -4,7 +4,7 @@ Read this before creating or changing any UI in `client/`.
 
 **Stack:** React 19 (JSX, not TypeScript), Vite, Tailwind v4, lucide-react. There is no Tailwind config file: tokens live in `@theme` in `client/src/index.css`, and that file is the source of truth for values.
 
-**Direction:** Porcelain. A light, airy workspace: soft blue wash, white rounded cards with soft depth, a sidebar with grouped, full names, ink for the current page and one blue for actions. Each tool has a chip colour (`bg-studio`, `bg-titles`, `bg-images`, `bg-cutout`, `bg-resume`, `bg-prompt`), used only behind its icon.
+**Direction:** Porcelain. A light, airy workspace: soft blue wash, white rounded cards with soft depth, a sidebar with grouped, full names, ink for the current page and one blue for actions. Each tool has a chip colour (`bg-studio`, `bg-titles`, `bg-images`, `bg-cutout`, `bg-resume`, `bg-prompt`, `bg-social`, `bg-slides`, `bg-brand`, `bg-documents`, `bg-workflows`), used only behind its icon. The list of tools, with icons and colours, is in `client/src/assets/assets.js`.
 
 ## 1. Fonts
 
@@ -42,7 +42,7 @@ The theme is Light, Dark or System (`client/src/lib/theme.js`); `client/index.ht
 
 ## 3. Surfaces
 
-`.panel` is a white card with a `line` border and `shadow-soft`. `shadow-float` is for dialogs, menus, drawer and toasts. `.wash` (the one gradient) sits at the top of the landing page, the closing card, the sign-in side panel and the 404 page. A tool's colour chip appears on its tile, its page title and the sign-in highlights. Disabled primary buttons turn grey. An empty state that is all a page shows is `boxed`.
+`.panel` is a white card with a `line` border and `shadow-soft`. `shadow-float` is for dialogs, menus, drawer and toasts. `.wash` (the one gradient) sits at the top of the landing page, the closing card, the sign-in side panel and the 404 page. A tool's colour chip appears on its tile or link, on its page titles and in the sign-in highlights. The dashboard and landing page show the six core tools as tiles and the rest as a compact row of buttons. Disabled primary buttons turn grey. An empty state that is all a page shows is `boxed`.
 
 **No blank areas.** An empty tool result shows a labelled example (`ExampleFrame` with a screen from `Screens.jsx`). Text results get a card filled with the tool colour and large white text, never an empty thumbnail (the one use of a tool colour beyond its icon chip). Pages use the full width up to 90rem.
 
@@ -101,9 +101,23 @@ Shared classes: `btn` with `btn-primary`, `btn-secondary`, `btn-ghost` or `btn-d
 | History row, image comparison, PDF export | `CreationItem.jsx`, `BeforeAfter.jsx`, `PrintButton.jsx` |
 | Brand, theme switch | `Brand.jsx`, `ThemeToggle.jsx` |
 
+Code that belongs to one feature lives in `client/src/features/<name>/`. Shared behaviour is in `client/src/utils/`:
+
+| Need | Helper |
+|---|---|
+| Save as the person types | `useAutosave.js` |
+| Save a file the browser made | `download.js` |
+| Recognise a repeated request | `newKey.js` |
+
 Add routes in `client/src/utils/navigation.js`. Notifications use `react-hot-toast`, icons `lucide-react`; don't add a second library for either. Use `<Field group>` around anything with more than one control. No pricing, plans or credits anywhere.
 
-## 8. Forbidden
+## 8. Dialogs and keyboard
+
+- Confirm anything that destroys work with `ConfirmDialog`. It is a native `<dialog>`: focus stays inside, Escape cancels, Enter in a field confirms.
+- When something opens, focus moves into it; when it closes, focus returns to what opened it.
+- Don't animate `visibility` on the way in: an element that is still hidden cannot take focus.
+
+## 9. Forbidden
 
 - Panels inside panels.
 - Rows of same-size icon cards, except the six `ToolTiles`. Elsewhere use a list, a table or buttons. (Cards for real content, such as projects and posts, are fine.)
@@ -113,10 +127,10 @@ Add routes in `client/src/utils/navigation.js`. Notifications use `react-hot-toa
 - Eyebrow labels or pill badges above headings.
 - Invented numbers or testimonials.
 
-## 9. Check before finishing UI work
+## 10. Check before finishing UI work
 
 1. Only the listed fonts, tokens, spacing and radii?
 2. Reused a shared class or component?
-3. Nothing from section 8?
+3. Nothing from section 9?
 4. Works at 320px, in both themes, with visible keyboard focus?
 5. `npm run lint` and `npm run build` pass, and the screen was viewed in a browser?

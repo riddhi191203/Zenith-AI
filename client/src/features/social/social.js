@@ -5,8 +5,6 @@ export const LIMITS = { Instagram: 2200, LinkedIn: 3000, X: 280 };
 // Counts emoji and other wide characters once. X itself weighs some of them double.
 export const length = (text) => [...text].length;
 
-export const newKey = () => `p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-
 const pad = (number) => String(number).padStart(2, "0");
 
 // A day and time as this device sees them. The server stores the exact moment.

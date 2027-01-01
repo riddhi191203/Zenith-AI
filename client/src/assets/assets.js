@@ -1,5 +1,5 @@
 import logo from "./favicon.svg";
-import { Layers, Hash, Image, Eraser, FileText, WandSparkles } from 'lucide-react'
+import { Eraser, FileSearch, FileText, Hash, Image, Layers, Megaphone, Palette, Presentation, WandSparkles, Workflow } from 'lucide-react'
 
 export const assets = {
     logo,
@@ -61,3 +61,14 @@ export const AiToolsData = [
         path: '/ai/prompt-lab'
     }
 ]
+
+// The tools added later. Listed more compactly than the six tiles, but with the same colour chips.
+export const NewerToolsData = [
+    { title: 'Social Studio', color: 'bg-social', short: 'Posts, drafts and a calendar', Icon: Megaphone, path: '/ai/social' },
+    { title: 'Presentations', color: 'bg-slides', short: 'Slides to PowerPoint or PDF', Icon: Presentation, path: '/ai/presentations' },
+    { title: 'Brand Studio', color: 'bg-brand', short: 'Names, colours and logo marks', Icon: Palette, path: '/ai/brand' },
+    { title: 'Documents', color: 'bg-documents', short: 'Summarise, question, compare', Icon: FileSearch, path: '/ai/documents' },
+    { title: 'Workflows', color: 'bg-workflows', short: 'Chain steps and run them', Icon: Workflow, path: '/ai/workflows' },
+]
+
+export const AllToolsData = [...AiToolsData, ...NewerToolsData]

@@ -11,8 +11,8 @@ import { Field } from "../../components/ToolWorkspace";
 import { formatDate } from "../../utils/creations";
 import { inputClass, toolOptions } from "../../utils/toolWorkspace";
 import { THEMES } from "./deck";
+import { newKey } from "../../utils/newKey";
 
-const newKey = () => `d-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 const Presentations = () => {
   const [decks, setDecks] = useState(null);
@@ -49,7 +49,7 @@ const Presentations = () => {
     setBusy(name);
     try {
       const signature = JSON.stringify(body);
-      if (key.current.signature !== signature) key.current = { signature, key: newKey() };
+      if (key.current.signature !== signature) key.current = { signature, key: newKey("d") };
       const { data } = await api.post("/api/presentations", { ...body, key: key.current.key });
       navigate(`/ai/presentations/${data.id}`);
     } catch (createError) {

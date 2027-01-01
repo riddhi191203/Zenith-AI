@@ -146,6 +146,8 @@ Folders for all item types, search and filter across the workspace, sort, recent
 
 ### Phase 8: Design system pass (M)
 
+**Status:** done and tested locally, not deployed. No database change.
+
 Consistency across the new pages, focus handling, dialogs, skeletons, both themes, `DESIGN.md` and `PRODUCT.md` updated. Most of the foundation already exists.
 
 ### Phase 9: Security and quality (M)

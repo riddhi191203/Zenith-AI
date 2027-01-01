@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { AiToolsData } from "../assets/assets";
+import { AllToolsData } from "../assets/assets";
 
 const widths = { narrow: "max-w-3xl", default: "max-w-7xl", wide: "max-w-[90rem]" };
 
@@ -22,7 +22,7 @@ export const BackLink = ({ to, children }) => (
 // On a tool's own page the title carries the same colour chip as its tile.
 export const PageHeader = ({ title, description, actions, children }) => {
   const { pathname } = useLocation();
-  const tool = AiToolsData.find((item) => item.path === pathname);
+  const tool = AllToolsData.find((item) => pathname === item.path || pathname.startsWith(`${item.path}/`));
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-4">

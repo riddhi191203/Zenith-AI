@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Github } from "lucide-react";
-import { AiToolsData } from "../assets/assets";
+import { AllToolsData } from "../assets/assets";
 
 const Footer = () => (
   <footer className="border-t border-line bg-surface px-4 pt-16 sm:px-12">
@@ -23,7 +23,7 @@ const Footer = () => (
         <nav aria-label="Footer tools" className="md:col-span-3">
           <h2 className="text-sm font-semibold">Tools</h2>
           <ul className="mt-2 text-sm text-muted">
-            {AiToolsData.map((tool) => (
+            {AllToolsData.map((tool) => (
               <li key={tool.path}>
                 <Link to={tool.path} className="inline-flex min-h-11 items-center hover:text-ink lg:min-h-9">
                   {tool.title}

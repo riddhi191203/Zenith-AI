@@ -161,3 +161,14 @@ export const Prompt = () => (
     </div>
   </div>
 );
+
+export const Social = () => (
+  <ul className="space-y-3 p-4">
+    {["Small habits save water. Fix one dripping tap this week.", "A bucket in the shower catches enough for your plants."].map((post) => (
+      <li key={post} className="rounded-lg border border-line p-4">
+        <p className="text-sm leading-6">{post}</p>
+        <p className="meta mt-2">#savewater #home</p>
+      </li>
+    ))}
+  </ul>
+);

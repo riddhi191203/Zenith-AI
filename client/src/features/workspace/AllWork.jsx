@@ -11,8 +11,8 @@ import { formatDate } from "../../utils/creations";
 import { inputClass } from "../../utils/toolWorkspace";
 import ProjectsNav from "./ProjectsNav";
 import { WORK, linkTo } from "./work";
+import { newKey } from "../../utils/newKey";
 
-const newKey = () => `f-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 const AllWork = () => {
   const [params, setParams] = useSearchParams();
@@ -85,7 +85,7 @@ const AllWork = () => {
   const create = async (event) => {
     event.preventDefault();
     // The same name keeps its key, so a double press makes one project.
-    if (key.current.name !== name) key.current = { name, key: newKey() };
+    if (key.current.name !== name) key.current = { name, key: newKey("f") };
     const made = await act(() => api.post("/api/workspace/folders", { name, key: key.current.key }));
     if (!made) return;
     setName("");
@@ -152,7 +152,7 @@ const AllWork = () => {
       ) : !items ? (
         <RowsSkeleton />
       ) : items.length === 0 ? (
-        <EmptyState icon={FolderOpen} title={filtered ? "Nothing matches" : "Nothing here yet"} description={filtered ? "Try another project, type or word." : "Things you make in any tool are listed here."} />
+        <EmptyState boxed icon={FolderOpen} title={filtered ? "Nothing matches" : "Nothing here yet"} description={filtered ? "Try another project, type or word." : "Things you make in any tool are listed here."} />
       ) : (
         <ul className="mt-4 border-t border-line">
           {items.map((item) => (

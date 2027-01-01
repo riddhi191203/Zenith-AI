@@ -34,11 +34,12 @@ const Sidebar = ({ sidebar, setSidebar }) => {
     </NavLink>
   );
 
+  // Visibility is animated only on closing. On opening it must change at once, so the links can take focus.
   return (
     <aside
       id="sidebar"
-      className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-line bg-sidebar transition-[translate,visibility] duration-200 lg:static lg:w-60 ${
-        sidebar ? "translate-x-0 max-lg:shadow-float" : "max-lg:invisible max-lg:-translate-x-full"
+      className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-line bg-sidebar duration-200 lg:static lg:w-60 ${
+        sidebar ? "translate-x-0 transition-[translate] max-lg:shadow-float" : "transition-[translate,visibility] max-lg:invisible max-lg:-translate-x-full"
       }`}
     >
       <div className="flex h-16 shrink-0 items-center px-5">

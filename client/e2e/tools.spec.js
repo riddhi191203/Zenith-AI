@@ -82,8 +82,8 @@ test("community: publish an image, then another person likes, saves and comments
   await other.goto("/ai/community");
   await expect(other.getByRole("heading", { name: "Paper boat" })).toBeVisible();
 
-  await other.getByRole("button", { name: /^Like \(0\)/ }).click();
-  await expect(other.getByRole("button", { name: /^Like \(1\)/ })).toHaveAttribute("aria-pressed", "true");
+  await other.getByRole("button", { name: /^0 likes\./ }).click();
+  await expect(other.getByRole("button", { name: /^1 like\./ })).toHaveAttribute("aria-pressed", "true");
   await expect(other.getByRole("button", { name: /^Save:/ })).toBeEnabled();
   await other.getByRole("button", { name: /^Save:/ }).click();
   await expect(other.getByRole("button", { name: /^Save:/ })).toHaveAttribute("aria-pressed", "true");

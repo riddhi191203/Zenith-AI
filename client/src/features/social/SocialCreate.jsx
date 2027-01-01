@@ -6,8 +6,10 @@ import api from "../../lib/api";
 import { Field, OptionGroup, ResultAction, ToolWorkspace } from "../../components/ToolWorkspace";
 import { copyToClipboard, inputClass, toolOptions } from "../../utils/toolWorkspace";
 import { useStoredState } from "../../utils/useStoredState";
+import { Social } from "../../components/Screens";
 import SocialNav from "./SocialNav";
-import { LIMITS, PLATFORMS, length, newKey } from "./social";
+import { LIMITS, PLATFORMS, length } from "./social";
+import { newKey } from "../../utils/newKey";
 
 const SOURCE_MAX = 6000;
 const lengths = [
@@ -74,7 +76,7 @@ const SocialCreate = () => {
       const { source, platform, count, length: size, tone, language } = work;
       const { data } = await api.post("/api/social/generate", { source, platform, count, length: size, tone, language });
       update({
-        result: { platform, hashtags: data.hashtags, chosen: [], posts: data.captions.map((text) => ({ text, key: newKey(), id: null })) },
+        result: { platform, hashtags: data.hashtags, chosen: [], posts: data.captions.map((text) => ({ text, key: newKey("p"), id: null })) },
       });
     } catch (generateError) {
       toast.error(generateError.message);
@@ -182,6 +184,7 @@ const SocialCreate = () => {
         icon: Megaphone,
         emptyTitle: "Your posts appear here",
         emptyDescription: "Nothing is sent to any social network.",
+        example: <Social />,
         content: result,
         children: result && (
           <div className="space-y-4">

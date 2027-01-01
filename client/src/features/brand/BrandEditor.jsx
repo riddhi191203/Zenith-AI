@@ -11,6 +11,7 @@ import { copyToClipboard, inputClass } from "../../utils/toolWorkspace";
 import { useAutosave } from "../../utils/useAutosave";
 import BrandGuide from "./BrandGuide";
 import { FONTS, MARKS, SCHEMES, checks, cssVariables, fontsUrl, kitFiles, markSvg, palette, svgUrl } from "./brand";
+import { download } from "../../utils/download";
 
 // A list edited as one line each.
 const Lines = ({ label, value, onChange }) => (
@@ -50,18 +51,15 @@ const Editor = ({ id }) => {
   const colors = palette(brand.color, brand.scheme);
   const fonts = FONTS[brand.fonts];
 
-  const download = async () => {
+  const exportZip = async () => {
     setZipping(true);
     try {
       // Downloaded only when someone exports.
       const { default: JSZip } = await import("jszip");
       const zip = new JSZip();
       for (const [path, text] of Object.entries(kitFiles(brand))) zip.file(path, text);
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(await zip.generateAsync({ type: "blob" }));
-      link.download = `${brand.name.replace(/[\\/:*?"<>|]+/g, " ").trim() || "brand"} brand kit.zip`;
-      link.click();
-      URL.revokeObjectURL(link.href);
+      const name = brand.name.replace(/[\\/:*?"<>|]+/g, " ").trim() || "brand";
+      download(`${name} brand kit.zip`, await zip.generateAsync({ type: "blob" }));
     } catch {
       toast.error("Couldn't make the ZIP file. Try again.");
     } finally {
@@ -76,7 +74,7 @@ const Editor = ({ id }) => {
       <BackLink to="/ai/brand">All brand kits</BackLink>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="mr-auto min-w-0 text-2xl font-semibold tracking-tight break-all lg:text-3xl">{brand.name || "Untitled brand"}</h1>
-        <button type="button" disabled={zipping} onClick={download} className="btn btn-primary">
+        <button type="button" disabled={zipping} onClick={exportZip} className="btn btn-primary">
           <Download className="h-4 w-4" /> {zipping ? "Preparing…" : "ZIP"}
         </button>
         <button type="button" onClick={() => setPrinting(true)} className="btn btn-secondary">

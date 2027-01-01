@@ -16,7 +16,7 @@ const AiTools = () => (
   <section id="tools" aria-labelledby="tools-heading" className="scroll-mt-16 px-4 py-24 sm:px-12 lg:py-32">
     <div className="mx-auto max-w-6xl">
       <h2 id="tools-heading" className="text-4xl font-semibold tracking-tight sm:text-6xl">
-        Six focused tools.
+        Focused tools.
         <br />
         <span className="text-muted">One workspace.</span>
       </h2>

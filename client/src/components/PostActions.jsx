@@ -30,7 +30,7 @@ const PostActions = ({ post, onChange }) => {
       <button
         type="button"
         disabled={busy}
-        aria-label={`Like (${post.like_count}): ${post.caption}`}
+        aria-label={`${post.like_count} ${post.like_count === 1 ? "like" : "likes"}. Like: ${post.caption}`}
         aria-pressed={post.liked}
         onClick={() => send("like", (data) => ({ liked: data.liked, like_count: data.like_count }))}
         className="btn btn-ghost px-3"

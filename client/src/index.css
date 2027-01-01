@@ -37,6 +37,11 @@
   --color-cutout: #c4571d;
   --color-resume: #c63468;
   --color-prompt: #1f74bd;
+  --color-social: #b0358c;
+  --color-slides: #8f6400;
+  --color-brand: #487320;
+  --color-documents: #55607f;
+  --color-workflows: #7a3e9d;
 
   /* Soft depth under panels. */
   --shadow-soft: 0 14px 34px -22px rgb(42 53 102 / 0.4), 0 1px 3px rgb(42 53 102 / 0.05);
