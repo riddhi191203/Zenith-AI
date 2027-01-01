@@ -1,6 +1,6 @@
 # Zenith AI: product roadmap
 
-Date: 1 January 2027. Status: **in progress**; each phase below says where it stands. Current state is in [PROJECT_AUDIT.md](PROJECT_AUDIT.md).
+Date: 1 January 2027. Status: **released**; each phase below says where it stands. Current state is in [PROJECT_AUDIT.md](PROJECT_AUDIT.md).
 
 ## 1. Goal
 
@@ -107,7 +107,7 @@ Size: S, M, L, XL, relative to each other. Each phase starts with a short design
 
 ### Phase 3: Social Studio (L)
 
-**Status:** released. Migration 009 is not applied to the hosted database. Drafts are grouped by a campaign name; linking them to projects is left to Phase 7.
+**Status:** released. Migration 009 is applied to the hosted database. Drafts are grouped by a campaign name; linking them to projects is left to Phase 7.
 
 Captions and posts per platform, hashtags, variations, tone, short and long, article to posts, drafts with autosave, search, calendar with time zones, CSV and Markdown export. No publishing to social networks and no engagement figures. Ask for several variations in one call. Adds caption steps to workflows if Phase 2 shipped a simpler one.
 
