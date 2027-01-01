@@ -8,7 +8,7 @@ export const assets = {
 export const AiToolsData = [
     {
         title: 'Content Studio',
-        color: 'bg-studio',
+        color: 'tone-studio',
         short: 'Topic to published article',
         description: 'From topic to finished article.',
         detail: 'Titles, a streamed article, section rewrites and a cover. Export as Markdown or PDF.',
@@ -17,7 +17,7 @@ export const AiToolsData = [
     },
     {
         title: 'Blog titles',
-        color: 'bg-titles',
+        color: 'tone-titles',
         short: 'Ten ideas for one topic',
         description: 'Ten title options to choose from.',
         detail: 'Five to fifteen ideas for one topic. Edit, replace or favourite any of them.',
@@ -26,7 +26,7 @@ export const AiToolsData = [
     },
     {
         title: 'Image generator',
-        color: 'bg-images',
+        color: 'tone-images',
         short: 'Covers from a description',
         description: 'Pictures from a text description.',
         detail: 'Nine styles and four aspect ratios, with help improving your prompt.',
@@ -35,7 +35,7 @@ export const AiToolsData = [
     },
     {
         title: 'Background remover',
-        color: 'bg-cutout',
+        color: 'tone-cutout',
         short: 'Clean transparent cut-outs',
         description: 'A transparent cut-out from any photo.',
         detail: 'Drop in a photo, compare before and after, and download a PNG.',
@@ -44,7 +44,7 @@ export const AiToolsData = [
     },
     {
         title: 'Resume review',
-        color: 'bg-resume',
+        color: 'tone-resume',
         short: 'Score and stronger bullets',
         description: 'ATS score, gaps and fixes.',
         detail: 'An estimated ATS score, stronger bullet points and an optional job-description match.',
@@ -53,7 +53,7 @@ export const AiToolsData = [
     },
     {
         title: 'Prompt Lab',
-        color: 'bg-prompt',
+        color: 'tone-prompt',
         short: 'Ideas into clear prompts',
         description: 'Write and shorten AI prompts.',
         detail: 'Turn a plain idea into a structured prompt, or shorten one to use fewer tokens.',
@@ -64,11 +64,11 @@ export const AiToolsData = [
 
 // The tools added later. Listed more compactly than the six tiles, but with the same colour chips.
 export const NewerToolsData = [
-    { title: 'Social Studio', color: 'bg-social', short: 'Posts, drafts and a calendar', Icon: Megaphone, path: '/ai/social' },
-    { title: 'Presentations', color: 'bg-slides', short: 'Slides to PowerPoint or PDF', Icon: Presentation, path: '/ai/presentations' },
-    { title: 'Brand Studio', color: 'bg-brand', short: 'Names, colours and logo marks', Icon: Palette, path: '/ai/brand' },
-    { title: 'Documents', color: 'bg-documents', short: 'Summarise, question, compare', Icon: FileSearch, path: '/ai/documents' },
-    { title: 'Workflows', color: 'bg-workflows', short: 'Chain steps and run them', Icon: Workflow, path: '/ai/workflows' },
+    { title: 'Social Studio', color: 'tone-social', short: 'Posts, drafts and a calendar', Icon: Megaphone, path: '/ai/social' },
+    { title: 'Presentations', color: 'tone-slides', short: 'Slides to PowerPoint or PDF', Icon: Presentation, path: '/ai/presentations' },
+    { title: 'Brand Studio', color: 'tone-brand', short: 'Names, colours and logo marks', Icon: Palette, path: '/ai/brand' },
+    { title: 'Documents', color: 'tone-documents', short: 'Summarise, question, compare', Icon: FileSearch, path: '/ai/documents' },
+    { title: 'Workflows', color: 'tone-workflows', short: 'Chain steps and run them', Icon: Workflow, path: '/ai/workflows' },
 ]
 
 export const AllToolsData = [...AiToolsData, ...NewerToolsData]

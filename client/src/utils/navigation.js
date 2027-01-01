@@ -37,6 +37,25 @@ export const navGroups = [
 
 export const navItems = navGroups.flatMap((section) => section.items);
 
+// The trail above a signed-in page: its group, the tool, then what is open inside it.
+const inside = {
+  "/ai/social/drafts": "Drafts",
+  "/ai/social/calendar": "Calendar",
+  "/ai/projects/all": "All work",
+};
+
+export const crumbs = (pathname) => {
+  for (const { group, items } of navGroups) {
+    const item = items.find(({ to }) => pathname === to || (to !== "/ai" && pathname.startsWith(`${to}/`)));
+    if (!item) continue;
+    const deeper = pathname !== item.to;
+    const trail = [...(group === "Home" ? [] : [{ label: group }]), { label: item.label, ...(deeper && { to: item.to }) }];
+    if (deeper) trail.push({ label: inside[pathname] || (pathname.endsWith("/new") ? "New" : "Details") });
+    return trail;
+  }
+  return [{ label: "Zenith AI" }];
+};
+
 // Browser tab title for a signed-in page.
 export const pageTitle = (pathname) => {
   const match = navItems.filter(({ to }) => pathname === to || (to !== "/ai" && pathname.startsWith(`${to}/`)))[0];

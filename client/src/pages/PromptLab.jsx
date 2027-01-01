@@ -7,6 +7,7 @@ import { Field, OptionGroup, ResultAction, ToolWorkspace } from "../components/T
 import { copyToClipboard, inputClass } from "../utils/toolWorkspace";
 import { downloadText } from "../utils/article";
 import { useStoredState } from "../utils/useStoredState";
+import { useIncoming } from "../utils/useIncoming";
 import { formatDate } from "../utils/creations";
 import { Prompt as PromptExample } from "../components/Screens";
 
@@ -35,6 +36,7 @@ const initial = { mode: "create", idea: "", tool: "", otherTool: "", kind: "deta
 
 const PromptLab = () => {
   const [state, update] = useStoredState("prompt-lab", initial);
+  useIncoming("idea", update);
   const [loading, setLoading] = useState(false);
 
   const [history, setHistory] = useState([]);
@@ -90,6 +92,7 @@ const PromptLab = () => {
 
   return (
     <ToolWorkspace
+      layout="compare"
       form={{
         title: "Prompt Lab",
         description: creating ? "Turn a plain idea into a clear prompt." : "Say the same thing in fewer tokens.",

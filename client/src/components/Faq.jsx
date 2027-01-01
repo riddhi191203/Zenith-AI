@@ -33,7 +33,7 @@ const Faq = () => (
     <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-16 px-4 pb-24 sm:px-12 lg:pb-32">
       <div className="mx-auto grid max-w-6xl items-start gap-8 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <h2 id="faq-heading" className="text-4xl font-semibold tracking-tight">
+          <h2 id="faq-heading" className="font-display text-3xl font-semibold tracking-tight">
             Questions
           </h2>
           <p className="mt-4 max-w-sm text-base leading-7 text-muted">How Zenith AI handles your work and files.</p>
@@ -53,11 +53,11 @@ const Faq = () => (
     </section>
 
     <section aria-labelledby="start-heading" className="px-4 pb-24 sm:px-12">
-      <div className="panel wash mx-auto max-w-6xl px-6 py-16 text-center lg:py-24">
-        <h2 id="start-heading" className="text-4xl font-semibold tracking-tight sm:text-6xl">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 rounded-2xl bg-accent-soft px-6 py-10 sm:px-10">
+        <h2 id="start-heading" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
           Start with one topic.
         </h2>
-        <Link to="/ai" className="btn btn-primary mt-8 h-12 px-6">
+        <Link to="/ai" className="btn btn-primary h-12 px-6">
           Start creating
         </Link>
       </div>

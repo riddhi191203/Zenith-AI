@@ -46,6 +46,9 @@ const StudioProjects = () => {
     }
   };
 
+  // Nothing to pick up: leave the room to the library.
+  if (!error && projects?.length === 0) return null;
+
   return (
     <section className="mt-8">
       <SectionHeader
@@ -62,8 +65,6 @@ const StudioProjects = () => {
         <LoadError onRetry={load} message={error} />
       ) : !projects ? (
         <RowsSkeleton rows={2} />
-      ) : projects.length === 0 ? (
-        <p className="py-6 text-sm text-muted">Work you start in Content Studio is saved here.</p>
       ) : (
         <ul>
           {(all ? projects : projects.slice(0, PREVIEW_COUNT)).map((project) => (
@@ -174,7 +175,7 @@ const Library = () => {
   };
 
   return (
-    <section className="mt-12">
+    <section className="mt-8">
       <SectionHeader
         title="Library"
         action={

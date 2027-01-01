@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createElement, useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { Play, RefreshCw } from "lucide-react";
+import { FileOutput, Hash, Image, Layers, Megaphone, Check, ChevronDown, CircleAlert, Play, RefreshCw } from "lucide-react";
 import api from "../../lib/api";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import LoadError from "../../components/LoadError";
@@ -9,7 +9,9 @@ import { BackLink, Page, PageHeader } from "../../components/Page";
 import { RowsSkeleton } from "../../components/Skeleton";
 import { formatDate } from "../../utils/creations";
 import { EditForm, StepResult } from "./StepResult";
-import { editable } from "./steps";
+import { editable, STEP_TONES } from "./steps";
+
+const STEP_ICONS = { article: Layers, titles: Hash, captions: Megaphone, image: Image, export: FileOutput };
 
 const LABELS = { article: "Article", titles: "Blog titles", captions: "Social captions", image: "Image", export: "Export" };
 // A step still "running" after this was cut short, and can be started again.
@@ -152,19 +154,23 @@ const RunView = ({ id }) => {
         </p>
       </PageHeader>
 
-      <ol className="mt-8 space-y-4">
+      <ol className="mt-6 space-y-6">
         {run.steps.map((step, index) => {
           const working = active === index || isRunning(step);
           const status = working ? "Running…" : step.status === "done" ? (step.edited ? "Done, edited" : "Done") : step.status === "failed" ? "Failed" : "Waiting";
           return (
-            <li key={step.id} aria-label={`Step ${index + 1}: ${LABELS[step.type]}`} aria-busy={working} className="panel space-y-4 p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
+            <li key={step.id} aria-label={`Step ${index + 1}: ${LABELS[step.type]}`} aria-busy={working} className={`panel relative space-y-4 p-4 sm:p-5 ${working ? "border-accent" : step.status === "failed" ? "border-danger" : ""}`}>
+              {index > 0 && <span aria-hidden="true" className={`absolute -top-6 left-8 h-6 w-px ${run.steps[index - 1].status === "done" ? "bg-accent" : "bg-control"}`} />}
+              <div className="flex flex-wrap items-center gap-3">
+                <span aria-hidden="true" className={`tool-chip h-8 w-8 ${STEP_TONES[step.type]}`}>
+                  {createElement(STEP_ICONS[step.type], { className: "h-4 w-4" })}
+                </span>
+                <div className="mr-auto">
                   <h2 className="text-sm font-semibold">
                     {index + 1}. {LABELS[step.type]}
                   </h2>
-                  <p className={`meta mt-1 flex items-center gap-2 ${step.status === "failed" && !working ? "text-danger" : ""}`}>
-                    {working && <span className="spinner text-accent" />}
+                  <p className={`mt-0.5 flex items-center gap-1.5 text-xs text-muted ${step.status === "failed" && !working ? "text-danger!" : step.status === "done" && !working ? "text-success!" : ""}`}>
+                    {working ? <span className="spinner text-accent" /> : step.status === "done" ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : step.status === "failed" ? <CircleAlert aria-hidden="true" className="h-3.5 w-3.5" /> : null}
                     {status}
                   </p>
                 </div>
@@ -192,7 +198,13 @@ const RunView = ({ id }) => {
                 (editing === index ? (
                   <EditForm type={step.type} output={step.output} busy={saving} onSave={(output) => saveEdit(index, output)} onCancel={() => setEditing(null)} />
                 ) : (
-                  <StepResult key={step.finished_at} type={step.type} output={step.output} />
+                  <details open className="group border-t border-line pt-1">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+                      <ChevronDown aria-hidden="true" className="h-4 w-4 transition-transform group-open:rotate-180" />
+                      Result
+                    </summary>
+                    <StepResult key={step.finished_at} type={step.type} output={step.output} />
+                  </details>
                 ))}
             </li>
           );

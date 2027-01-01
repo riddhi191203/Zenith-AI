@@ -8,6 +8,7 @@ import WritingOptions from "../components/WritingOptions";
 import { Field, OptionGroup, ResultAction, ToolWorkspace } from "../components/ToolWorkspace";
 import { copyToClipboard, inputClass, toolOptions } from "../utils/toolWorkspace";
 import { useStoredState } from "../utils/useStoredState";
+import { useIncoming } from "../utils/useIncoming";
 import { Titles as TitlesExample } from "../components/Screens";
 
 const initial = {
@@ -25,6 +26,7 @@ const initial = {
 
 const BlogTitles = () => {
   const [state, update] = useStoredState("blog-titles", initial);
+  useIncoming("topic", update);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 

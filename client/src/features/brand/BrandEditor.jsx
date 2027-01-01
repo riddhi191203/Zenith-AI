@@ -4,7 +4,7 @@ import toast from "react-hot-toast";
 import { Copy, Download, Printer } from "lucide-react";
 import api from "../../lib/api";
 import LoadError from "../../components/LoadError";
-import { BackLink, Page, SectionHeader } from "../../components/Page";
+import { BackLink, Page } from "../../components/Page";
 import { RowsSkeleton } from "../../components/Skeleton";
 import { Field } from "../../components/ToolWorkspace";
 import { copyToClipboard, inputClass } from "../../utils/toolWorkspace";
@@ -68,7 +68,7 @@ const Editor = ({ id }) => {
   };
 
   return (
-    <Page width="narrow">
+    <Page>
       {/* Only the two families in use are fetched. */}
       <link rel="stylesheet" href={fontsUrl(fonts)} />
       <BackLink to="/ai/brand">All brand kits</BackLink>
@@ -92,7 +92,15 @@ const Editor = ({ id }) => {
         )}
       </div>
 
-      <div className="mt-6 space-y-8">
+      <nav aria-label="Brand kit sections" className="tabs mt-4">
+        {[["words", "Name and words"], ["colours", "Colours"], ["type", "Logo and type"]].map(([id, label]) => (
+          <button key={id} type="button" className="tab" onClick={() => document.getElementById(`brand-${id}`).scrollIntoView({ block: "start" })}>
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      <div className="mt-6 space-y-10">
         <section aria-label="Preview" className="overflow-hidden rounded-xl border border-line p-6 sm:p-8" style={{ background: colors.background, color: colors.text, fontFamily: `"${fonts.body}", sans-serif` }}>
           <div className="flex flex-wrap items-center gap-4">
             <img src={svgUrl(markSvg(brand.mark, brand.name, colors))} alt="Logo mark" className="h-16 w-16" />
@@ -106,8 +114,9 @@ const Editor = ({ id }) => {
           <p className="mt-2 text-sm leading-6 break-words">{brand.description}</p>
         </section>
 
-        <section className="space-y-4">
-          <SectionHeader title="Name and words" />
+        <section id="brand-words" aria-labelledby="brand-words-title" className="grid gap-4 border-t border-line pt-6 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-8">
+          <h2 id="brand-words-title" className="font-display text-lg font-semibold">Name and words</h2>
+          <div className="min-w-0 space-y-4">
           <Field label="Name">
             <input maxLength={60} value={brand.name} onChange={(e) => change({ name: e.target.value })} className={inputClass} />
           </Field>
@@ -126,10 +135,12 @@ const Editor = ({ id }) => {
           <Lines label="Personality, one per line" value={brand.personality} onChange={(personality) => change({ personality })} />
           <Lines label="Voice: do" value={brand.voiceDo} onChange={(voiceDo) => change({ voiceDo })} />
           <Lines label="Voice: don't" value={brand.voiceDont} onChange={(voiceDont) => change({ voiceDont })} />
+          </div>
         </section>
 
-        <section className="space-y-4">
-          <SectionHeader title="Colours" />
+        <section id="brand-colours" aria-labelledby="brand-colours-title" className="grid gap-4 border-t border-line pt-6 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-8">
+          <h2 id="brand-colours-title" className="font-display text-lg font-semibold">Colours</h2>
+          <div className="min-w-0 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Main colour">
               <input type="color" value={brand.color} onChange={(e) => change({ color: e.target.value })} className="h-11 w-full cursor-pointer rounded-lg border border-edge bg-surface" />
@@ -173,10 +184,12 @@ const Editor = ({ id }) => {
           <button type="button" onClick={() => copyToClipboard(cssVariables(brand, colors), "CSS copied")} className="btn btn-secondary">
             <Copy className="h-4 w-4" /> Copy CSS variables
           </button>
+          </div>
         </section>
 
-        <section className="space-y-4">
-          <SectionHeader title="Logo and type" />
+        <section id="brand-type" aria-labelledby="brand-type-title" className="grid gap-4 border-t border-line pt-6 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-8">
+          <h2 id="brand-type-title" className="font-display text-lg font-semibold">Logo and type</h2>
+          <div className="min-w-0 space-y-4">
           <div role="group" aria-label="Logo mark" className="flex flex-wrap gap-3">
             {Object.entries(MARKS).map(([key, name]) => (
               <button key={key} type="button" aria-pressed={brand.mark === key} onClick={() => change({ mark: key })} className={`cursor-pointer rounded-lg border-2 bg-white p-3 ${brand.mark === key ? "border-accent" : "border-line"}`}>
@@ -195,6 +208,11 @@ const Editor = ({ id }) => {
               ))}
             </select>
           </Field>
+          <div aria-hidden="true" className="rounded-xl border border-line p-5 break-words">
+            <p className="text-4xl font-bold" style={{ fontFamily: `"${fonts.heading}", sans-serif` }}>{fonts.heading}</p>
+            <p className="mt-2 text-base leading-7" style={{ fontFamily: `"${fonts.body}", sans-serif` }}>{fonts.body}: Aa Bb Cc Dd Ee Ff Gg 0123456789</p>
+          </div>
+          </div>
         </section>
       </div>
 

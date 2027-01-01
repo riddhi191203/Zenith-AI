@@ -91,9 +91,12 @@ const Documents = () => {
           {documents.length === 0 ? (
             <p className="py-8 text-sm text-muted">No document matches.</p>
           ) : (
-            <ul className="mt-4 border-t border-line">
+            <ul className="panel mt-4 divide-y divide-line">
               {documents.map((item) => (
-                <li key={item.id} className="flex items-center gap-2 border-b border-line py-3">
+                <li key={item.id} className="flex items-center gap-3 py-2 pl-3 pr-1">
+                  <span aria-hidden="true" className="tool-chip tone-documents h-11 w-11 font-mono text-[10px] font-semibold uppercase">
+                    {item.kind}
+                  </span>
                   <Link to={`/ai/documents/${item.id}`} className="group min-w-0 flex-1">
                     <span className="line-clamp-1 text-sm font-medium break-all group-hover:text-accent">{item.name}</span>
                     <span className="meta block">

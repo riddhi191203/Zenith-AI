@@ -147,8 +147,8 @@ const Editor = ({ id }) => {
         )}
       </div>
 
-      <div className="mt-4 grid items-start gap-6 lg:grid-cols-12">
-        <nav aria-label="Slides" className="min-w-0 lg:col-span-2">
+      <div className="mt-4 grid items-start gap-6 lg:grid-cols-[10rem_minmax(0,1fr)_19rem]">
+        <nav aria-label="Slides" className="min-w-0">
           <ol className="flex gap-2 overflow-x-auto p-1 lg:max-h-[70vh] lg:flex-col lg:overflow-x-visible lg:overflow-y-auto">
             {deck.slides.map((item, i) => (
               <li key={item.id} className={`relative w-36 shrink-0 overflow-hidden rounded-md border-2 lg:w-full ${i === index ? "border-accent" : "border-line"}`}>
@@ -162,7 +162,7 @@ const Editor = ({ id }) => {
           </ol>
         </nav>
 
-        <div className="min-w-0 space-y-3 lg:col-span-6">
+        <div className="min-w-0 space-y-4 rounded-xl bg-hover p-3 sm:p-5">
           <div role="img" aria-label={`Preview of slide ${index + 1}: ${[slide.title, ...slide.bullets].filter(Boolean).join(". ")}`} className="overflow-hidden rounded-lg border border-line shadow-float">
             <DeckSlide slide={slide} theme={deck.theme} />
           </div>
@@ -185,7 +185,7 @@ const Editor = ({ id }) => {
           </div>
         </div>
 
-        <div className="panel min-w-0 space-y-4 p-4 lg:col-span-4">
+        <div className="panel min-w-0 space-y-4 p-4">
           <Field label="Layout">
             <select value={slide.layout} onChange={(e) => setSlide({ layout: e.target.value })} className={inputClass}>
               {Object.entries(LAYOUTS).map(([key, name]) => (

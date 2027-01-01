@@ -172,3 +172,58 @@ export const Social = () => (
     ))}
   </ul>
 );
+
+export const Deck = () => (
+  <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3 p-4 sm:grid-cols-[5.5rem_minmax(0,1fr)]">
+    <div className="space-y-2">
+      {["Saving water", "Start with leaks", "Catch the rain"].map((name, index) => (
+        <p key={name} className={`flex aspect-video items-center justify-center rounded-md border px-1 text-center text-[9px] leading-3 ${index ? "border-line text-muted" : "border-accent"}`}>
+          {name}
+        </p>
+      ))}
+    </div>
+    <div className="flex aspect-video flex-col items-center justify-center self-start rounded-lg border border-line p-4 text-center">
+      <p className="font-display text-xl font-semibold tracking-tight">Saving water</p>
+      <p className="mt-1 text-xs text-muted">Five changes that cost nothing</p>
+    </div>
+  </div>
+);
+
+export const BrandSheet = () => (
+  <div className="p-4 sm:p-6">
+    <p className="font-display text-3xl font-semibold tracking-tight">Rainkeep</p>
+    <p className="text-sm text-muted">Every drop counts</p>
+    <div className="mt-4 grid grid-cols-4 overflow-hidden rounded-lg">
+      {["#14532d", "#15803d", "#86efac", "#f0fdf4"].map((color) => (
+        <span key={color} className="h-16" style={{ background: color }} />
+      ))}
+    </div>
+    <p className="mt-4 font-display text-2xl">Aa Bb Cc 123</p>
+  </div>
+);
+
+export const Answer = () => (
+  <div className="space-y-3 p-4 text-sm leading-6 sm:p-6">
+    <p className="meta">garden-water-plan.docx</p>
+    <p className="ml-auto w-fit rounded-lg bg-accent-soft px-3 py-2">When is the tap due to be fixed?</p>
+    <div className="rounded-lg border border-line px-3 py-2">
+      <p>By Friday. The plan says the tap by the shed leaks and gives Friday as the deadline.</p>
+      <p className="meta mt-1">Source: part 1</p>
+    </div>
+  </div>
+);
+
+export const Chain = () => (
+  <ol className="p-4 sm:p-6">
+    {[["Article", "Done"], ["Blog titles", "Done"], ["Social captions", "Ready to run"]].map(([name, state], index) => (
+      <li key={name} className="relative flex items-center gap-3 pb-5 last:pb-0">
+        {index < 2 && <span className="absolute bottom-0 left-[13px] top-7 w-px bg-line" />}
+        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs ${index < 2 ? "border-accent bg-accent-soft text-accent" : "border-control text-muted"}`}>
+          {index < 2 ? <Check className="h-3.5 w-3.5" /> : index + 1}
+        </span>
+        <span className="text-sm font-medium">{name}</span>
+        <span className="meta ml-auto">{state}</span>
+      </li>
+    ))}
+  </ol>
+);

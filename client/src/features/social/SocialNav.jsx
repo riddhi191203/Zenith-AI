@@ -7,9 +7,9 @@ const views = [
 ];
 
 const SocialNav = () => (
-  <nav aria-label="Social Studio" className="mt-4 flex flex-wrap gap-2">
+  <nav aria-label="Social Studio" className="tabs mt-4">
     {views.map(([to, label]) => (
-      <NavLink key={to} to={to} end className={({ isActive }) => `btn ${isActive ? "btn-primary" : "btn-secondary"}`}>
+      <NavLink key={to} to={to} end className="tab">
         {label}
       </NavLink>
     ))}

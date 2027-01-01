@@ -6,7 +6,7 @@ import api from "../../lib/api";
 import LoadError from "../../components/LoadError";
 import { BackLink, Page, SectionHeader } from "../../components/Page";
 import { RowsSkeleton } from "../../components/Skeleton";
-import { Field } from "../../components/ToolWorkspace";
+import { Field, PaneTabs } from "../../components/ToolWorkspace";
 import { formatDate } from "../../utils/creations";
 import { inputClass } from "../../utils/toolWorkspace";
 import { toMarkdown } from "./export";
@@ -84,6 +84,7 @@ const View = ({ id }) => {
   const [waiting, setWaiting] = useState(false);
   const [question, setQuestion] = useState("");
   const [other, setOther] = useState("");
+  const [pane, setPane] = useState("form");
   const alive = useRef(true);
 
   const load = useCallback(async () => {
@@ -163,7 +164,7 @@ const View = ({ id }) => {
   const left = progress.total - progress.done;
 
   return (
-    <Page width="narrow">
+    <Page width="wide">
       <BackLink to="/ai/documents">All documents</BackLink>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -179,7 +180,10 @@ const View = ({ id }) => {
         )}
       </div>
 
-      <div className="mt-8 space-y-8">
+      <PaneTabs pane={pane} setPane={setPane} labels={["Document", "Assistant"]} />
+
+      <div className="mt-4 grid gap-5 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)] lg:items-start">
+        <div className={`panel min-w-0 space-y-6 p-4 sm:p-6 lg:block ${pane === "form" ? "" : "hidden"}`}>
         {analysis ? (
           <>
             <section>
@@ -191,7 +195,7 @@ const View = ({ id }) => {
             <p className="text-sm text-muted">Written by AI. Check important points against the document.</p>
           </>
         ) : (
-          <div className="panel space-y-3 p-4 sm:p-5">
+          <div className="space-y-3">
             <p className="text-sm">
               Get a summary, key points and action items. This uses {left} of your daily AI requests
               {progress.total > 1 ? " and can take a few minutes. Keep this page open." : "."}
@@ -206,6 +210,9 @@ const View = ({ id }) => {
           </div>
         )}
 
+        </div>
+
+        <aside aria-label="Assistant" className={`min-w-0 space-y-4 lg:block ${pane === "result" ? "" : "hidden"}`}>
         <form onSubmit={(e) => send(e, "ask", `/api/documents/${id}/ask`, { question })} className="panel space-y-3 p-4 sm:p-5">
           <Field label="Ask about this document">
             <input required minLength={3} maxLength={500} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="What is the deadline?" className={inputClass} />
@@ -243,6 +250,7 @@ const View = ({ id }) => {
             </ul>
           </section>
         )}
+        </aside>
       </div>
     </Page>
   );

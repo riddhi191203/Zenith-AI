@@ -1,8 +1,9 @@
 import { createElement, useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck, Eraser, FileText, Image, Layers, Mail, User } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck, Mail, User } from "lucide-react";
 import Brand from "../components/Brand";
+import { StudioArticle } from "../components/Screens";
 import PasswordInput from "../components/PasswordInput";
 import PasswordRules from "../components/PasswordRules";
 import ThemeToggle from "../components/ThemeToggle";
@@ -20,13 +21,6 @@ const modeCopy = {
   forgot: { title: "Reset password", tab: "Reset password", description: "We'll email you a link.", button: "Send reset link" },
   reset: { title: "New password", tab: "New password", description: "Choose a password you don't use elsewhere.", button: "Update password" },
 };
-
-const highlights = [
-  [Layers, "bg-studio", "Write", "Titles, a full article and a cover from one topic."],
-  [Image, "bg-images", "Design", "Images in nine styles and four aspect ratios."],
-  [Eraser, "bg-cutout", "Clean up", "Transparent cut-outs from your photos."],
-  [FileText, "bg-resume", "Review", "An estimated resume score with fixes."],
-];
 
 const Label = ({ id, text, children }) => (
   <div>
@@ -122,24 +116,19 @@ const AuthPage = () => {
 
   return (
     <main className="grid min-h-dvh bg-canvas lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)]">
-      <aside className="hidden flex-col justify-between gap-12 wash border-r border-line bg-surface p-12 lg:flex xl:p-16">
+      <aside className="hidden min-w-0 flex-col justify-between gap-10 overflow-hidden border-r border-line bg-accent-soft p-12 lg:flex xl:p-16">
         <Brand />
 
-        <div className="max-w-md">
-          <p className="text-balance text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">Write, design and publish.</p>
-          <ul className="mt-10 space-y-5">
-            {highlights.map(([icon, color, label, detail]) => (
-              <li key={label} className="flex items-start gap-4">
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white ${color}`}>
-                  {createElement(icon, { "aria-hidden": true, className: "h-5 w-5" })}
-                </span>
-                <span>
-                  <span className="block text-sm font-semibold">{label}</span>
-                  <span className="block text-sm leading-6 text-muted">{detail}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+        <div>
+          <p className="max-w-md text-balance font-display text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">
+            Write, design and publish in one place.
+          </p>
+          <figure className="mt-8 max-w-lg">
+            <div aria-hidden="true" inert className="max-h-80 overflow-hidden rounded-2xl border border-line bg-surface shadow-float">
+              <StudioArticle />
+            </div>
+            <figcaption className="meta mt-3">Example content.</figcaption>
+          </figure>
         </div>
 
         <p className="text-sm text-muted">Your work stays private until you publish it.</p>
@@ -158,8 +147,8 @@ const AuthPage = () => {
         </div>
 
         <div className="flex flex-1 items-center justify-center py-8">
-          <div className="panel w-full max-w-md p-6 sm:p-8">
-            <h1 className="text-3xl font-semibold tracking-tight">{copy.title}</h1>
+          <div className="w-full max-w-sm">
+            <h1 className="text-3xl font-semibold">{copy.title}</h1>
             <p className="mt-2 text-sm text-muted">{copy.description}</p>
 
             {error && (

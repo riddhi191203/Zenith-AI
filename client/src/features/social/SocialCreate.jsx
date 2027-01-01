@@ -6,6 +6,7 @@ import api from "../../lib/api";
 import { Field, OptionGroup, ResultAction, ToolWorkspace } from "../../components/ToolWorkspace";
 import { copyToClipboard, inputClass, toolOptions } from "../../utils/toolWorkspace";
 import { useStoredState } from "../../utils/useStoredState";
+import { useIncoming } from "../../utils/useIncoming";
 import { Social } from "../../components/Screens";
 import SocialNav from "./SocialNav";
 import { LIMITS, PLATFORMS, length } from "./social";
@@ -65,6 +66,7 @@ const SocialCreate = () => {
     campaign: "",
     result: null,
   });
+  useIncoming("source", update);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState("");
   const { result } = work;

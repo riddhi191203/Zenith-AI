@@ -5,11 +5,12 @@ import api from "../lib/api";
 import LoadError from "../components/LoadError";
 import PublishDialog from "../components/PublishDialog";
 import { Page, PageHeader } from "../components/Page";
-import { ExampleFrame, Field, OptionGroup, Progress } from "../components/ToolWorkspace";
+import { ExampleFrame, Field, OptionGroup, PaneTabs, Progress } from "../components/ToolWorkspace";
 import { inputClass, toolOptions } from "../utils/toolWorkspace";
 import { attachmentUrl, thumbnail } from "../utils/article";
 import sample from "../assets/sample_still.webp";
 import { useStoredState } from "../utils/useStoredState";
+import { useIncoming } from "../utils/useIncoming";
 
 const examples = [
   "A quiet reading corner by a rainy window",
@@ -71,7 +72,9 @@ const Gallery = ({ images, current, rendering, onSelect }) => (
 
 const GenerateImages = () => {
   const [state, update] = useStoredState("generate-images", initial);
+  useIncoming("description", update);
   const [loading, setLoading] = useState(false);
+  const [pane, setPane] = useState("form");
   const [enhancing, setEnhancing] = useState(false);
   const [dialog, setDialog] = useState("");
   const [images, setImages] = useState([]);
@@ -96,6 +99,7 @@ const GenerateImages = () => {
   const generate = async (event) => {
     event.preventDefault();
     setLoading(true);
+    setPane("result");
 
     try {
       const { data } = await api.post("/api/ai/generate-image", {
@@ -159,8 +163,10 @@ const GenerateImages = () => {
           actions={<span className="meta">{sizes[state.ratio]} px</span>}
         />
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-12">
-          <form onSubmit={generate} className="panel min-w-0 space-y-5 self-start p-5 sm:p-6 lg:col-span-5 xl:col-span-4">
+        <PaneTabs pane={pane} setPane={setPane} labels={["Prompt", "Canvas"]} />
+
+        <div className="mt-4 grid gap-5 lg:mt-6 lg:grid-cols-[23rem_minmax(0,1fr)] lg:items-start">
+          <form onSubmit={generate} className={`panel min-w-0 space-y-5 p-4 sm:p-5 lg:block ${pane === "form" ? "" : "hidden"}`}>
             <div>
               <Field label="Describe your image">
                 <textarea
@@ -231,7 +237,7 @@ const GenerateImages = () => {
             </button>
           </form>
 
-          <section aria-label="Image preview" aria-busy={loading} className="panel min-w-0 space-y-5 p-5 sm:p-6 lg:col-span-7 xl:col-span-8">
+          <section aria-label="Image preview" aria-busy={loading} className={`panel min-w-0 space-y-5 p-4 sm:p-6 lg:block ${pane === "result" ? "" : "hidden"}`}>
             <h2 className="sr-only">Preview</h2>
             {loading ? (
               <div className="min-h-80">

@@ -7,12 +7,10 @@ const steps = [
 const HowItWorks = () => (
   <section id="how" aria-labelledby="how-heading" className="scroll-mt-16 px-4 pb-24 sm:px-12 lg:pb-32">
     <div className="mx-auto max-w-6xl">
-      <h2 id="how-heading" className="text-4xl font-semibold tracking-tight sm:text-6xl">
-        From first note
-        <br />
-        <span className="text-muted">to final publish.</span>
+      <h2 id="how-heading" className="font-display text-3xl font-semibold tracking-tight sm:text-5xl">
+        From topic to published post
       </h2>
-      <ol className="mt-16 grid gap-12 lg:grid-cols-3 lg:gap-6">
+      <ol className="mt-12 grid gap-12 lg:grid-cols-3 lg:gap-6">
         {steps.map(([title, text, label, sample], index) => (
           <li key={title} className="flex flex-col">
             <h3 className="flex items-center gap-3 text-lg font-semibold tracking-tight">

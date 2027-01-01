@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createElement, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { ArrowDown, ArrowUp, Play, Trash2 } from "lucide-react";
+import { FileOutput, Hash, Image, Layers, Megaphone, ArrowDown, ArrowUp, Play, Trash2 } from "lucide-react";
 import api from "../../lib/api";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import LoadError from "../../components/LoadError";
@@ -10,7 +10,9 @@ import { RowsSkeleton } from "../../components/Skeleton";
 import { Field } from "../../components/ToolWorkspace";
 import { formatDate } from "../../utils/creations";
 import { inputClass } from "../../utils/toolWorkspace";
-import { STEP_FIELDS, exampleWorkflow, newId, sourcesFor } from "./steps";
+import { STEP_FIELDS, exampleWorkflow, newId, sourcesFor, STEP_TONES } from "./steps";
+
+const STEP_ICONS = { article: Layers, titles: Hash, captions: Megaphone, image: Image, export: FileOutput };
 
 const MAX_STEPS = 8;
 
@@ -152,7 +154,7 @@ const Editor = ({ id }) => {
   return (
     <Page>
       <BackLink to="/ai/workflows">All workflows</BackLink>
-      <h1 className="text-3xl font-semibold tracking-tight lg:text-4xl">{id ? "Edit workflow" : "New workflow"}</h1>
+      <h1 className="text-2xl font-semibold lg:text-[28px]">{id ? "Edit workflow" : "New workflow"}</h1>
 
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-12">
         <form onSubmit={save} className="min-w-0 space-y-4 lg:col-span-7">
@@ -167,14 +169,18 @@ const Editor = ({ id }) => {
             />
           </Field>
 
-          <ol className="space-y-4">
+          <ol className="space-y-8">
             {steps.map((step, index) => {
               const sources = sourcesFor(steps, index, types);
               const { label } = types[step.type];
               const valid = sources.some(([value]) => value === step.from);
               return (
-                <li key={step.id} aria-label={`Step ${index + 1}: ${label}`} className="panel space-y-4 p-4 sm:p-5">
+                <li key={step.id} aria-label={`Step ${index + 1}: ${label}`} className="panel relative space-y-4 p-4 sm:p-5">
+                  {index > 0 && <span aria-hidden="true" className="absolute -top-8 left-8 h-8 w-px bg-control" />}
                   <div className="flex items-center gap-2">
+                    <span aria-hidden="true" className={`tool-chip h-8 w-8 ${STEP_TONES[step.type]}`}>
+                      {createElement(STEP_ICONS[step.type], { className: "h-4 w-4" })}
+                    </span>
                     <h2 className="mr-auto text-sm font-semibold">
                       {index + 1}. {label}
                     </h2>

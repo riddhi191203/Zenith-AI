@@ -26,6 +26,9 @@ export const STEP_FIELDS = {
   export: [],
 };
 
+// The tool colour each kind of step carries.
+export const STEP_TONES = { article: "tone-studio", titles: "tone-titles", captions: "tone-social", image: "tone-images", export: "tone-documents" };
+
 // Images are redrawn, not edited.
 export const editable = (type) => ["article", "titles", "captions", "export"].includes(type);
 

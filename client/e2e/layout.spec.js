@@ -39,3 +39,23 @@ test("the phone menu takes focus, and Escape gives it back", async ({ page }) =>
   await page.keyboard.press("Escape");
   await expect(menu).toBeFocused();
 });
+
+
+test("the command menu finds pages, and the sidebar stays folded", async ({ page }) => {
+  // The sidebar only folds on desktop.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await signUp(page, "Noor");
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await page.keyboard.press("Control+k");
+  const search = page.getByRole("combobox", { name: "Search pages, actions and your work" });
+  await expect(search).toBeFocused();
+  await search.fill("brand stu");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/ai\/brand$/);
+
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
+  // Folded links keep their names.
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Dashboard" })).toBeVisible();
+});

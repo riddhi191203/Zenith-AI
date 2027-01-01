@@ -18,11 +18,11 @@ const RecentWork = () => {
 
   if (!items.length) return null;
   return (
-    <section className="panel p-4">
+    <section>
       <SectionHeader
         title="Recent activity"
         action={
-          <Link to="/ai/projects/all" className="text-sm text-accent">
+          <Link to="/ai/projects/all" className="-mb-2 inline-flex min-h-11 items-center text-sm font-medium text-accent">
             All work
           </Link>
         }

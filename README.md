@@ -13,6 +13,16 @@ The screenshots show sample content, not real model output.
 |---|---|
 | ![Workflow run](docs/screenshots/workflow.png) | ![Brand Studio](docs/screenshots/brand-studio.png) |
 | ![Presentation editor](docs/screenshots/presentations.png) | ![All work, grouped into projects](docs/screenshots/projects.png) |
+| ![Landing page](docs/screenshots/landing.png) | ![Dashboard in the dark theme](docs/screenshots/dashboard-dark.png) |
+
+## The workspace
+
+- A dashboard with one box to start an article, titles, an image, a social post or a prompt, and previews of your recent work.
+- A command menu (Ctrl+K or Cmd+K) to open any page, switch theme or find your work by title.
+- A sidebar that folds down to icons, and breadcrumbs for where you are.
+- On phones, tools with settings and results show one view at a time.
+
+The design rules are in [DESIGN.md](DESIGN.md).
 
 ## What it does
 

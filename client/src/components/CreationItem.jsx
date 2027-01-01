@@ -44,26 +44,38 @@ const CreationItem = ({ item, onDelete }) => (
   </div>
 );
 
+// A miniature of the thing itself: the picture, or the saved words on a sheet.
+const Preview = ({ item }) => {
+  if (item.type === "image") return <Thumb item={item} size={480} className="aspect-[4/3] w-full" />;
+
+  const words = excerpt(item.preview);
+  return (
+    <span aria-hidden="true" className={`tool-chip aspect-[4/3] w-full items-stretch! rounded-none! px-4 pt-4 ${typeColors[item.type] || typeColors.article}`}>
+      <span className="flex w-full flex-col gap-2 overflow-hidden rounded-t-md border border-b-0 border-line bg-surface p-3 text-left text-ink break-words">
+        {React.createElement(typeIcons[item.type] || typeIcons.article, { className: "h-4 w-4 shrink-0 text-(--tone)" })}
+        {item.type === "prompt" ? (
+          <span className="line-clamp-6 font-mono text-[11px] leading-4 text-muted">{words || item.prompt}</span>
+        ) : (
+          <>
+            <span className="line-clamp-2 font-display text-sm font-semibold leading-5">{item.prompt}</span>
+            <span className="line-clamp-4 text-[11px] leading-4 text-muted">{words}</span>
+          </>
+        )}
+      </span>
+    </span>
+  );
+};
+
 export const CreationCard = ({ item, onDelete }) => (
-  <div className="panel flex min-w-0 flex-col overflow-hidden transition-colors hover:border-muted">
+  <div className="panel flex min-w-0 flex-col overflow-hidden transition-colors hover:border-control">
     <Link to={`/ai/projects/${item.id}`} className="group flex flex-1 flex-col">
-      {item.type === "image" ? (
-        <Thumb item={item} size={480} className="aspect-[4/3] w-full" />
-      ) : (
-        <span
-          aria-hidden="true"
-          className={`flex aspect-[4/3] w-full flex-col justify-between gap-3 overflow-hidden p-4 text-white break-words ${typeColors[item.type] || typeColors.article}`}
-        >
-          {React.createElement(typeIcons[item.type] || typeIcons.article, { className: "h-6 w-6 shrink-0" })}
-          <span className="line-clamp-4 text-xl font-semibold leading-7 tracking-tight">{excerpt(item.preview) || item.prompt}</span>
-        </span>
-      )}
-      <span className="block px-3 pt-3 text-sm font-medium break-all group-hover:text-accent">
-        <span className="line-clamp-2">{item.prompt}</span>
+      <Preview item={item} />
+      <span className="block border-t border-line px-3 pt-3 text-sm font-medium break-all group-hover:text-accent">
+        <span className="line-clamp-1">{item.prompt}</span>
       </span>
     </Link>
-    <div className="flex items-center justify-between gap-2 pl-3 pr-1 pb-1">
-      <span className="meta">
+    <div className="flex min-h-9 items-center justify-between gap-2 pl-3 pr-1 pb-1">
+      <span className="text-xs text-muted">
         {typeLabels[item.type]} · {formatDate(item.created_at)}
       </span>
       {onDelete && <Delete item={item} onDelete={onDelete} />}

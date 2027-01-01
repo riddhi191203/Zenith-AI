@@ -28,12 +28,12 @@ export const PageHeader = ({ title, description, actions, children }) => {
     <header className="flex flex-wrap items-center justify-between gap-4">
       <div className="flex min-w-0 items-center gap-4">
         {tool && (
-          <span aria-hidden="true" className={`hidden h-12 w-12 shrink-0 items-center justify-center rounded-lg text-white sm:flex ${tool.color}`}>
-            <tool.Icon className="h-6 w-6" />
+          <span aria-hidden="true" className={`tool-chip hidden h-11 w-11 sm:flex ${tool.color}`}>
+            <tool.Icon className="h-5 w-5" />
           </span>
         )}
         <div className="min-w-0">
-          <h1 className="text-3xl font-semibold tracking-tight break-words lg:text-4xl">{title}</h1>
+          <h1 className="text-2xl font-semibold break-words lg:text-[28px]">{title}</h1>
           {description && <p className="mt-1 text-sm text-muted">{description}</p>}
           {children}
         </div>

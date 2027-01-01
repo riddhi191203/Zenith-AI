@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createElement, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { FolderOpen, Pencil, Plus, Trash2 } from "lucide-react";
@@ -154,9 +154,12 @@ const AllWork = () => {
       ) : items.length === 0 ? (
         <EmptyState boxed icon={FolderOpen} title={filtered ? "Nothing matches" : "Nothing here yet"} description={filtered ? "Try another project, type or word." : "Things you make in any tool are listed here."} />
       ) : (
-        <ul className="mt-4 border-t border-line">
+        <ul className="panel mt-4 divide-y divide-line">
           {items.map((item) => (
-            <li key={`${item.type}-${item.id}`} className="flex flex-wrap items-center gap-2 border-b border-line py-3">
+            <li key={`${item.type}-${item.id}`} className="flex flex-wrap items-center gap-3 px-3 py-2">
+              <span aria-hidden="true" className={`tool-chip h-9 w-9 ${WORK[item.type].tone}`}>
+                {createElement(WORK[item.type].Icon, { className: "h-4 w-4" })}
+              </span>
               <Link {...linkTo(item)} className="group min-w-0 flex-1 basis-60">
                 <span className="line-clamp-1 text-sm font-medium break-all group-hover:text-accent">{item.title || "Untitled"}</span>
                 <span className="meta block">

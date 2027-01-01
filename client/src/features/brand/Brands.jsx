@@ -109,17 +109,24 @@ const Brands = () => {
       ) : brands.length === 0 ? (
         <EmptyState icon={Palette} title="No brand kits yet" description="Your kits will be listed here." />
       ) : (
-        <ul className="mt-6 border-t border-line">
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {brands.map((brand) => (
-            <li key={brand.id} className="flex items-center gap-3 border-b border-line py-3">
-              <span aria-hidden="true" className="h-8 w-8 shrink-0 rounded-full border border-line" style={{ background: brand.color }} />
-              <Link to={`/ai/brand/${brand.id}`} className="group min-w-0 flex-1">
-                <span className="line-clamp-1 text-sm font-medium break-all group-hover:text-accent">{brand.name}</span>
-                <span className="meta block">{[brand.tagline, formatDate(brand.updated_at)].filter(Boolean).join(" · ")}</span>
+            <li key={brand.id} className="panel flex min-w-0 flex-col overflow-hidden">
+              <Link to={`/ai/brand/${brand.id}`} className="group flex flex-1 flex-col">
+                <span aria-hidden="true" className="flex h-24 items-end p-3" style={{ background: brand.color }}>
+                  <span className="rounded-md bg-surface px-2 py-1 font-display text-lg font-semibold leading-6 text-ink line-clamp-1 break-all">
+                    {brand.name}
+                  </span>
+                </span>
+                <span className="line-clamp-1 px-3 pt-3 text-sm font-medium break-all group-hover:text-accent">{brand.name}</span>
+                <span className="line-clamp-1 px-3 text-sm break-all text-muted">{brand.tagline}</span>
               </Link>
-              <button type="button" aria-label={`Delete brand kit: ${brand.name}`} title="Delete" onClick={() => setDoomed(brand)} className="btn btn-icon btn-ghost hover:text-danger">
-                <Trash2 className="h-4 w-4" />
-              </button>
+              <div className="flex items-center justify-between gap-2 pb-1 pl-3 pr-1">
+                <span className="text-xs text-muted">{formatDate(brand.updated_at)}</span>
+                <button type="button" aria-label={`Delete brand kit: ${brand.name}`} title="Delete" onClick={() => setDoomed(brand)} className="btn btn-icon btn-ghost hover:text-danger">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
             </li>
           ))}
         </ul>

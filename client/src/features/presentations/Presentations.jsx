@@ -144,20 +144,33 @@ const Presentations = () => {
       ) : decks.length === 0 ? (
         <EmptyState icon={Presentation} title="No presentations yet" description="Your decks will be listed here." />
       ) : (
-        <ul className="mt-6 border-t border-line">
-          {decks.map((deck) => (
-            <li key={deck.id} className="flex items-center gap-2 border-b border-line py-3">
-              <Link to={`/ai/presentations/${deck.id}`} className="group min-w-0 flex-1">
-                <span className="line-clamp-1 text-sm font-medium break-all group-hover:text-accent">{deck.title}</span>
-                <span className="meta block">
-                  {deck.count} {deck.count === 1 ? "slide" : "slides"} · {THEMES[deck.theme]?.name} · {formatDate(deck.updated_at)}
-                </span>
-              </Link>
-              <button type="button" aria-label={`Delete presentation: ${deck.title}`} title="Delete" onClick={() => setDoomed(deck)} className="btn btn-icon btn-ghost hover:text-danger">
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </li>
-          ))}
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {decks.map((deck) => {
+            const theme = THEMES[deck.theme] || THEMES.light;
+            return (
+              <li key={deck.id} className="panel flex min-w-0 flex-col overflow-hidden">
+                <Link to={`/ai/presentations/${deck.id}`} className="group flex flex-1 flex-col">
+                  <span
+                    aria-hidden="true"
+                    className="flex aspect-video flex-col items-center justify-center gap-3 border-b border-line p-4 text-center"
+                    style={{ background: `#${theme.background}`, color: `#${theme.text}` }}
+                  >
+                    <span className="line-clamp-3 font-display text-lg font-semibold leading-6 break-words">{deck.title}</span>
+                    <span className="h-1 w-10 shrink-0" style={{ background: `#${theme.accent}` }} />
+                  </span>
+                  <span className="line-clamp-1 px-3 pt-3 text-sm font-medium break-all group-hover:text-accent">{deck.title}</span>
+                </Link>
+                <div className="flex items-center justify-between gap-2 pb-1 pl-3 pr-1">
+                  <span className="text-xs text-muted">
+                    {deck.count} {deck.count === 1 ? "slide" : "slides"} · {theme.name} · {formatDate(deck.updated_at)}
+                  </span>
+                  <button type="button" aria-label={`Delete presentation: ${deck.title}`} title="Delete" onClick={() => setDoomed(deck)} className="btn btn-icon btn-ghost hover:text-danger">
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
 

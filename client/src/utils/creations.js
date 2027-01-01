@@ -19,12 +19,12 @@ export const typeIcons = {
 };
 
 export const typeColors = {
-  article: "bg-studio",
-  post: "bg-studio",
-  "blog-title": "bg-titles",
-  image: "bg-images",
-  "resume-review": "bg-resume",
-  prompt: "bg-prompt",
+  article: "tone-studio",
+  post: "tone-studio",
+  "blog-title": "tone-titles",
+  image: "tone-images",
+  "resume-review": "tone-resume",
+  prompt: "tone-prompt",
 };
 
 export const formatDate = (value) =>

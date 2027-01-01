@@ -74,9 +74,12 @@ const Workflows = () => {
           </button>
         </EmptyState>
       ) : (
-        <ul className="mt-6 border-t border-line">
+        <ul className="panel mt-6 divide-y divide-line">
           {workflows.map((item) => (
-            <li key={item.id} className="flex flex-wrap items-center gap-2 border-b border-line py-3">
+            <li key={item.id} className="flex flex-wrap items-center gap-3 py-3 pl-3 pr-2">
+              <span aria-hidden="true" className="tool-chip tone-workflows h-10 w-10">
+                <Workflow className="h-4 w-4" />
+              </span>
               <Link to={`/ai/workflows/${item.id}`} className="group min-w-0 flex-1 basis-60">
                 <span className="line-clamp-1 text-sm font-medium break-all group-hover:text-accent">{item.name}</span>
                 <span className="meta block">

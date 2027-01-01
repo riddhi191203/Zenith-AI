@@ -1,17 +1,38 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { Page, PageHeader } from "./Page";
 import { Check, Copy, Download, Upload } from "lucide-react";
 
-// A tool's heading, then its settings and its result as two cards; stacked below `lg`.
-export function ToolWorkspace({ form, result, nav }) {
-  const EmptyIcon = result.emptyIcon || result.icon;
-  const panel = useRef(null);
+// Below `lg` the settings and the result are two views, so neither is buried under the other.
+export function PaneTabs({ pane, setPane, labels = ["Settings", "Result"] }) {
+  return (
+    <div role="group" aria-label="View" className="mt-4 grid grid-cols-2 gap-1 rounded-lg bg-hover p-1 lg:hidden">
+      {["form", "result"].map((key, index) => (
+        <button
+          key={key}
+          type="button"
+          aria-pressed={pane === key}
+          onClick={() => setPane(key)}
+          className="min-h-11 cursor-pointer rounded-md text-sm text-muted aria-pressed:bg-surface aria-pressed:font-medium aria-pressed:text-ink aria-pressed:shadow-soft"
+        >
+          {labels[index]}
+        </button>
+      ))}
+    </div>
+  );
+}
 
-  // Stacked, the result is below the fold: bring it into view when work starts.
-  useEffect(() => {
-    if (!form.loading || window.matchMedia("(min-width: 1024px)").matches) return;
-    panel.current.scrollIntoView({ block: "nearest" });
-  }, [form.loading]);
+// A tool's heading, then its settings beside its result.
+// `layout`: "split" has a narrow settings column; "compare" gives long input and output equal room.
+export function ToolWorkspace({ form, result, nav, layout = "split" }) {
+  const EmptyIcon = result.emptyIcon || result.icon;
+  const [pane, setPane] = useState("form");
+  const [wasLoading, setWasLoading] = useState(false);
+
+  // Starting work shows where the result will appear.
+  if (Boolean(form.loading) !== wasLoading) {
+    setWasLoading(Boolean(form.loading));
+    if (form.loading) setPane("result");
+  }
 
   return (
     <Page width="wide">
@@ -19,17 +40,22 @@ export function ToolWorkspace({ form, result, nav }) {
         {nav}
       </PageHeader>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-12">
-        <form onSubmit={form.onSubmit} className="panel min-w-0 space-y-6 self-start p-5 sm:p-6 lg:col-span-5">
+      <PaneTabs pane={pane} setPane={setPane} />
+
+      <div className={`mt-4 grid gap-5 lg:mt-6 lg:items-start ${layout === "compare" ? "lg:grid-cols-2" : "lg:grid-cols-[23rem_minmax(0,1fr)]"}`}>
+        <form
+          onSubmit={form.onSubmit}
+          className={`panel min-w-0 space-y-5 p-4 sm:p-5 lg:block ${pane === "form" ? "" : "hidden"}`}
+        >
           {form.children}
-          <button disabled={form.loading || form.disabled} className="btn btn-primary h-12 w-full">
+          <button disabled={form.loading || form.disabled} className="btn btn-primary h-11 w-full">
             {form.loading && <span className="spinner" />}
             {form.loading ? form.loadingLabel || "Working…" : form.submitLabel}
           </button>
         </form>
 
-        <div ref={panel} aria-busy={form.loading} className="flex min-w-0 flex-col gap-6 lg:col-span-7">
-          <div className="panel flex flex-1 flex-col p-5 sm:p-6">
+        <div aria-busy={form.loading} className={`min-w-0 flex-col gap-5 lg:flex ${pane === "result" ? "flex" : "hidden"}`}>
+          <div className="panel flex min-h-[28rem] flex-col p-4 sm:p-6">
             <PanelHeader as="h2" title={result.title} description={result.description} action={result.action} />
 
             {form.loading ? (
@@ -39,7 +65,7 @@ export function ToolWorkspace({ form, result, nav }) {
                 {result.example}
               </ExampleFrame>
             ) : (
-              <div className="mt-6">{result.children}</div>
+              <div className="mt-5">{result.children}</div>
             )}
           </div>
 
@@ -94,7 +120,7 @@ export function PanelHeader({ title, description, action, as = "h1" }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
-        <Heading className="text-lg font-semibold tracking-tight">{title}</Heading>
+        <Heading className="text-base font-semibold">{title}</Heading>
         <p className="mt-1 text-sm text-muted">{description}</p>
       </div>
       {action}

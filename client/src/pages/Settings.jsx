@@ -20,12 +20,12 @@ const themes = [
 ];
 
 const Section = ({ title, description, children }) => (
-  <section className="panel space-y-4 p-5 sm:p-6">
+  <section className="grid gap-4 p-5 sm:p-6 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-8">
     <div>
-      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-      <p className="mt-1 text-sm text-muted">{description}</p>
+      <h2 className="text-base font-semibold">{title}</h2>
+      <p className="mt-1 text-sm break-words text-muted">{description}</p>
     </div>
-    <div className="min-w-0">{children}</div>
+    <div className="min-w-0 max-w-md">{children}</div>
   </section>
 );
 
@@ -71,13 +71,12 @@ const Settings = () => {
     setPasswords((current) => ({ ...current, [field]: event.target.value }));
 
   return (
-    <Page>
-      <div className="pb-8">
+    <Page width="narrow">
+      <div className="pb-6">
         <PageHeader title="Settings" description="Your profile, appearance and security." />
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <div className="space-y-6">
+      <div className="panel divide-y divide-line">
           <Section title="Profile" description="Shown on anything you publish.">
             <form onSubmit={saveName} className="space-y-4">
               <Field label="Name">
@@ -116,21 +115,6 @@ const Settings = () => {
             </div>
           </Section>
 
-          <Section title="Account" description={user?.email}>
-            <button
-              type="button"
-              onClick={() => {
-                logout();
-                navigate("/");
-              }}
-              className="btn btn-secondary"
-            >
-              <LogOut className="h-4 w-4" />
-              Sign out
-            </button>
-          </Section>
-        </div>
-
         <Section title="Password" description="Changing it signs out your other devices.">
           <form onSubmit={savePassword} className="space-y-4">
             <Field group label="Current password">
@@ -156,6 +140,19 @@ const Settings = () => {
             </button>
           </form>
         </Section>
+          <Section title="Account" description={user?.email}>
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                navigate("/");
+              }}
+              className="btn btn-secondary"
+            >
+              <LogOut className="h-4 w-4" />
+              Sign out
+            </button>
+          </Section>
       </div>
     </Page>
   );

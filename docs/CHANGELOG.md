@@ -1,5 +1,13 @@
 # Changelog
 
+## Redesign, 1 January 2027
+
+- New visual system for both themes: colours, type (Geist and Bricolage Grotesque), and a tone per tool.
+- Command menu (Ctrl or Cmd+K), collapsible sidebar, breadcrumbs and an account menu.
+- New dashboard, landing and sign-in pages; lists preview what they hold.
+- Documents show the file and the assistant side by side; phones switch between a tool's settings and result.
+- No API or database changes.
+
 ## Released 1 January 2027
 
 ### Added

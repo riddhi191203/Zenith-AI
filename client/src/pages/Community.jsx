@@ -7,7 +7,7 @@ import PostActions from "../components/PostActions";
 import { CardsSkeleton } from "../components/Skeleton";
 import { EmptyState, Page, PageHeader } from "../components/Page";
 import { OptionGroup } from "../components/ToolWorkspace";
-import { formatDate } from "../utils/creations";
+import { excerpt, formatDate } from "../utils/creations";
 import { thumbnail } from "../utils/article";
 import { inputClass, toolOptions } from "../utils/toolWorkspace";
 
@@ -33,7 +33,10 @@ const Card = ({ post, onChange, onTag }) => {
       className="block h-64 overflow-hidden border-b border-line hover:opacity-90"
     >
       {textTile ? (
-        <p className="line-clamp-6 p-6 text-2xl font-semibold tracking-tight break-words">{post.caption}</p>
+        <div className="h-full overflow-hidden p-5 break-words">
+          <p className="line-clamp-3 font-display text-xl font-semibold leading-7 tracking-tight">{post.caption}</p>
+          <p className="mt-3 line-clamp-5 text-sm leading-6 text-muted">{excerpt(post.content)}</p>
+        </div>
       ) : (
         <img
           src={thumbnail(post.type === "post" ? post.cover_url : post.content, 800)}

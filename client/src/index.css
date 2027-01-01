@@ -3,51 +3,52 @@
 
 /* Light values. The dark set below overrides the same names, so components never branch on theme. */
 @theme {
-  --font-sans: "Figtree", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-sans: "Geist", ui-sans-serif, sans-serif;
+  --font-display: "Bricolage Grotesque", "Geist", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
 
-  /* 90% canvas */
-  --color-canvas: #f7f8fc;
+  /* Surfaces, back to front. */
+  --color-canvas: #f7f8fa;
   --color-sidebar: #ffffff;
   --color-surface: #ffffff;
   --color-raised: #ffffff;
-  --color-hover: #eef1fb;
-  --color-line: #e6e9f3;
-  /* 9% ink */
-  --color-ink: #0f1222;
-  --color-muted: #5b6077;
-  /* 1% accent: links, active states, focus rings. `solid` is the filled button. */
-  --color-accent: #3350e8;
-  --color-accent-solid: #3d5afe;
-  --color-accent-hover: #2f47d9;
-  --color-accent-soft: #e9edff;
+  --color-hover: #f0f2f5;
+  --color-line: #e2e8f0;
+  --color-ink: #111827;
+  --color-muted: #56617a;
+  /* `accent` is text, icons and focus; `solid` is the filled button. */
+  --color-accent: #463bd9;
+  --color-accent-solid: #5145f5;
+  --color-accent-hover: #4135d8;
+  --color-accent-soft: #eeedfe;
   /* Borders that mark out a control. 3:1 against every surface; `line` is for dividers only. */
-  --color-control: #868ca3;
+  --color-control: #858da0;
   /* Chips and secondary buttons: their label identifies them, so the border can be quiet. */
-  --color-edge: #d6dae9;
+  --color-edge: #d3dae5;
 
-  /* Controls 12px, panels 18px. */
-  --radius-lg: 12px;
-  --radius-xl: 18px;
+  /* Controls 8px, panels 12px, previews and dialogs 16px. */
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
 
-  /* One chip colour per tool, always under a white icon. */
-  --color-studio: #3d5afe;
-  --color-titles: #7450e8;
-  --color-images: #0b8a82;
-  --color-cutout: #c4571d;
-  --color-resume: #c63468;
-  --color-prompt: #1f74bd;
-  --color-social: #b0358c;
-  --color-slides: #8f6400;
-  --color-brand: #487320;
-  --color-documents: #55607f;
-  --color-workflows: #7a3e9d;
+  /* One tone per tool: the icon's colour, over a faint tint of itself. */
+  --color-studio: #4b40e0;
+  --color-titles: #7c3fc9;
+  --color-images: #0a7a73;
+  --color-cutout: #b04d17;
+  --color-resume: #bd2d5e;
+  --color-prompt: #1b69a8;
+  --color-social: #a22d7f;
+  --color-slides: #805a00;
+  --color-brand: #3f6a19;
+  --color-documents: #4d5878;
+  --color-workflows: #6f3592;
 
-  /* Soft depth under panels. */
-  --shadow-soft: 0 14px 34px -22px rgb(42 53 102 / 0.4), 0 1px 3px rgb(42 53 102 / 0.05);
+  /* Panels sit flat on their border; only things that float cast a shadow. */
+  --shadow-soft: 0 1px 2px rgb(17 24 39 / 0.04);
+  --shadow-float: 0 16px 40px -12px rgb(17 24 39 / 0.22), 0 2px 8px rgb(17 24 39 / 0.06);
 
-  /* The only hard shadow: things that float above the page. */
-  --shadow-float: 0 16px 40px -12px rgb(16 26 61 / 0.25);
   /* States. Always paired with an icon or words, never colour alone. */
   --color-danger: #b3261e;
   --color-on-danger: #ffffff;
@@ -72,27 +73,38 @@
 
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --color-canvas: #0d0f1a;
-    --color-sidebar: #131623;
-    --color-surface: #161927;
-    --color-raised: #1e2233;
-    --color-hover: #1e2233;
-    --color-line: #272b3d;
-    --color-ink: #f3f4fa;
-    --color-muted: #a7abc0;
-    --color-accent: #8b9cff;
-    --color-accent-solid: #3d5afe;
-    --color-accent-hover: #3049e6;
-    --color-accent-soft: #222a52;
-    --color-control: #6e748e;
-    --color-edge: #3a3f57;
-    --shadow-float: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+    --color-canvas: #0b0d12;
+    --color-sidebar: #0f1218;
+    --color-surface: #12151d;
+    --color-raised: #191d27;
+    --color-hover: #1e2330;
+    --color-line: #252b37;
+    --color-ink: #f1f5f9;
+    --color-muted: #9ca6b6;
+    --color-accent: #a29aff;
+    --color-accent-solid: #5b4ef2;
+    --color-accent-hover: #4d40de;
+    --color-accent-soft: #1f1c45;
+    --color-control: #6b7488;
+    --color-edge: #323a4a;
+    --shadow-float: 0 16px 40px -12px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.03);
+    --color-studio: #a29aff;
+    --color-titles: #c39bf5;
+    --color-images: #4fd1c5;
+    --color-cutout: #f4a26b;
+    --color-resume: #f58bab;
+    --color-prompt: #74bdf2;
+    --color-social: #ee8fd0;
+    --color-slides: #e0b54a;
+    --color-brand: #9fd06a;
+    --color-documents: #aab6d6;
+    --color-workflows: #cd9bec;
     --color-danger: #f28b82;
     --color-on-danger: #1c0b0a;
     --color-success: #6fd39a;
     --color-warning: #e6b450;
     --color-overlay: #000000;
-    --shadow-soft: 0 14px 34px -22px rgb(0 0 0 / 0.8);
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3);
   }
 
   body {
@@ -108,6 +120,11 @@
 
   h1, h2, h3 {
     text-wrap: balance;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 
   /* Browser surfaces follow the theme too. */
@@ -217,15 +234,97 @@
       width: 40px;
     }
   }
-  /* The porcelain wash at the top of the landing page and the app. */
-  .wash {
-    background-image: linear-gradient(180deg, var(--color-accent-soft), transparent 340px);
+  /* A tool's identity: its tone on a faint tint of the same tone. Set `--tone` with a `tone-*` class. */
+  .tool-chip {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-lg);
+    color: var(--tone);
+    background: color-mix(in oklab, var(--tone) 11%, var(--color-surface));
+  }
+  .tone-studio { --tone: var(--color-studio); }
+  .tone-titles { --tone: var(--color-titles); }
+  .tone-images { --tone: var(--color-images); }
+  .tone-cutout { --tone: var(--color-cutout); }
+  .tone-resume { --tone: var(--color-resume); }
+  .tone-prompt { --tone: var(--color-prompt); }
+  .tone-social { --tone: var(--color-social); }
+  .tone-slides { --tone: var(--color-slides); }
+  .tone-brand { --tone: var(--color-brand); }
+  .tone-documents { --tone: var(--color-documents); }
+  .tone-workflows { --tone: var(--color-workflows); }
+
+  /* Views of one area (Library and All work; Create, Drafts and Calendar). */
+  .tabs {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .tab {
+    display: inline-flex;
+    min-height: 44px;
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-muted);
+    transition: color 150ms, border-color 150ms;
+  }
+  .tab:hover {
+    color: var(--color-ink);
+  }
+  .tab[aria-current="page"], .tab[aria-selected="true"] {
+    border-color: var(--color-accent);
+    color: var(--color-ink);
+  }
+  .tab:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* A menu row: command palette, account menu. */
+  .menu-item {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    cursor: pointer;
+    align-items: center;
+    gap: 12px;
+    border-radius: var(--radius-md);
+    padding-inline: 10px;
+    text-align: left;
+    font-size: 14px;
+  }
+  .menu-item:hover, .menu-item[aria-selected="true"] {
+    background: var(--color-hover);
+  }
+
+  /* A dialog that drops from the top, like a command palette. */
+  .kbd {
+    border: 1px solid var(--color-edge);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-muted);
   }
   .panel {
     box-shadow: var(--shadow-soft);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-xl);
     background: var(--color-surface);
+  }
+  a.panel {
+    transition: border-color 150ms;
+  }
+  a.panel:hover {
+    border-color: var(--color-control);
   }
   .field {
     width: 100%;

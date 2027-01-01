@@ -10,7 +10,7 @@ import { Page, PageHeader } from "../components/Page";
 import { StudioArticle } from "../components/Screens";
 import TitleCards from "../components/TitleCards";
 import WritingOptions from "../components/WritingOptions";
-import { ExampleFrame, Field, OptionGroup, Progress, ToggleRow } from "../components/ToolWorkspace";
+import { ExampleFrame, Field, OptionGroup, PaneTabs, Progress, ToggleRow } from "../components/ToolWorkspace";
 import { FileText } from "lucide-react";
 import { inputClass, toolOptions } from "../utils/toolWorkspace";
 import { thumbnail, withoutHeadingTitle } from "../utils/article";
@@ -68,6 +68,8 @@ const Step = ({ number, title, active, children }) => (
 const ContentStudio = () => {
   const [draft, update] = useStoredState("studio", newDraft());
   const [busy, setBusy] = useState("");
+  const [pane, setPane] = useState("form");
+  const [wasWriting, setWasWriting] = useState(false);
   const [live, setLive] = useState("");
   const [images, setImages] = useState(null);
   const [saveState, setSaveState] = useState("");
@@ -283,6 +285,12 @@ const ContentStudio = () => {
       setTab("article");
     });
 
+  // Writing shows where the article is appearing.
+  if (writing !== wasWriting) {
+    setWasWriting(writing);
+    if (writing) setPane("result");
+  }
+
   return (
     <Page width="wide">
       <PageHeader
@@ -299,8 +307,10 @@ const ContentStudio = () => {
         </p>
       </PageHeader>
 
-      <div className="mt-8 grid gap-8 xl:grid-cols-12">
-        <div className="panel min-w-0 self-start px-5 xl:col-span-4">
+      <PaneTabs pane={pane} setPane={setPane} labels={["Outline", "Article"]} />
+
+      <div className="mt-4 grid gap-5 lg:mt-6 lg:grid-cols-[23rem_minmax(0,1fr)] lg:items-start">
+        <div className={`panel min-w-0 px-4 sm:px-5 lg:block ${pane === "form" ? "" : "hidden"}`}>
           <Step number="1" title="Topic" active={next === "titles"}>
             <form onSubmit={getTitles} className="space-y-4">
               <Field label="What's it about?">
@@ -428,7 +438,7 @@ const ContentStudio = () => {
           )}
         </div>
 
-        <div className="min-w-0 xl:sticky xl:top-0 xl:col-span-8 xl:max-h-[calc(100dvh-4rem)] xl:self-start xl:overflow-y-auto">
+        <div className={`min-w-0 lg:sticky lg:top-0 lg:block lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto ${pane === "result" ? "" : "hidden"}`}>
           {writing ? (
             <div aria-busy="true">
               {live ? (
