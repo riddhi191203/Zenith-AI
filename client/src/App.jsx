@@ -20,6 +20,17 @@ const ReviewResume = lazy(() => import("./pages/ReviewResume"));
 const PromptLab = lazy(() => import("./pages/PromptLab"));
 const Community = lazy(() => import("./pages/Community"));
 const ContentStudio = lazy(() => import("./pages/ContentStudio"));
+const Workflows = lazy(() => import("./features/workflows/Workflows"));
+const WorkflowEditor = lazy(() => import("./features/workflows/WorkflowEditor"));
+const WorkflowRun = lazy(() => import("./features/workflows/WorkflowRun"));
+const SocialCreate = lazy(() => import("./features/social/SocialCreate"));
+const SocialDrafts = lazy(() => import("./features/social/SocialDrafts"));
+const SocialDraft = lazy(() => import("./features/social/SocialDraft"));
+const SocialCalendar = lazy(() => import("./features/social/SocialCalendar"));
+const Documents = lazy(() => import("./features/documents/Documents"));
+const DocumentView = lazy(() => import("./features/documents/DocumentView"));
+const Presentations = lazy(() => import("./features/presentations/Presentations"));
+const PresentationEditor = lazy(() => import("./features/presentations/PresentationEditor"));
 const Settings = lazy(() => import("./pages/Settings"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
 
@@ -35,6 +46,18 @@ const toolRoutes = [
   { path: "remove-background", element: <RemoveBackground /> },
   { path: "review-resume", element: <ReviewResume /> },
   { path: "prompt-lab", element: <PromptLab /> },
+  { path: "workflows", element: <Workflows /> },
+  { path: "workflows/new", element: <WorkflowEditor /> },
+  { path: "workflows/:id", element: <WorkflowEditor /> },
+  { path: "workflows/runs/:id", element: <WorkflowRun /> },
+  { path: "social", element: <SocialCreate /> },
+  { path: "social/drafts", element: <SocialDrafts /> },
+  { path: "social/drafts/:id", element: <SocialDraft /> },
+  { path: "social/calendar", element: <SocialCalendar /> },
+  { path: "documents", element: <Documents /> },
+  { path: "documents/:id", element: <DocumentView /> },
+  { path: "presentations", element: <Presentations /> },
+  { path: "presentations/:id", element: <PresentationEditor /> },
   { path: "community", element: <Community /> },
   { path: "community/:id", element: <Post /> },
   { path: "settings", element: <Settings /> },
@@ -73,7 +96,7 @@ const App = () => {
                 ))}
               </Route>
             </Route>
-            <Route path="*" element={<NotFound />} />
+            <Route path="*" element={<main><NotFound /></main>} />
           </Routes>
         </Suspense>
       </ErrorBoundary>

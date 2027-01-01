@@ -42,7 +42,53 @@ const writing = {
   language: optional("Language", 40),
 };
 
+const platform = z.enum(["Instagram", "LinkedIn", "X"], { error: "Choose a platform." });
+const socialDraft = {
+  platform,
+  campaign: z.string().trim().max(60, "Campaign is too long.").default(""),
+  body: z.string().max(5000, "Post is too long.").default(""),
+  scheduledAt: z.iso.datetime({ error: "Choose a valid date and time." }).nullable().default(null),
+};
+
+const theme = z.enum(["light", "dark", "warm", "forest"]);
+const slide = z.object({
+  id: z.string().regex(/^[a-z0-9-]{1,24}$/i),
+  layout: z.enum(["title", "bullets", "split", "image"]),
+  title: z.string().max(150, "Slide titles can have up to 150 characters."),
+  bullets: z.array(z.string().max(300, "A bullet can have up to 300 characters.")).max(8, "Use up to 8 bullets a slide."),
+  notes: z.string().max(2000, "Notes are too long.").default(""),
+  image: z.string().max(500).default(""),
+});
+
 export const schemas = {
+  newPresentation: z.object({
+    key: z.string().regex(/^[a-z0-9-]{8,60}$/i, "Invalid request."),
+    topic: z.string().trim().max(2000, "Topic is too long.").default(""),
+    documentId: z.coerce.number().int().positive().optional(),
+    slides: z.number().int().min(4).max(12).default(8),
+    theme: theme.default("light"),
+    tone: optional("Tone", 40),
+    audience: optional("Audience", 100),
+    language: optional("Language", 40),
+  }),
+  presentation: z.object({
+    title: text("Title", 150),
+    theme,
+    slides: z.array(slide).min(1, "Keep at least one slide.").max(30, "A deck can have up to 30 slides."),
+  }),
+  documentSearch: z.object({ q: z.string().trim().max(100).optional() }),
+  question: z.object({ question: text("Question", 500, 3) }),
+  compare: z.object({ otherId: z.coerce.number().int().positive() }),
+  socialGenerate: z.object({
+    source: text("Topic or article", 6000, 3),
+    platform,
+    count: z.number().int().min(1).max(5).default(3),
+    length: z.enum(["", "short", "long"]).default(""),
+    tone: optional("Tone", 40),
+    language: optional("Language", 40),
+  }),
+  socialDraft: z.object(socialDraft),
+  newSocialDraft: z.object({ ...socialDraft, key: z.string().regex(/^[a-z0-9-]{8,60}$/i, "Invalid request.") }),
   register: z.object({ name: text("Name", 80), email, password: newPassword }),
   // Old accounts may not meet today's rules, so sign-in only checks presence.
   login: z.object({ email, password: z.string({ error: "Password is required." }).min(1, "Password is required.").max(200) }),
@@ -117,6 +163,9 @@ export const schemas = {
     sort: z.enum(["newest", "oldest"]).default("newest"),
     page: z.coerce.number().int().min(1).max(500).default(1),
   }),
+  // Steps are checked in services/workflows/steps.js.
+  workflow: z.object({ name: text("Name", 120), steps: z.array(z.unknown(), { error: "Add at least one step." }) }),
+  run: z.object({ input: text("Topic", 300), key: z.string().regex(/^[a-z0-9-]{8,60}$/i, "Invalid request.") }),
   // Unknown fields are dropped, so a project only ever holds studio fields.
   project: z.object({
     status: z.enum(["draft", "complete"]).default("draft"),

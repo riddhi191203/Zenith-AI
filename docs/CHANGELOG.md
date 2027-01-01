@@ -1,0 +1,26 @@
+# Changelog
+
+## Unreleased
+
+### Added
+- AI service layer (`server/services/ai/`).
+- Daily limits on AI text requests, per account and for the whole app.
+- Fallback between two Groq models; titles, prompt improving and section rewrites use the smaller one.
+- Identical AI requests can no longer run at the same time.
+- Migration `006_ai_requests.sql` (one new table).
+- Workflow Studio: build, run, edit, duplicate and delete multi-step workflows, with run history and Markdown export.
+- Social Studio: post variations and hashtags, autosaved drafts, campaigns, search and filters, calendar, CSV and Markdown export. Migration `009_social_drafts.sql` (one new table).
+- Documents: PDF, DOCX and TXT upload, summary, key points, action items, questions with references, comparison, search and Markdown export. Migration `010_documents.sql` (three new tables). New dependency: `mammoth`.
+- Questions on long documents match by meaning as well as words. Migration `011_document_embeddings.sql` (`pgvector` and one column).
+- Presentations: slides from a topic or document, editing, themes, layouts, images from the library, PowerPoint and PDF export. Migration `012_presentations.sql` (one new table). New dependency: `pptxgenjs`. The Content Security Policy now lets the app read images from Cloudinary.
+- Grouped sidebar in place of the icon rail.
+- Content Security Policy on the frontend.
+- Migrations `007_reset_token_index.sql` (one index) and `008_workflows.sql` (three new tables).
+
+### Fixed
+- Publishing again with an empty tag field no longer erases a post's tags.
+- A replaced cover image is removed from storage when nothing else uses it.
+- The footer year is current, and the accessibility findings from the audit are fixed.
+
+### Removed
+- Image and icon files that nothing used.

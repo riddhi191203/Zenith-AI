@@ -1,4 +1,5 @@
 import sql from "../configs/db.js";
+import { removeUnusedImages } from "../services/images.js";
 import { HttpError } from "../utils/http.js";
 import { parse, schemas } from "../utils/validate.js";
 
@@ -8,6 +9,8 @@ export const savePost = async (req, res) => {
   // Only images we generated, so nobody can publish an arbitrary link.
   const ownImages = `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/`;
   if (coverUrl && !coverUrl.startsWith(ownImages)) throw new HttpError(400, "Invalid cover image");
+
+  const [before] = id ? await sql`SELECT cover_url FROM creations WHERE id = ${id} AND user_id = ${req.userId}` : [];
 
   // Saving a reopened project updates its post. A deleted post is simply created again.
   let [saved] = id
@@ -26,6 +29,8 @@ export const savePost = async (req, res) => {
       RETURNING id
     `;
   }
+
+  if (before && before.cover_url !== (coverUrl || null)) await removeUnusedImages([before.cover_url]);
 
   res.json({ success: true, id: Number(saved.id), message: publish ? "Post published" : "Post saved" });
 };
@@ -57,7 +62,7 @@ export const setPublish = async (req, res) => {
   const [creation] = await sql`
     UPDATE creations SET publish = ${publish},
       caption = COALESCE(${caption || null}::text, caption),
-      tags = COALESCE(${tags || null}::text[], tags),
+      tags = COALESCE(${tags?.length ? tags : null}::text[], tags),
       published_at = CASE WHEN ${publish}::boolean THEN COALESCE(published_at, NOW()) ELSE published_at END
     WHERE id = ${id} AND user_id = ${req.userId} AND type IN ('image', 'post')
     RETURNING id

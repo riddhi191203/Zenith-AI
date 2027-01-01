@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert";
 import { register } from "node:module";
 import { PGlite } from "@electric-sql/pglite";
+import { vector } from "@electric-sql/pglite-pgvector";
 import { migrate } from "../utils/migrate.js";
 
 const fake = (body) => `data:text/javascript,${encodeURIComponent(body)}`;
@@ -21,9 +22,14 @@ register(fake(`
 
 const PORT = 3987;
 const BASE = `http://localhost:${PORT}`;
-Object.assign(process.env, { PORT: String(PORT), JWT_SECRET: "test-secret", CLOUDINARY_CLOUD_NAME: "test" });
+Object.assign(process.env, { PORT: String(PORT), JWT_SECRET: "test-secret",
+  // Never the real one from .env.
+  CLOUDFLARE_API_TOKEN: "", CLOUDINARY_CLOUD_NAME: "test" });
+// High enough to stay out of the way; the limit tests lower them.
+const roomy = { AI_DAILY_LIMIT_PER_USER: "1000", AI_DAILY_LIMIT: "100000" };
+Object.assign(process.env, roomy, { GROQ_MODEL: "big-model", GROQ_LIGHT_MODEL: "small-model" });
 
-const pg = new PGlite();
+const pg = new PGlite({ extensions: { vector } });
 const run = async (text, values = []) => (await pg.query(text, values)).rows;
 await migrate(run);
 globalThis.db = (strings, values) => run(strings.reduce((text, part, i) => `${text}$${i}${part}`), values);
@@ -31,8 +37,11 @@ globalThis.db = (strings, values) => run(strings.reduce((text, part, i) => `${te
 let finish = "stop";
 let lastRequest;
 let reply = "Text";
+// Lets a test refuse or delay the model.
+let intercept;
 globalThis.ai = async (options) => {
   lastRequest = options;
+  await intercept?.(options);
   if (!options.stream) return { choices: [{ finish_reason: finish, message: { content: reply } }] };
   return (async function* () {
     yield { choices: [{ delta: { content: "Hello" } }] };
@@ -475,6 +484,130 @@ test("every private route refuses visitors and forged tokens", async () => {
       }
     }
   }
+});
+
+// Each call arrives from its own address, so the per-network limit doesn't apply here.
+let address = 0;
+const ask = (token, body = { topic: "t", draft: true }, path = "generate-blog-title") => {
+  address += 1;
+  return call("POST", `/api/ai/${path}`, body, token, { "X-Forwarded-For": `10.1.${Math.floor(address / 250)}.${address % 250}` });
+};
+const requests = (user) => run("SELECT task, status, model FROM ai_requests WHERE user_id = $1 ORDER BY id", [user.user.id]);
+const refuse = (status, only) => (options) => {
+  if (!only || options.model === only) throw Object.assign(new Error("refused"), { status });
+};
+
+test("light work and heavy work go to different models", async () => {
+  const kim = await signUp("ai-kim");
+  await ask(kim.token);
+  assert.equal(lastRequest.model, "small-model");
+  await ask(kim.token, { topic: "t", draft: true, stream: false }, "generate-article");
+  assert.equal(lastRequest.model, "big-model");
+  assert.deepEqual(await requests(kim), [
+    { task: "titles", status: "ok", model: "small-model" },
+    { task: "article", status: "ok", model: "big-model" },
+  ]);
+});
+
+test("a busy model is replaced by the other one, and a bad request is not retried", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const lee = await signUp("ai-lee");
+  const tried = [];
+
+  intercept = (options) => {
+    tried.push(options.model);
+    refuse(429, "small-model")(options);
+  };
+  assert.equal((await ask(lee.token)).status, 200);
+  assert.deepEqual(tried.splice(0), ["small-model", "big-model"]);
+
+  intercept = (options) => {
+    tried.push(options.model);
+    refuse(400)(options);
+  };
+  assert.equal((await ask(lee.token)).status, 502);
+  assert.deepEqual(tried.splice(0), ["small-model"]);
+
+  intercept = refuse(429);
+  const busy = await ask(lee.token);
+  assert.deepEqual([busy.status, busy.body.success], [429, false]);
+  intercept = undefined;
+  assert.deepEqual((await requests(lee)).map((row) => row.status), ["ok", "failed", "failed"]);
+});
+
+test("each account and the whole app have a daily limit", async (t) => {
+  t.mock.method(console, "error", () => {});
+  t.after(() => Object.assign(process.env, roomy));
+  await run("DELETE FROM ai_requests");
+  process.env.AI_DAILY_LIMIT_PER_USER = "2";
+  const max = await signUp("ai-max");
+  const ned = await signUp("ai-ned");
+
+  intercept = refuse(503);
+  assert.equal((await ask(max.token)).status, 502);
+  intercept = undefined;
+  // A provider failure is not charged, but a cut-off reply is.
+  assert.equal((await ask(max.token)).status, 200);
+  finish = "length";
+  assert.equal((await ask(max.token)).status, 502);
+  finish = "stop";
+
+  const over = await ask(max.token);
+  assert.equal(over.status, 429);
+  assert.match(over.body.message, /used your 2 free AI requests.*in about 24 hours/);
+  assert.equal((await ask(ned.token)).status, 200);
+
+  process.env.AI_DAILY_LIMIT = "3";
+  assert.match((await ask(ned.token)).body.message, /Zenith AI has used/);
+
+  Object.assign(process.env, roomy, { AI_DAILY_LIMIT_PER_USER: "2" });
+  await run("UPDATE ai_requests SET created_at = NOW() - INTERVAL '25 hours'");
+  assert.equal((await ask(max.token)).status, 200);
+});
+
+test("an identical request can't run twice at once", async () => {
+  const oz = await signUp("ai-oz");
+  let open;
+  const gate = new Promise((resolve) => (open = resolve));
+  let started;
+  const running = new Promise((resolve) => (started = resolve));
+  intercept = () => {
+    started();
+    return gate;
+  };
+
+  const first = ask(oz.token);
+  await running;
+  assert.equal((await ask(oz.token)).status, 409);
+  open();
+  assert.equal((await first).status, 200);
+  intercept = undefined;
+  assert.equal((await ask(oz.token)).status, 200, "allowed again once finished");
+
+  // One left behind by a restart stops blocking after a few minutes.
+  await run(
+    "UPDATE ai_requests SET status = 'pending', created_at = NOW() - INTERVAL '10 minutes' WHERE id = (SELECT MAX(id) FROM ai_requests WHERE user_id = $1)",
+    [oz.user.id]
+  );
+  assert.equal((await ask(oz.token)).status, 200);
+});
+
+test("republishing with an empty tag field keeps the tags", async () => {
+  const pia = await signUp("ai-pia");
+  await post("/api/user/save-post", { title: "Tagged", article: "a" }, pia.token);
+  const [row] = await run("SELECT id FROM creations WHERE prompt = 'Tagged'");
+  const id = Number(row.id);
+  const tags = async () => (await run("SELECT tags FROM creations WHERE id = $1", [id]))[0].tags;
+  const share = (body) => post("/api/user/set-publish", { id, ...body }, pia.token);
+
+  await share({ publish: true, tags: ["sky", "red"] });
+  await share({ publish: false });
+  await share({ publish: true, tags: [] });
+  assert.deepEqual(await tags(), ["sky", "red"]);
+  await share({ publish: true, tags: ["blue"] });
+  assert.deepEqual(await tags(), ["blue"]);
+  assert.equal((await call("PATCH", `/api/community/posts/${id}`, { tags: [] }, pia.token)).status, 200);
+  assert.deepEqual(await tags(), [], "editing the post can still clear them");
 });
 
 test.after(() => setTimeout(() => process.exit(0), 100));

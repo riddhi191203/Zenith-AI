@@ -24,7 +24,7 @@ const questions = [
   ],
   [
     "Are there limits?",
-    "Requests are rate limited to keep the service available. If you reach a limit, wait a few minutes and try again.",
+    "Yes. Each account has a daily number of free AI text requests, and requests close together are rate limited. The message you see says when to try again.",
   ],
 ];
 

@@ -20,7 +20,7 @@ const Footer = () => (
           </a>
         </div>
 
-        <nav aria-label="Tools" className="md:col-span-3">
+        <nav aria-label="Footer tools" className="md:col-span-3">
           <h2 className="text-sm font-semibold">Tools</h2>
           <ul className="mt-2 text-sm text-muted">
             {AiToolsData.map((tool) => (
@@ -46,7 +46,7 @@ const Footer = () => (
         </nav>
       </div>
 
-      <p className="meta border-t border-line py-6">© 2026 Zenith AI</p>
+      <p className="meta border-t border-line py-6">© {new Date().getFullYear()} Zenith AI</p>
     </div>
   </footer>
 );

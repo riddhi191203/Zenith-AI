@@ -4,7 +4,7 @@ Read this before creating or changing any UI in `client/`.
 
 **Stack:** React 19 (JSX, not TypeScript), Vite, Tailwind v4, lucide-react. There is no Tailwind config file: tokens live in `@theme` in `client/src/index.css`, and that file is the source of truth for values.
 
-**Direction:** Porcelain. A light, airy workspace: soft blue wash, white rounded cards with soft depth, a slim icon rail with short names, ink for the current page and one blue for actions. Each tool has a chip colour (`bg-studio`, `bg-titles`, `bg-images`, `bg-cutout`, `bg-resume`, `bg-prompt`), used only behind its icon.
+**Direction:** Porcelain. A light, airy workspace: soft blue wash, white rounded cards with soft depth, a sidebar with grouped, full names, ink for the current page and one blue for actions. Each tool has a chip colour (`bg-studio`, `bg-titles`, `bg-images`, `bg-cutout`, `bg-resume`, `bg-prompt`), used only behind its icon.
 
 ## 1. Fonts
 

@@ -28,11 +28,13 @@ Object.assign(process.env, {
   CLOUDINARY_API_KEY: "fake",
   CLOUDINARY_API_SECRET: "fake",
   BREVO_API_KEY: "",
+  CLOUDFLARE_API_TOKEN: "",
 });
 
 const { PGlite } = await import("@electric-sql/pglite");
+const { vector } = await import("@electric-sql/pglite-pgvector");
 const { migrate } = await import("../../utils/migrate.js");
-const pg = new PGlite();
+const pg = new PGlite({ extensions: { vector } });
 const run = async (text, values = []) => (await pg.query(text, values)).rows;
 await migrate(run);
 globalThis.db = (strings, values) => run(strings.reduce((text, part, i) => `${text}$${i}${part}`), values);
@@ -51,7 +53,12 @@ const report = {
 globalThis.ai = async (options) => {
   const system = options.messages[0].content;
   let content = article;
-  if (options.response_format) content = JSON.stringify(report);
+  if (system.includes("plan slide presentations")) content = JSON.stringify({ slides: [{ title: "Saving water", bullets: ["At home"], notes: "Welcome." }, { title: "Fix leaks", bullets: ["Check taps", "Replace washers"], notes: "Start here." }, { title: "Use less", bullets: ["Shorter showers"], notes: "" }] });
+  else if (system.includes("summarise documents")) content = JSON.stringify({ summary: "A short plan for saving water.", keyPoints: [{ text: "Leaks waste water", source: 1 }], actions: [{ text: "Fix the tap", source: 1 }] });
+  else if (system.includes("answer a question about a document")) content = JSON.stringify({ found: true, answer: "Fix it this week.", sources: [1] });
+  else if (system.includes("compare two documents")) content = JSON.stringify({ similarities: ["Both are about water"], differences: ["Only one has a date"] });
+  else if (system.includes("social media captions")) content = JSON.stringify({ captions: ["First caption #one", "Second caption #two"], hashtags: ["#water", "#home"] });
+  else if (options.response_format) content = JSON.stringify(report);
   else if (system.includes("blog titles")) content = "A first idea\nA second idea\nA third idea";
   else if (system.includes("rewrite one section")) content = "## Introduction\n\nThis section was rewritten.";
   else if (system.includes("prompt engineer")) content = "Role: travel planner\nTask: plan three days in Goa";

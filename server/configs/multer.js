@@ -9,6 +9,10 @@ const signatures = {
   "image/jpeg": (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
   "image/webp": (b) => b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP",
   "application/pdf": (b) => b.toString("latin1", 0, 5) === "%PDF-",
+  // A DOCX is a zip; the name tells it from other zips, and reading it does the rest.
+  "application/docx": (b, name) => b.toString("latin1", 0, 2) === "PK" && /\.docx$/i.test(name),
+  // Plain text has no signature; it is checked when decoded.
+  "text/plain": (b, name) => /\.txt$/i.test(name),
 };
 
 const readHeader = async (path) => {
@@ -39,7 +43,7 @@ const singleUpload = ({ field, types, maxMB, typeMessage }) => {
 
       try {
         const header = await readHeader(req.file.path);
-        const type = types.find((name) => signatures[name](header));
+        const type = types.find((name) => signatures[name](header, req.file.originalname));
 
         if (!type) {
           await fs.promises.unlink(req.file.path).catch(() => {});
@@ -67,4 +71,11 @@ export const resumeUpload = singleUpload({
   types: ["application/pdf"],
   maxMB: 5,
   typeMessage: "Upload a PDF file.",
+});
+
+export const documentUpload = singleUpload({
+  field: "document",
+  types: ["application/pdf", "application/docx", "text/plain"],
+  maxMB: 5,
+  typeMessage: "Upload a PDF, DOCX or TXT file.",
 });

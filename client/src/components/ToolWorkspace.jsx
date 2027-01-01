@@ -3,7 +3,7 @@ import { Page, PageHeader } from "./Page";
 import { Check, Copy, Download, Upload } from "lucide-react";
 
 // A tool's heading, then its settings and its result as two cards; stacked below `lg`.
-export function ToolWorkspace({ form, result }) {
+export function ToolWorkspace({ form, result, nav }) {
   const EmptyIcon = result.emptyIcon || result.icon;
   const panel = useRef(null);
 
@@ -15,7 +15,9 @@ export function ToolWorkspace({ form, result }) {
 
   return (
     <Page width="wide">
-      <PageHeader title={form.title} description={form.description} />
+      <PageHeader title={form.title} description={form.description}>
+        {nav}
+      </PageHeader>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-12">
         <form onSubmit={form.onSubmit} className="panel min-w-0 space-y-6 self-start p-5 sm:p-6 lg:col-span-5">

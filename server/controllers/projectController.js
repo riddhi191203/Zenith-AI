@@ -46,6 +46,7 @@ export const createProject = async (req, res) => {
 export const updateProject = async (req, res) => {
   const { id } = parse(schemas.id, req.params);
   const { data, status } = parse(schemas.project, req.body);
+  const [before] = await sql`SELECT data->>'cover' AS cover FROM projects WHERE id = ${id} AND user_id = ${req.userId}`;
   const [project] = await sql`
     UPDATE projects
     SET name = ${nameOf(data)}, status = ${status}, data = ${JSON.stringify(data)}::jsonb, updated_at = NOW()
@@ -53,6 +54,7 @@ export const updateProject = async (req, res) => {
     RETURNING id
   `;
   if (!project) throw new HttpError(404, "Project not found");
+  if (before?.cover !== data.cover) await removeUnusedImages([before?.cover]);
   res.json({ success: true, id: project.id });
 };
 

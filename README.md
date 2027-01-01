@@ -21,6 +21,10 @@ Zenith AI is a modern full-stack AI workspace that combines multiple AI-powered 
 - Prompt Lab: turn a plain idea into a clear prompt, or shorten a prompt to use fewer tokens
 - Resume Review & Analysis
 - Smart AI Responses using Groq API
+- Workflow Studio: chain article, titles, captions, image and export steps, run them on any topic, edit or redo each result
+- Social Studio: Instagram, LinkedIn and X posts with hashtag ideas, autosaved drafts, a calendar, CSV and Markdown export. Nothing is published to any network
+- Presentations: slides from a topic, a document or blank; edit, reorder, 4 themes and 4 layouts, your own images, PowerPoint and PDF export
+- Documents: upload a PDF, DOCX or TXT for a summary, key points, action items, answers with page or section references, and comparisons. Only the text is stored; it is sent to Groq to be processed
 
 ## 🎨 AI Image Tools
 
@@ -54,7 +58,7 @@ Zenith AI is a modern full-stack AI workspace that combines multiple AI-powered 
 ## 🌓 Interface
 
 * Light, dark and system themes, remembered in the browser
-* Collapsible sidebar on desktop, drawer on phones
+* Grouped sidebar on desktop, drawer on phones
 * Design tokens and component rules are in `DESIGN.md`
 
 ---
@@ -201,11 +205,11 @@ React (Vite, Vercel)  →  Express API (Render)  →  Neon Postgres
                                    └─ Brevo         password reset email
 ```
 
-- `server/routes` → `controllers` → `services` (prompts, resume report, image cleanup, usage)
+- `server/routes` → `controllers` → `services` (AI layer, prompts, resume report, image cleanup, usage)
 - Prompts are built on the server; the client only sends topics and options
 - Provider keys stay on the server
-- Tables: `users`, `password_reset_tokens`, `creations`, `projects`, `comments`, `bookmarks`, `reports`, `usage_events`
-- AI limits: 40 requests per account and 100 per network every 15 minutes. All tools are free
+- Tables: `users`, `password_reset_tokens`, `creations`, `projects`, `comments`, `bookmarks`, `reports`, `usage_events`, `ai_requests`, `workflows`, `workflow_runs`, `workflow_run_steps`, `social_drafts`, `documents`, `document_chunks`, `document_answers`, `presentations`
+- AI limits: 20 text requests per account and 180 for the whole app in any 24 hours, plus 40 per account and 100 per network every 15 minutes. All tools are free. Details in `docs/AI_INTEGRATIONS.md`
 
 # 🛡️ Security
 
@@ -262,6 +266,54 @@ All need a signed-in user.
 | GET, PATCH, DELETE | `/api/user/creations/:id` | Open, rename or delete one item |
 | GET, POST | `/api/projects` | List or create Content Studio projects |
 | GET, PATCH, DELETE | `/api/projects/:id` | Open, autosave or delete a project |
+
+## Workflow Routes
+
+All need a signed-in user.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/workflows/step-types` | The step types |
+| GET, POST | `/api/workflows` | List or create |
+| GET, PATCH, DELETE | `/api/workflows/:id` | Open, edit or delete |
+| POST | `/api/workflows/:id/duplicate` | Copy a workflow |
+| GET, POST | `/api/workflows/:id/runs` | Run history, or start a run |
+| GET, DELETE | `/api/workflows/runs/:id` | Open or delete a run |
+| POST | `/api/workflows/runs/:id/steps/:position/run` | Run or redo one step |
+| PATCH | `/api/workflows/runs/:id/steps/:position` | Edit a step's result |
+
+A run moves from step to step only while its page is open. Reopen it to continue.
+
+## Social Routes
+
+All need a signed-in user.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/social/generate` | Post variations and hashtags |
+| GET, POST | `/api/social/drafts` | List or create drafts (up to 500) |
+| GET, PATCH, DELETE | `/api/social/drafts/:id` | Open, save or delete a draft |
+
+## Document Routes
+
+All need a signed-in user.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET, POST | `/api/documents` | List and search (`q`), or upload (`document`, up to 5 MB) |
+| GET, DELETE | `/api/documents/:id` | Open or delete |
+| POST | `/api/documents/:id/analyse` | Do the next part of the analysis |
+| POST | `/api/documents/:id/ask` | Ask a question |
+| POST | `/api/documents/:id/compare` | Compare with another document |
+
+## Presentation Routes
+
+All need a signed-in user.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET, POST | `/api/presentations` | List, or create from a topic, a document or blank |
+| GET, PATCH, DELETE | `/api/presentations/:id` | Open, save or delete |
 
 ## Community Routes
 

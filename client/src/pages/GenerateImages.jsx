@@ -232,6 +232,7 @@ const GenerateImages = () => {
           </form>
 
           <section aria-label="Image preview" aria-busy={loading} className="panel min-w-0 space-y-5 p-5 sm:p-6 lg:col-span-7 xl:col-span-8">
+            <h2 className="sr-only">Preview</h2>
             {loading ? (
               <div className="min-h-80">
                 <Progress bare label="Creating your image…" />
