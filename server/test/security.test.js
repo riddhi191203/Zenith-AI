@@ -177,6 +177,35 @@ test("the daily AI limit covers every tool that uses the model", async (t) => {
   }
 });
 
+test("pictures have their own daily allowance, and a failure doesn't use it", async (t) => {
+  t.mock.method(console, "error", () => {});
+  process.env.AI_IMAGE_DAILY_LIMIT_PER_USER = "2";
+  t.after(() => delete process.env.AI_IMAGE_DAILY_LIMIT_PER_USER);
+  const { v2: cloudinary } = await import("cloudinary");
+  let broken = true;
+  t.mock.method(cloudinary.uploader, "upload", async () => {
+    if (broken) throw new Error("busy");
+    return { secure_url: "https://res.cloudinary.com/test/image/upload/v1/a.png" };
+  });
+  const draw = (description) => call("POST", "/api/ai/generate-image", { description, draft: true }, ann.token);
+
+  assert.equal((await draw("refused")).status, 503);
+  broken = false;
+  assert.equal((await draw("one")).status, 200);
+  assert.equal((await draw("two")).status, 200);
+  const over = await draw("three");
+  assert.equal(over.status, 429);
+  assert.match(over.body.message, /2 free images/);
+
+  await run("DELETE FROM workflows");
+  await run("DELETE FROM workflow_runs");
+  const workflow = (await call("POST", "/api/workflows", { name: "Picture", steps: [{ id: "i", type: "image" }] }, ann.token)).body.id;
+  const started = (await call("POST", `/api/workflows/${workflow}/runs`, { input: "A garden", key: "picture-run-1" }, ann.token)).body.id;
+  assert.equal((await call("POST", `/api/workflows/runs/${started}/steps/0/run`, undefined, ann.token)).status, 429);
+  // The text allowance is untouched.
+  assert.equal((await call("POST", "/api/social/generate", { source: "Saving water", platform: "X" }, ann.token)).status, 502);
+});
+
 test("oversized bodies and other sites are turned away", async () => {
   const big = await call("POST", "/api/user/save-article", JSON.stringify({ title: "t", content: "a".repeat(400_000) }), ann.token);
   assert.equal(big.status, 413);

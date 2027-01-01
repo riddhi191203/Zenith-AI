@@ -6,6 +6,8 @@ const checks = [
   ["sign-in is required", "/api/auth/me", (res) => res.status === 401],
   ["community is private", "/api/community/posts", (res) => res.status === 401],
   ["projects are private", "/api/projects", (res) => res.status === 401],
+  ["documents are private", "/api/documents", (res) => res.status === 401],
+  ["workspace is private", "/api/workspace/items", (res) => res.status === 401],
   ["unknown routes are 404", "/api/nope", (res) => res.status === 404],
   ["security headers are set", "/", (res) => res.headers.get("x-content-type-options") === "nosniff"],
   ["framework is not advertised", "/", (res) => !res.headers.has("x-powered-by")],

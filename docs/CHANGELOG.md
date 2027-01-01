@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Added
+- Documents on architecture, the API, the database, security, testing and deployment.
+- A daily allowance of 20 pictures per account, shared by image generation, background removal and workflow image steps.
 - AI service layer (`server/services/ai/`).
 - Daily limits on AI text requests, per account and for the whole app.
 - Fallback between two Groq models; titles, prompt improving and section rewrites use the smaller one.

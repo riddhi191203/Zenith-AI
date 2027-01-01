@@ -1,5 +1,6 @@
 // Runs one step. Every AI call goes through the same layer and limits as the tools.
 import { generate } from "../ai/aiService.js";
+import { withImageAllowance } from "../ai/usage.js";
 import { createImage, saveImage } from "../imageGeneration.js";
 import { articleRequest, captionMessages, parseCaptions, parseTitles, titleMessages } from "../prompts.js";
 import { recordUsage } from "../usage.js";
@@ -42,7 +43,8 @@ const runners = {
 
   image: async ({ config, source, input, userId }) => {
     const description = source ? `cover image for "${headline(source, input)}". No text or lettering` : input;
-    const url = await createImage({ description, ...config });
+    const picture = { description, ...config };
+    const url = await withImageAllowance(userId, "image", picture, () => createImage(picture));
     const creationId = await saveImage(userId, description.slice(0, 1000), url, config.style);
     await recordUsage(userId, "image");
     return { url, creationId: Number(creationId) };

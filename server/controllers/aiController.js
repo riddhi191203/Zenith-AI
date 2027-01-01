@@ -1,10 +1,12 @@
 import fs from "fs";
+import { createHash } from "crypto";
 import pdf from "pdf-parse/lib/pdf-parse.js";
 import { v2 as cloudinary } from "cloudinary";
 import sql from "../configs/db.js";
 import { HttpError } from "../utils/http.js";
 import { parse, schemas } from "../utils/validate.js";
 import { generate } from "../services/ai/aiService.js";
+import { withImageAllowance } from "../services/ai/usage.js";
 import {
   articleRequest,
   enhanceMessages,
@@ -92,7 +94,7 @@ export const optimizePrompt = promptTool("optimize", schemas.optimizePrompt, opt
 
 export const generateImage = async (req, res) => {
   const input = parse(schemas.image, req.body);
-  const url = await createImage(input);
+  const url = await withImageAllowance(req.userId, "image", input, () => createImage(input));
   const id = input.draft ? undefined : await saveImage(req.userId, input.description, url, input.style, input.publish);
   await recordUsage(req.userId, "image");
   res.json({ success: true, content: url, id });
@@ -105,24 +107,28 @@ export const removeImageBackground = async (req, res) => {
     if (!image) throw new HttpError(400, "No image uploaded");
     if (!process.env.CLIPDROP_API_KEY) throw new HttpError(503, "Background removal is not available right now");
 
-    const form = new FormData();
-    form.append("image_file", new Blob([await fs.promises.readFile(image.path)], { type: image.mimetype }), "image");
+    const bytes = await fs.promises.readFile(image.path);
+    const input = createHash("sha256").update(bytes).digest("hex");
+    const upload = await withImageAllowance(req.userId, "background-removal", input, async () => {
+      const form = new FormData();
+      form.append("image_file", new Blob([bytes], { type: image.mimetype }), "image");
 
-    const response = await fetch("https://clipdrop-api.co/remove-background/v1", {
-      method: "POST",
-      headers: { "x-api-key": process.env.CLIPDROP_API_KEY, accept: "image/png" },
-      body: form,
-      signal: AbortSignal.timeout(60_000),
-    });
+      const response = await fetch("https://clipdrop-api.co/remove-background/v1", {
+        method: "POST",
+        headers: { "x-api-key": process.env.CLIPDROP_API_KEY, accept: "image/png" },
+        body: form,
+        signal: AbortSignal.timeout(60_000),
+      });
 
-    if (!response.ok) {
-      console.error("ClipDrop failed:", response.status, await response.text());
-      throw new HttpError(502, "Background removal failed. Try another image or try later.");
-    }
+      if (!response.ok) {
+        console.error("ClipDrop failed:", response.status, await response.text());
+        throw new HttpError(502, "Background removal failed. Try another image or try later.");
+      }
 
-    const output = Buffer.from(await response.arrayBuffer());
-    const upload = await cloudinary.uploader.upload(`data:image/png;base64,${output.toString("base64")}`, {
-      folder: "zenith-ai/background-removal",
+      const output = Buffer.from(await response.arrayBuffer());
+      return cloudinary.uploader.upload(`data:image/png;base64,${output.toString("base64")}`, {
+        folder: "zenith-ai/background-removal",
+      });
     });
 
     await saveCreation(req.userId, "Background removed", upload.secure_url, "image");

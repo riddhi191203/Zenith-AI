@@ -28,10 +28,11 @@ If a model is busy, missing, unreachable or returns a server error, the other on
 |---|---|---|
 | Per account, any 24 hours | 20 | `AI_DAILY_LIMIT_PER_USER` |
 | Whole app, any 24 hours | 180 | `AI_DAILY_LIMIT` |
+| Images per account, any 24 hours | 20 | `AI_IMAGE_DAILY_LIMIT_PER_USER` |
 | Per account, 15 minutes (all AI routes) | 40 | code |
 | Per network, 15 minutes (all AI routes) | 100 | code |
 
-- The daily limits cover text only. Images and background removal have only the 15-minute limits.
+- Image generation, background removal and workflow image steps share the image allowance, which is separate from the text one. There is no image limit for the app as a whole.
 - A request the provider refused is not counted. A cut-off reply is, because it used the allowance.
 - An identical request from the same account is refused with 409 while the first is running.
 - Over a daily limit the reply is 429 with the approximate wait.
@@ -39,7 +40,7 @@ If a model is busy, missing, unreachable or returns a server error, the other on
 
 Groq's own free limits are 100 requests and 200,000 tokens a day and 8,000 tokens a minute, per model ([rate limits](https://console.groq.com/docs/rate-limits), checked 1 January 2027). They change, so check the console before raising the app's limits.
 
-Each text step of a workflow is one request against these limits. Export uses none, and an image step uses no text request.
+Each text step of a workflow is one request against these limits. Export uses none, and an image step counts against the image allowance.
 
 ## Documents
 

@@ -15,8 +15,12 @@ const hoursUntil = (oldest) => {
   return hours === 1 ? "in about an hour" : `in about ${hours} hours`;
 };
 
+// Pictures have their own allowance, so they don't use up the text one or the other way round.
+const IMAGE_TASKS = ["image", "background-removal"];
+
 // Claims a place in the last 24 hours' allowance before the provider is called.
 export const reserve = async (userId, task, messages) => {
+  const picture = IMAGE_TASKS.includes(task);
   const hash = createHash("sha256").update(JSON.stringify([task, messages])).digest("hex");
 
   // A request cut short by a restart must not block the same one for ever.
@@ -39,15 +43,16 @@ export const reserve = async (userId, task, messages) => {
       MIN(created_at) FILTER (WHERE user_id = ${userId}) AS my_oldest
     FROM ai_requests
     WHERE status <> 'failed' AND created_at > NOW() - INTERVAL '24 hours' AND id <= ${request.id}
+      AND (task = ANY(${IMAGE_TASKS}::text[])) = ${picture}::boolean
   `;
-  const perUser = limit("AI_DAILY_LIMIT_PER_USER", 20);
+  const perUser = picture ? limit("AI_IMAGE_DAILY_LIMIT_PER_USER", 20) : limit("AI_DAILY_LIMIT_PER_USER", 20);
   const mineOver = Number(used.mine) > perUser;
-  if (mineOver || Number(used.everyone) > limit("AI_DAILY_LIMIT", 180)) {
+  if (mineOver || (!picture && Number(used.everyone) > limit("AI_DAILY_LIMIT", 180))) {
     await sql`DELETE FROM ai_requests WHERE id = ${request.id}`;
     throw new HttpError(
       429,
       mineOver
-        ? `You've used your ${perUser} free AI requests for the day. Try again ${hoursUntil(used.my_oldest)}.`
+        ? `You've used your ${perUser} free ${picture ? "images" : "AI requests"} for the day. Try again ${hoursUntil(used.my_oldest)}.`
         : `Zenith AI has used its free AI requests for the day. Try again ${hoursUntil(used.oldest)}.`
     );
   }
@@ -61,5 +66,18 @@ export const settle = async (id, status, model = null, tokens = null) => {
     await sql`UPDATE ai_requests SET status = ${status}, model = ${model}, tokens = ${tokens} WHERE id = ${id}`;
   } catch (error) {
     console.error("Could not record an AI request:", error.message);
+  }
+};
+
+// Runs a picture request inside the daily allowance. A failure gives the place back.
+export const withImageAllowance = async (userId, task, input, work) => {
+  const id = await reserve(userId, task, input);
+  try {
+    const result = await work();
+    await settle(id, "ok");
+    return result;
+  } catch (error) {
+    await settle(id, "failed");
+    throw error;
   }
 };
